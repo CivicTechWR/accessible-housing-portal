@@ -28,12 +28,8 @@ export default async function InvitePage({ searchParams }: InvitePageProps) {
   }
 
   return (
-    <AuthPageShell>
-      <AccountActivationFlow
-        token={token}
-        email={invite.user.email}
-        agreementVersions={currentAgreementVersions}
-      />
+    <AuthPageShell withPanel={false}>
+      <AccountActivationFlow token={token} email={invite.user.email} />
     </AuthPageShell>
   );
 }
