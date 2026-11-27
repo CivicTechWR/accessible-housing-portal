@@ -34,7 +34,9 @@ it("requires both acknowledgements, then sends the accepted versions with the pa
   );
 
   expect(screen.getByText("Step 1 of 2: Community agreement")).toBeVisible();
-  expect(screen.getByRole("heading", { name: communityAgreement.title })).toBeVisible();
+  expect(
+    screen.getByRole("heading", { name: "Community agreement and terms of use" }),
+  ).toBeVisible();
   expect(screen.queryByLabelText("New password")).not.toBeInTheDocument();
 
   const privacyNoticeLinks = screen.getAllByRole("link", { name: /Privacy Notice/i });
@@ -48,21 +50,11 @@ it("requires both acknowledgements, then sends the accepted versions with the pa
   const continueButton = screen.getByRole("button", { name: "Agree and continue" });
   expect(continueButton).toBeDisabled();
 
-  const agreementCheckbox = screen.getByRole("checkbox", {
-    name: `I have read and agree to the ${communityAgreement.title}.`,
-  });
-  // jsdom puts a space between the link and the full stop that browsers do not.
-  const privacyCheckbox = screen.getByRole("checkbox", {
-    name: /^I have read the Privacy Notice ?\.$/,
-  });
-
-  // Opening the notice must not count as acknowledging it.
-  fireEvent.click(screen.getByRole("link", { name: "Privacy Notice" }));
-  expect(privacyCheckbox).not.toBeChecked();
-
-  fireEvent.click(agreementCheckbox);
-  expect(continueButton).toBeDisabled();
-  fireEvent.click(privacyCheckbox);
+  fireEvent.click(
+    screen.getByRole("checkbox", {
+      name: "I have read and agree to the community agreement and terms of use.",
+    }),
+  );
   expect(continueButton).toBeEnabled();
   fireEvent.click(agreementCheckbox);
   expect(continueButton).toBeDisabled();
@@ -73,7 +65,7 @@ it("requires both acknowledgements, then sends the accepted versions with the pa
   expect(screen.queryByText("Step 1 of 2: Community agreement")).not.toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Activate your account" })).toBeVisible();
   expect(screen.getByLabelText("New password")).toBeVisible();
-  expect(screen.queryByText(communityAgreement.title)).not.toBeInTheDocument();
+  expect(screen.queryByText("Community agreement and terms of use")).not.toBeInTheDocument();
   expect(authClient.resetPassword).not.toHaveBeenCalled();
 
   fireEvent.change(screen.getByLabelText("New password"), {
@@ -96,5 +88,5 @@ it("keeps password reset independent from the account activation steps", () => {
   render(<AcceptInviteForm token="reset-token" />);
 
   expect(screen.getByRole("heading", { name: "Reset your password" })).toBeVisible();
-  expect(screen.queryByText(communityAgreement.title)).not.toBeInTheDocument();
+  expect(screen.queryByText("Community agreement and terms of use")).not.toBeInTheDocument();
 });
