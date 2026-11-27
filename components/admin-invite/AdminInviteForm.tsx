@@ -62,7 +62,6 @@ export function AdminInviteForm({ hasWelcomeEmail, onResult }: AdminInviteFormPr
           name="name"
           autoComplete="name"
           required
-          placeholder={copy.namePlaceholder}
           value={name}
           onChange={(event) => setName(event.target.value)}
           disabled={pending}
@@ -77,7 +76,6 @@ export function AdminInviteForm({ hasWelcomeEmail, onResult }: AdminInviteFormPr
           type="email"
           autoComplete="email"
           required
-          placeholder={copy.emailPlaceholder}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           disabled={pending}
@@ -90,7 +88,6 @@ export function AdminInviteForm({ hasWelcomeEmail, onResult }: AdminInviteFormPr
           id="invite-organization"
           name="organization"
           autoComplete="organization"
-          placeholder={copy.organizationPlaceholder}
           value={organization}
           onChange={(event) => setOrganization(event.target.value)}
           disabled={pending}
