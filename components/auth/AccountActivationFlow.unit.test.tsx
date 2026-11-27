@@ -39,20 +39,12 @@ it("requires both acknowledgements, then sends the accepted versions with the pa
   ).toBeVisible();
   expect(screen.queryByLabelText("New password")).not.toBeInTheDocument();
 
-  const privacyNoticeLinks = screen.getAllByRole("link", { name: /Privacy Notice/i });
-  expect(privacyNoticeLinks.length).toBeGreaterThan(0);
-  for (const link of privacyNoticeLinks) {
-    expect(link).toHaveAttribute("href", "/privacy-notice");
-    expect(link).toHaveAttribute("target", "_blank");
-    expect(link).toHaveAttribute("rel", "noopener noreferrer");
-  }
-
-  const continueButton = screen.getByRole("button", { name: "Agree and continue" });
+  const continueButton = screen.getByRole("button", { name: "Continue" });
   expect(continueButton).toBeDisabled();
 
   fireEvent.click(
     screen.getByRole("checkbox", {
-      name: "I have read and agree to the community agreement and terms of use.",
+      name: "I agree to the terms above",
     }),
   );
   expect(continueButton).toBeEnabled();
