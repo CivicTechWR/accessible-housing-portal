@@ -28,6 +28,18 @@ test("an admin invites a partner, who sets up the account and signs in", async (
     ).toBeVisible();
   });
 
+  await test.step("The admin cannot make the account active before the invitee accepts", async () => {
+    await adminPage.goto("/admin/users");
+    const manage = adminPage
+      .getByRole("row")
+      .filter({ hasText: invitee.email })
+      .getByRole("button", { name: "Manage" });
+    await waitForHydration(manage);
+    await manage.click();
+    const status = adminPage.getByRole("dialog", { name: "Manage user" }).getByLabel("Status");
+    await expect(status.locator("option")).toHaveText(["Invited", "Suspended", "Deactivated"]);
+  });
+
   await test.step("The invitee opens the link in the email", async () => {
     await openEmail(inviteePage, { to: invitee.email, subject: /invited to/ });
     await inviteePage
