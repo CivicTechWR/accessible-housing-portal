@@ -1,7 +1,8 @@
-// Creates, migrates, and seeds the local review database used by Playwright.
+// Recreates, migrates, and seeds the local review database used by Playwright.
 // Runs before the Playwright web server starts (see playwright.config.ts), with the react-server
 // condition so app modules that import "server-only" can be reused here.
 import { execFileSync } from "node:child_process";
+import { rm } from "node:fs/promises";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -10,6 +11,7 @@ import { lower, userInvites, users } from "../db/schema.ts";
 import { hashOpaqueToken } from "../lib/auth/token.ts";
 import {
   E2E_DATABASE_URL,
+  E2E_EMAIL_CAPTURE_DIR,
   E2E_INVITE_TOKEN,
   E2E_INVITED_EMAIL,
   E2E_REVIEW_PASSWORD,
@@ -29,16 +31,16 @@ function assertLocalReviewDatabase() {
   }
 }
 
-async function ensureDatabaseExists() {
+// The journeys leave accounts, listings and custom fields behind, which would show up in the next
+// run's screenshots. This fails while anything is connected, such as a run in another checkout,
+// rather than deleting the database underneath it.
+async function recreateDatabase() {
   const maintenanceUrl = new URL(E2E_DATABASE_URL);
   maintenanceUrl.pathname = "/postgres";
   const sql = postgres(maintenanceUrl.toString(), { max: 1, onnotice: () => {} });
   try {
-    const [existing] = await sql`select 1 from pg_database where datname = ${databaseName}`;
-    if (!existing) {
-      await sql`create database ${sql(databaseName)}`;
-      console.log(`[e2e] Created database ${databaseName}.`);
-    }
+    await sql`drop database if exists ${sql(databaseName)}`;
+    await sql`create database ${sql(databaseName)}`;
   } finally {
     await sql.end();
   }
@@ -96,7 +98,8 @@ async function seedPendingInvite() {
 
 async function main() {
   assertLocalReviewDatabase();
-  await ensureDatabaseExists();
+  await recreateDatabase();
+  await rm(E2E_EMAIL_CAPTURE_DIR, { recursive: true, force: true });
   runScript("db:migrate");
   runScript("db:seed");
   runScript("db:seed:auth-review");
