@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, jest } from "@jest/globals";
 
 import { AccountActivationFlow } from "@/components/auth/AccountActivationFlow";
@@ -11,12 +11,26 @@ jest.mock("@/lib/auth-client", () => ({
   },
 }));
 
+const agreementVersions = {
+  community_agreement: "2026-01-02",
+  privacy_notice: "2026-03-04",
+} as const;
+
 beforeEach(() => {
   jest.clearAllMocks();
 });
 
-it("moves from the community agreement to account setup in order", () => {
-  render(<AccountActivationFlow token="invite-token" email="person@example.com" />);
+it("requires both acknowledgements, then sends the accepted versions with the password", async () => {
+  jest
+    .mocked(authClient.resetPassword)
+    .mockResolvedValueOnce({ data: { status: true }, error: null });
+  render(
+    <AccountActivationFlow
+      token="invite-token"
+      email="person@example.com"
+      agreementVersions={agreementVersions}
+    />,
+  );
 
   expect(screen.getByText("Step 1 of 2: Community agreement")).toBeVisible();
   expect(screen.getByRole("heading", { name: "Community Agreement & Terms of Use" })).toBeVisible();
@@ -33,12 +47,25 @@ it("moves from the community agreement to account setup in order", () => {
   const continueButton = screen.getByRole("button", { name: "Agree and continue" });
   expect(continueButton).toBeDisabled();
 
-  fireEvent.click(
-    screen.getByRole("checkbox", {
-      name: "I have read and agree to the Community Agreement & Terms of Use.",
-    }),
-  );
+  const agreementCheckbox = screen.getByRole("checkbox", {
+    name: "I have read and agree to the Community Agreement & Terms of Use.",
+  });
+  // jsdom puts a space between the link and the full stop that browsers do not.
+  const privacyCheckbox = screen.getByRole("checkbox", {
+    name: /^I have read the Privacy Notice ?\.$/,
+  });
+
+  // Opening the notice must not count as acknowledging it.
+  fireEvent.click(screen.getByRole("link", { name: "Privacy Notice" }));
+  expect(privacyCheckbox).not.toBeChecked();
+
+  fireEvent.click(agreementCheckbox);
+  expect(continueButton).toBeDisabled();
+  fireEvent.click(privacyCheckbox);
   expect(continueButton).toBeEnabled();
+  fireEvent.click(agreementCheckbox);
+  expect(continueButton).toBeDisabled();
+  fireEvent.click(agreementCheckbox);
   fireEvent.click(continueButton);
 
   expect(screen.getByText("Step 2 of 2: Account setup")).toBeVisible();
@@ -47,6 +74,21 @@ it("moves from the community agreement to account setup in order", () => {
   expect(screen.getByLabelText("New password")).toBeVisible();
   expect(screen.queryByText("Community Agreement & Terms of Use")).not.toBeInTheDocument();
   expect(authClient.resetPassword).not.toHaveBeenCalled();
+
+  fireEvent.change(screen.getByLabelText("New password"), {
+    target: { value: "Activation-password" },
+  });
+  fireEvent.change(screen.getByLabelText("Confirm password"), {
+    target: { value: "Activation-password" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save password" }));
+  await waitFor(() =>
+    expect(authClient.resetPassword).toHaveBeenCalledWith(
+      { token: "invite-token", newPassword: "Activation-password" },
+      { body: { agreementVersions } },
+    ),
+  );
+  expect(await screen.findByText("Password saved")).toBeVisible();
 });
 
 it("keeps password reset independent from the account activation steps", () => {

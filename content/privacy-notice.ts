@@ -15,8 +15,9 @@ export const privacyNoticeDeployment: PrivacyDeploymentConfig = {
   // Confirm whether a distinct incorporated legal name applies instead of `siteConfig.operator.name`.
   operatorLegalName: undefined,
 
-  // Set once this deployment's privacy notice is reviewed and approved for launch (e.g. "2026-05-01").
-  lastUpdated: undefined,
+  // People accept this version when they activate their account. Change it whenever the notice
+  // changes.
+  lastUpdated: "2026-12-04",
 
   // Falls back to `siteConfig.contactEmail` when omitted. Confirm if a dedicated privacy officer,
   // privacy email address, phone number, or mailing address should be listed.

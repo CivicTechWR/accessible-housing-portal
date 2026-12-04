@@ -7,7 +7,17 @@ import { twoFactor } from "better-auth/plugins";
 import { passkey } from "@better-auth/passkey";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { userInvites, users, verifications } from "@/db/schema";
+import {
+  agreementDocumentEnum,
+  userAgreementAcceptances,
+  userInvites,
+  users,
+  verifications,
+} from "@/db/schema";
+import {
+  acceptedAgreementVersionsSchema,
+  currentAgreementVersions,
+} from "@/lib/auth/agreement-versions";
 import { createAuthDatabaseAdapter } from "@/lib/auth/database-adapter";
 import { queueAuthEmail } from "@/lib/auth/email";
 import { invitationEmailContext } from "@/lib/auth/invite-context";
@@ -164,6 +174,16 @@ export function createAuth(
             message: "This link is unavailable. Contact an administrator.",
           });
         }
+        // Only an invitation activates an account. Ordinary password resets have no invite row.
+        if (
+          invite &&
+          !acceptedAgreementVersionsSchema.safeParse(ctx.body?.agreementVersions).success
+        ) {
+          throw new APIError("BAD_REQUEST", {
+            message:
+              "The Community Agreement or Privacy Notice has changed. Reload this page to review and accept the current versions.",
+          });
+        }
       }),
       after: createAuthMiddleware(async (ctx) => {
         if (ctx.path === "/change-password") {
@@ -232,6 +252,14 @@ export function createAuth(
             .update(userInvites)
             .set({ acceptedAt: new Date(), sealedUrl: null })
             .where(eq(userInvites.id, invite.id));
+          // The before hook rejected any request whose versions were not the current ones.
+          await tx.insert(userAgreementAcceptances).values(
+            agreementDocumentEnum.enumValues.map((document) => ({
+              userId: user.id,
+              document,
+              version: currentAgreementVersions[document],
+            })),
+          );
         });
       }),
     },

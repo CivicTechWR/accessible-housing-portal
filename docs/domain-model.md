@@ -8,6 +8,7 @@ The database schema is defined in `db/schema.ts` with Drizzle. SQL migrations an
 | ---------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `user_role`                        | `admin`, `partner`, `user`                                                                         | Access control and UI navigation.                      |
 | `user_status`                      | `invited`, `active`, `suspended`, `deactivated`                                                    | Sign-in eligibility and account lifecycle.             |
+| `agreement_document`               | `community_agreement`, `privacy_notice`                                                            | Documents a person accepts to activate their account.  |
 | `listing_status`                   | `draft`, `published`, `archived`                                                                   | Listing visibility, authoring, and deletion behaviour. |
 | `listing_building_type`            | `apartment`, `house`, `townhouse`, `condo`                                                         | Built-in listing building type values.                 |
 | `utility_included`                 | `heat`, `water`, `electricity`, `gas`, `internet`                                                  | Built-in listing utility inclusion values.             |
@@ -47,6 +48,17 @@ Important behaviour:
 - the admin pages no longer read those timestamps for the email's status. They derive it from the invitation's delivery attempts and provider events, as described in [Invitation email status](auth-and-admin.md#invitation-email-status). `sent_at` still orders the recent invites list.
 
 pg-boss stores email jobs in its own `pgboss` schema, outside the Drizzle-managed application schema. Queue payloads reference the invite rather than duplicating recipient details. The one-time invite URL is encrypted under a key derived from `EMAIL_JOB_SECRET` while queued and redacted after a terminal outcome.
+
+### `user_agreement_acceptances`
+
+Records which version of the Community Agreement and the Privacy Notice a person accepted when they activated their account through an invitation.
+
+Important behaviour:
+
+- `user_id`, `document` and `version` form the primary key. Rows are only ever inserted, so accepting a new version of a document adds a row and leaves the old one in place.
+- `version` is the document's `lastUpdated` date, such as `2026-12-04`. The text itself is not stored. The date and `accepted_at` lead to the wording in git history.
+- The table holds no IP address or user agent. The invitation link was sent to the person's email address, which already ties the acceptance to them.
+- Accounts activated before this table existed, and accounts that became active without an invitation link, have no rows. [Invitations](auth-and-admin.md#invitations) lists the ways that happens.
 
 ### `email_deliveries` and `email_delivery_attempts`
 
@@ -193,6 +205,7 @@ Admin services normalize categories to uppercase when creating or updating defin
 
 ```text
 users
+  -> user_agreement_acceptances.user_id
   -> user_invites.created_by_user_id
   -> properties.owner_user_id
   -> properties.created_by_user_id / updated_by_user_id
@@ -212,7 +225,7 @@ listings
 
 Deletion behaviour:
 
-- Deleting a user cascades invites, listing image upload ownership, saved listings, and saved searches where configured.
+- Deleting a user cascades invites, agreement acceptances, listing image upload ownership, saved listings, and saved searches where configured.
 - Properties and listings use restrictive ownership references because listing records should not silently disappear when an owner changes.
 - Deleting a listing cascades listing images and saved listing rows.
 - "Deleting" a listing through product behaviour archives it rather than removing the row.

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 
 import { AcceptInviteForm } from "@/components/auth/AcceptInviteForm";
 import { CommunityAgreement } from "@/components/auth/CommunityAgreement";
+import type { AgreementVersions } from "@/lib/auth/agreement-versions";
 
 const accountActivationSteps = {
   communityAgreement: { number: 1, label: "Community agreement" },
@@ -15,9 +16,14 @@ type AccountActivationStep = keyof typeof accountActivationSteps;
 type AccountActivationFlowProps = {
   token: string;
   email: string;
+  agreementVersions: AgreementVersions;
 };
 
-export function AccountActivationFlow({ token, email }: AccountActivationFlowProps) {
+export function AccountActivationFlow({
+  token,
+  email,
+  agreementVersions,
+}: AccountActivationFlowProps) {
   const [step, setStep] = useState<AccountActivationStep>("communityAgreement");
 
   switch (step) {
@@ -30,7 +36,7 @@ export function AccountActivationFlow({ token, email }: AccountActivationFlowPro
     case "accountSetup":
       return (
         <ActivationStep step="accountSetup">
-          <AcceptInviteForm token={token} email={email} />
+          <AcceptInviteForm token={token} email={email} agreementVersions={agreementVersions} />
         </ActivationStep>
       );
   }

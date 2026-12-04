@@ -28,6 +28,18 @@ test("an admin invites a partner, who sets up the account and signs in", async (
     ).toBeVisible();
   });
 
+  await test.step("The admin cannot make the account active before the invitee accepts", async () => {
+    await adminPage.goto("/admin/users");
+    const manage = adminPage
+      .getByRole("row")
+      .filter({ hasText: invitee.email })
+      .getByRole("button", { name: "Manage" });
+    await waitForHydration(manage);
+    await manage.click();
+    const status = adminPage.getByRole("dialog", { name: "Manage user" }).getByLabel("Status");
+    await expect(status.locator("option")).toHaveText(["Invited", "Suspended", "Deactivated"]);
+  });
+
   await test.step("The invitee opens the link in the email", async () => {
     await openEmail(inviteePage, { to: invitee.email, subject: /invited to/ });
     await inviteePage
@@ -36,10 +48,11 @@ test("an admin invites a partner, who sets up the account and signs in", async (
     await expect(inviteePage.getByText("Step 1 of 2: Community agreement")).toBeVisible();
   });
 
-  await test.step("The invitee accepts the community agreement", async () => {
+  await test.step("The invitee accepts the community agreement and privacy notice", async () => {
     const agree = inviteePage.getByRole("checkbox", { name: /I have read and agree/ });
     await waitForHydration(agree);
     await agree.check();
+    await inviteePage.getByRole("checkbox", { name: /I have read the Privacy Notice/ }).check();
     await inviteePage.getByRole("button", { name: "Agree and continue" }).click();
     await expect(inviteePage.getByText("Step 2 of 2: Account setup")).toBeVisible();
   });

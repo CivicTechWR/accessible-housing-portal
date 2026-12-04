@@ -103,20 +103,28 @@ export async function updateAccountById(input: {
   organization?: string | null;
 }): Promise<DomainResult<{ id: string }>> {
   return db.transaction(async (tx) => {
-    if (input.status === "invited") {
+    if (input.status === "invited" || input.status === "active") {
       // Invitation acceptance takes this lock too. Read its result before
-      // deciding whether an admin update may keep the account invited.
+      // deciding whether an admin update may keep the account invited or make it active.
       const [user] = await tx
-        .select({ inviteAcceptedAt: users.inviteAcceptedAt })
+        .select({ status: users.status, inviteAcceptedAt: users.inviteAcceptedAt })
         .from(users)
         .where(eq(users.id, input.accountId))
         .for("update");
 
       if (!user) return fail("not_found", "Account not found");
-      if (user.inviteAcceptedAt) {
+      if (input.status === "invited" && user.inviteAcceptedAt) {
         return fail(
           "conflict",
           "This account already accepted its invitation and cannot return to invited. Restore active instead.",
+        );
+      }
+      // Accepting the invitation is what records the person's agreement, so it is the only way
+      // an account first becomes active. Saving an account that is already active is unaffected.
+      if (input.status === "active" && user.status !== "active" && !user.inviteAcceptedAt) {
+        return fail(
+          "conflict",
+          "This account has not accepted its invitation and cannot be made active. Set it to invited and send a new invitation instead.",
         );
       }
     }

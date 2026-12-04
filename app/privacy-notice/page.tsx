@@ -18,11 +18,7 @@ export default function PrivacyNoticePage() {
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             {privacyNotice.title}
           </h1>
-          {privacyNotice.lastUpdated && (
-            <p className="text-sm text-muted-foreground">
-              Last updated: {privacyNotice.lastUpdated}
-            </p>
-          )}
+          <p className="text-sm text-muted-foreground">Last updated: {privacyNotice.lastUpdated}</p>
         </header>
         <PrivacyNoticeContent notice={privacyNotice} />
       </article>
