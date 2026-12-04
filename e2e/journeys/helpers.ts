@@ -13,13 +13,13 @@ import { E2E_EMAIL_CAPTURE_DIR } from "../settings.ts";
  * first, and clicks and typing are lost until React attaches its props to the element.
  */
 export async function waitForHydration(control: Locator) {
-  await expect
-    .poll(() =>
-      control.evaluate((element) =>
-        Object.keys(element).some((key) => key.startsWith("__reactProps$")),
-      ),
-    )
-    .toBe(true);
+  // toPass also retries when a navigation replaces the element while it is being read.
+  await expect(async () => {
+    const hydrated = await control.evaluate((element) =>
+      Object.keys(element).some((key) => key.startsWith("__reactProps$")),
+    );
+    expect(hydrated).toBe(true);
+  }).toPass({ timeout: 30_000 });
 }
 
 /** Fills in and submits the sign-in form. The caller checks what happens next. */
@@ -52,7 +52,8 @@ export async function openEmail(page: Page, message: { to: string; subject: RegE
   let html = "";
   // Also retries when the directory doesn't exist yet or a file is only partly written.
   await expect(async () => {
-    const files = await readdir(E2E_EMAIL_CAPTURE_DIR);
+    // Skips anything else in the directory, such as the .DS_Store that Finder adds.
+    const files = (await readdir(E2E_EMAIL_CAPTURE_DIR)).filter((file) => file.endsWith(".json"));
     const emails = await Promise.all(
       files.map(async (file) =>
         capturedEmailSchema.parse(
@@ -94,6 +95,8 @@ export async function fillListingForm(page: Page, listing: { title: string; stre
 /** Publishes the listing in the form and waits for its public page. */
 export async function publishListing(page: Page, listing: { title: string }) {
   await page.getByRole("button", { name: "Publish Listing" }).click();
-  await expect(page).toHaveURL(/\/listings\/[0-9a-f-]+$/);
+  // Publishing saves a draft, updates it and loads the listing page. On a cold server `next dev`
+  // compiles all three first, which took 19 seconds in CI.
+  await expect(page).toHaveURL(/\/listings\/[0-9a-f-]+$/, { timeout: 60_000 });
   await expect(page.getByRole("heading", { name: listing.title, exact: true })).toBeVisible();
 }

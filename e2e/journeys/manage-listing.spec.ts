@@ -10,6 +10,8 @@ test("a partner edits, duplicates, archives and restores a listing", async ({ op
   const copyTitle = `Copy of ${newTitle}`;
 
   const page = await openPageAs("partner");
+  const searcher = await openPageAs("searcher");
+  let listingPath = "";
   // The cards on My Listings have no list, heading or landmark role to find them by.
   const card = (title: string) =>
     page.locator('[data-slot="card"]').filter({ has: page.getByText(title, { exact: true }) });
@@ -17,6 +19,17 @@ test("a partner edits, duplicates, archives and restores a listing", async ({ op
   const expectSavedStatus = async (title: string, status: "Draft" | "Published" | "Archived") => {
     await page.goto("/my-listings");
     await expect(card(title).getByText(status, { exact: true })).toBeVisible();
+  };
+  const expectSearcherFinds = async (title: string, count: 0 | 1) => {
+    await searcher.goto("/listings");
+    // Wait for the full list first, so a count of 0 can only come from the search.
+    await expect(searcher.getByText(/^[1-9]\d* listings? found$/)).toBeVisible();
+    const search = searcher.getByRole("searchbox", { name: "Search city, address, or building" });
+    await waitForHydration(search);
+    await search.fill(title);
+    await expect(
+      searcher.getByText(count === 1 ? "1 listing found" : "0 listings found"),
+    ).toBeVisible();
   };
 
   await test.step("Publish a listing to work with", async () => {
@@ -34,6 +47,7 @@ test("a partner edits, duplicates, archives and restores a listing", async ({ op
     await page.getByRole("button", { name: "Save Changes" }).click();
 
     await expect(page).toHaveURL(/\/listings\/[0-9a-f-]+$/);
+    listingPath = new URL(page.url()).pathname;
     await page.reload();
     await expect(page.getByRole("heading", { name: newTitle, exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "$1,525/month" })).toBeVisible();
@@ -57,7 +71,9 @@ test("a partner edits, duplicates, archives and restores a listing", async ({ op
     await expect(card(newTitle).getByText("Published", { exact: true })).toBeVisible();
   });
 
-  await test.step("Archive the original", async () => {
+  await test.step("Archive the original, which takes it off the public pages", async () => {
+    await expectSearcherFinds(newTitle, 1);
+
     const archive = card(newTitle).getByRole("button", { name: "Archive" });
     await waitForHydration(archive);
     await archive.click();
@@ -70,6 +86,10 @@ test("a partner edits, duplicates, archives and restores a listing", async ({ op
 
     await expectSavedStatus(newTitle, "Archived");
     await expect(card(copyTitle).getByText("Draft", { exact: true })).toBeVisible();
+
+    await expectSearcherFinds(newTitle, 0);
+    await searcher.goto(listingPath);
+    await expect(searcher.getByRole("heading", { name: "Listing not found" })).toBeVisible();
   });
 
   await test.step("Restore it, which makes it a draft", async () => {

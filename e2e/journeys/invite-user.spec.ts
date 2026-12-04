@@ -50,8 +50,9 @@ test("an admin invites a partner, who sets up the account and signs in", async (
     await expect(inviteePage.getByRole("button", { name: "Open account menu" })).toContainText(
       invitee.fullName,
     );
-    // Only partners and admins get this link, so the role from the invitation was applied.
+    // Partners get My Listings but not the admin links, so the invitation's role was applied.
     await expect(inviteePage.getByRole("link", { name: "My Listings" })).toBeVisible();
+    await expect(inviteePage.getByRole("link", { name: "Manage Users" })).toHaveCount(0);
   });
 
   await test.step("The admin sees that the invitation was accepted", async () => {
