@@ -17,7 +17,8 @@ export async function POST(request: Request) {
     return toNextJsHandler(createAuth(db, { handler: (task) => after(() => task) })).POST(request);
   }
   if (pathname === "/api/auth/reset-password") return handleResetPassword(request, url);
-  if (pathname === "/api/auth/change-password") return handleChangePassword(request);
+  if (pathname === "/api/auth/change-password" || pathname === "/api/auth/delete-user")
+    return handlePasswordConfirmedChange(request);
   if (pathname === "/api/auth/sign-in/email") return handleSignInEmail(request);
   if (
     pathname === "/api/auth/two-factor/verify-totp" ||
@@ -80,7 +81,8 @@ async function handleResetPassword(request: Request, url: URL) {
   }
 }
 
-async function handleChangePassword(request: Request) {
+// Changing the password and deleting the account, which both require the current password.
+async function handlePasswordConfirmedChange(request: Request) {
   // Identify the account from its current session so concurrent resets and
   // sign-ins serialize on the same user row. Credential verification runs
   // inside the lock via the transaction-bound auth instance.
@@ -96,7 +98,9 @@ async function handleChangePassword(request: Request) {
     return await db.transaction(async (tx) => {
       await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update");
       const response = await toNextJsHandler(createAuth(tx)).POST(request);
-      // Preserve rate-limit counts for rejected current passwords.
+      // Commit rejected requests to preserve rate-limit counts for wrong passwords. Both
+      // endpoints reject before they write anything else. A failure after that point is a
+      // server error, which rolls back so a deletion never removes only part of an account.
       if (response.status >= 500) throw response;
       // An authenticated password change also retires outstanding reset links.
       if (response.ok) await tx.delete(verifications).where(eq(verifications.value, userId));
