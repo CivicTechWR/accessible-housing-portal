@@ -71,9 +71,11 @@ test("a partner edits, duplicates, archives and restores a listing", async ({ op
     await expect(card(newTitle).getByText("Published", { exact: true })).toBeVisible();
   });
 
-  await test.step("Archive the original, which takes it off the public pages", async () => {
+  await test.step("A searcher finds the published listing", async () => {
     await expectSearcherFinds(newTitle, 1);
+  });
 
+  await test.step("Archive the original", async () => {
     const archive = card(newTitle).getByRole("button", { name: "Archive" });
     await waitForHydration(archive);
     await archive.click();
@@ -86,7 +88,9 @@ test("a partner edits, duplicates, archives and restores a listing", async ({ op
 
     await expectSavedStatus(newTitle, "Archived");
     await expect(card(copyTitle).getByText("Draft", { exact: true })).toBeVisible();
+  });
 
+  await test.step("The searcher can no longer find or open it", async () => {
     await expectSearcherFinds(newTitle, 0);
     await searcher.goto(listingPath);
     await expect(searcher.getByRole("heading", { name: "Listing not found" })).toBeVisible();
