@@ -58,6 +58,12 @@ If Resend later reports that an invitation email bounced for a reason that can c
 
 Accepting a valid invitation sets the password through Better Auth, marks the email verified, and activates the account. The reset route runs Better Auth on a transaction scoped adapter while holding the user row lock, so password setup and invitation replacement cannot overtake each other. The user then signs in normally. Public reset requests do not deliver setup links to invited or restricted accounts. Resetting a password cannot reactivate a suspended or deactivated account. Existing activated accounts receive password-reset emails rather than new invitations.
 
+Activation requires the person to accept the Community Agreement and confirm they have read the Privacy Notice. Each document's version is its `lastUpdated` date in `content/community-agreement.ts` or `content/privacy-notice.ts`, and `lib/auth/agreement-versions.ts` maps both to the `agreement_document` enum. The invitation page passes the current versions to the form, which sends them back as `agreementVersions` in the same `/reset-password` request as the new password. The `before` hook in `lib/auth.ts` rejects an invitation token that arrives without the current version of both documents and asks the person to reload the page. The link stays valid, so reloading is enough to continue. The `after` hook writes one `user_agreement_acceptances` row per document in the transaction that activates the account. Password resets for active accounts need no versions and write no rows.
+
+Change `lastUpdated` whenever a document's text changes. Accounts that are already active are not asked to accept the new version.
+
+An account has no acceptance record if it became active without using an invitation link. `npm run auth:admin` creates such accounts, and so does an administrator who sets an `invited` account to `active` from the users page.
+
 ## Account security
 
 `/manage-account` lets users:

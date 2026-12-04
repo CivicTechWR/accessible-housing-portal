@@ -19,12 +19,14 @@ import {
   emailDeliveries,
   emailDeliveryAttempts,
   sessions,
+  userAgreementAcceptances,
   userInvites,
   users,
   verifications,
 } from "@/db/schema";
 import { updateAccountById } from "@/lib/accounts/account.repository";
 import { auth, createAuth } from "@/lib/auth";
+import { currentAgreementVersions } from "@/lib/auth/agreement-versions";
 import { createInvite } from "@/lib/auth/invite-service";
 import { resetEmailContext, type ResetEmailContext } from "@/lib/auth/reset-email-context";
 import { hashOpaqueToken } from "@/lib/auth/token";
@@ -276,7 +278,7 @@ describe("account security with PostgreSQL", { skip: !testDatabaseUrl }, () => {
     const acceptance = await POST(
       request(
         `reset-password?token=${liveToken}`,
-        { token: "", newPassword: password },
+        { token: "", newPassword: password, agreementVersions: currentAgreementVersions },
         "192.0.2.231",
       ),
     );
@@ -315,7 +317,13 @@ describe("account security with PostgreSQL", { skip: !testDatabaseUrl }, () => {
     let update: ReturnType<typeof updateAccountById> | undefined;
     try {
       await Promise.race([locked.promise, blocker]);
-      acceptance = POST(request("reset-password", { token, newPassword: password }, "192.0.2.217"));
+      acceptance = POST(
+        request(
+          "reset-password",
+          { token, newPassword: password, agreementVersions: currentAgreementVersions },
+          "192.0.2.217",
+        ),
+      );
       await waitForUserLocks(1);
       update = updateAccountById({ accountId: user.id, status: "invited", name: "Admin edit" });
       await waitForUserLocks(2);
@@ -938,7 +946,11 @@ describe("account security with PostgreSQL", { skip: !testDatabaseUrl }, () => {
         await POST(
           request(
             "reset-password",
-            { token, newPassword: "Invitation-password-416" },
+            {
+              token,
+              newPassword: "Invitation-password-416",
+              agreementVersions: currentAgreementVersions,
+            },
             "192.0.2.229",
           ),
         )
@@ -956,5 +968,72 @@ describe("account security with PostgreSQL", { skip: !testDatabaseUrl }, () => {
     const session = await signIn.json();
     assert.equal(session.user.id, result.userId);
     assert.equal(session.user.status, "active");
+  });
+
+  it("requires the current agreement versions to activate an invitation but not to reset a password", async () => {
+    const user = await createUser("invited");
+    const token = await createResetToken(user.id);
+    await db.insert(userInvites).values({
+      userId: user.id,
+      email: user.email,
+      tokenHash: hashOpaqueToken(token),
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+    const acceptances = () =>
+      db
+        .select({
+          document: userAgreementAcceptances.document,
+          version: userAgreementAcceptances.version,
+        })
+        .from(userAgreementAcceptances)
+        .where(eq(userAgreementAcceptances.userId, user.id))
+        .orderBy(userAgreementAcceptances.document);
+
+    for (const agreementVersions of [
+      undefined,
+      "2026-12-04",
+      { community_agreement: currentAgreementVersions.community_agreement },
+      { ...currentAgreementVersions, privacy_notice: "2020-01-01" },
+    ]) {
+      const rejected = await POST(
+        request(
+          "reset-password",
+          { token, newPassword: "Rejected-password-645", agreementVersions },
+          "192.0.2.249",
+        ),
+      );
+      assert.equal(rejected.status, 400);
+      assert.match((await rejected.json()).message, /has changed\. Reload this page/);
+    }
+    const [invited] = await db.select().from(users).where(eq(users.id, user.id));
+    assert.equal(invited?.status, "invited");
+    assert.deepEqual(await acceptances(), []);
+
+    // The rejections leave the link usable, so reloading the page is enough to recover.
+    const accepted = await POST(
+      request(
+        "reset-password",
+        { token, newPassword: password, agreementVersions: currentAgreementVersions },
+        "192.0.2.249",
+      ),
+    );
+    assert.equal(accepted.status, 200);
+    const [activated] = await db.select().from(users).where(eq(users.id, user.id));
+    assert.equal(activated?.status, "active");
+    const recorded = [
+      { document: "community_agreement", version: currentAgreementVersions.community_agreement },
+      { document: "privacy_notice", version: currentAgreementVersions.privacy_notice },
+    ];
+    assert.deepEqual(await acceptances(), recorded);
+
+    const reset = await POST(
+      request(
+        "reset-password",
+        { token: await createResetToken(user.id), newPassword: "Later-reset-password-645" },
+        "192.0.2.249",
+      ),
+    );
+    assert.equal(reset.status, 200);
+    assert.deepEqual(await acceptances(), recorded);
   });
 });

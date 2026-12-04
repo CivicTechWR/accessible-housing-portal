@@ -155,6 +155,13 @@
       "when": 1794860628804,
       "tag": "20261116202348_positive_listing_square_feet",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796419536821,
+      "tag": "20261204212536_add_user_agreement_acceptances",
+      "breakpoints": true
     }
   ]
 }

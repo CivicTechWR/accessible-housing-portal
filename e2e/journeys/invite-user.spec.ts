@@ -36,10 +36,11 @@ test("an admin invites a partner, who sets up the account and signs in", async (
     await expect(inviteePage.getByText("Step 1 of 2: Community agreement")).toBeVisible();
   });
 
-  await test.step("The invitee accepts the community agreement", async () => {
+  await test.step("The invitee accepts the community agreement and privacy notice", async () => {
     const agree = inviteePage.getByRole("checkbox", { name: /I have read and agree/ });
     await waitForHydration(agree);
     await agree.check();
+    await inviteePage.getByRole("checkbox", { name: /I have read the Privacy Notice/ }).check();
     await inviteePage.getByRole("button", { name: "Agree and continue" }).click();
     await expect(inviteePage.getByText("Step 2 of 2: Account setup")).toBeVisible();
   });

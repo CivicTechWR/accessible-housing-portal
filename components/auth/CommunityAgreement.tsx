@@ -15,6 +15,7 @@ type CommunityAgreementProps = {
 
 export function CommunityAgreement({ onAccept }: CommunityAgreementProps) {
   const [agreed, setAgreed] = useState(false);
+  const [readPrivacyNotice, setReadPrivacyNotice] = useState(false);
 
   return (
     <AuthCard
@@ -22,7 +23,7 @@ export function CommunityAgreement({ onAccept }: CommunityAgreementProps) {
       description={`${siteConfig.name} Platform`}
       className="max-w-3xl"
       footer={
-        <Button type="button" disabled={!agreed} onClick={onAccept}>
+        <Button type="button" disabled={!agreed || !readPrivacyNotice} onClick={onAccept}>
           Agree and continue
         </Button>
       }
@@ -46,18 +47,26 @@ export function CommunityAgreement({ onAccept }: CommunityAgreementProps) {
             I have read and agree to the Community Agreement & Terms of Use.
           </label>
         </div>
-        <p className="text-xs text-muted-foreground">
-          See our{" "}
-          <Link
-            href="/privacy-notice"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-primary-text underline underline-offset-4"
-          >
-            Privacy Notice
-          </Link>{" "}
-          for details on what personal information this platform collects and how it is handled.
-        </p>
+        <div className="flex items-start gap-3">
+          <Checkbox
+            id="privacy-notice"
+            checked={readPrivacyNotice}
+            onCheckedChange={(checked) => setReadPrivacyNotice(checked === true)}
+          />
+          {/* Browsers do not toggle a label's control when a link inside the label is clicked. */}
+          <label htmlFor="privacy-notice" className="text-sm leading-5">
+            I have read the{" "}
+            <Link
+              href="/privacy-notice"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary-text underline underline-offset-4"
+            >
+              Privacy Notice
+            </Link>
+            .
+          </label>
+        </div>
       </div>
     </AuthCard>
   );

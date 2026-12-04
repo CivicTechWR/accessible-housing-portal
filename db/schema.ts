@@ -27,6 +27,10 @@ export const userStatusEnum = pgEnum("user_status", [
   "suspended",
   "deactivated",
 ]);
+export const agreementDocumentEnum = pgEnum("agreement_document", [
+  "community_agreement",
+  "privacy_notice",
+]);
 export const listingStatusEnum = pgEnum("listing_status", ["draft", "published", "archived"]);
 export const listingBuildingTypeEnum = pgEnum("listing_building_type", [
   "apartment",
@@ -104,6 +108,7 @@ export type ListingCustomFieldValue =
 export type ListingCustomFields = Record<string, ListingCustomFieldValue>;
 export type UserRole = (typeof userRoleEnum.enumValues)[number];
 export type UserStatus = (typeof userStatusEnum.enumValues)[number];
+export type AgreementDocument = (typeof agreementDocumentEnum.enumValues)[number];
 export type ListingStatus = (typeof listingStatusEnum.enumValues)[number];
 export type ListingBuildingType = (typeof listingBuildingTypeEnum.enumValues)[number];
 export type UtilityIncluded = (typeof utilityIncludedEnum.enumValues)[number];
@@ -285,6 +290,25 @@ export const userInvites = pgTable(
     index("user_invites_user_id_idx").on(table.userId),
     index("user_invites_email_idx").on(table.email),
     index("user_invites_created_by_user_id_idx").on(table.createdByUserId),
+  ],
+);
+
+// Append-only. Accepting a new version of a document adds a row and leaves the old one in place.
+export const userAgreementAcceptances = pgTable(
+  "user_agreement_acceptances",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    document: agreementDocumentEnum("document").notNull(),
+    version: text("version").notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.userId, table.document, table.version],
+      name: "user_agreement_acceptances_pk",
+    }),
   ],
 );
 

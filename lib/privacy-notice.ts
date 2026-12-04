@@ -1,3 +1,5 @@
+import type { DocumentVersion } from "@/shared/document-version";
+
 export type PrivacyNoticeLink = {
   text: string;
   href: string;
@@ -50,8 +52,11 @@ export type PrivacySectionOverride =
 export type PrivacyDeploymentConfig = {
   /** Legal entity name operating this deployment, if different from `siteConfig.operator.name`. */
   operatorLegalName?: string;
-  /** Date the operator reviewed or updated this notice (for example, "2026-05-01"). */
-  lastUpdated?: string;
+  /**
+   * Date the operator reviewed or updated this notice (for example, "2026-05-01"). It is also the
+   * version recorded when a person activates their account.
+   */
+  lastUpdated: DocumentVersion;
   /** Privacy contact details. Falls back to `siteConfig.contactEmail` when omitted. */
   contact?: {
     name?: string;
@@ -113,7 +118,7 @@ export type PrivacyNoticeSiteInfo = {
 export type PrivacyNoticeDocument = {
   title: string;
   subtitle: string;
-  lastUpdated?: string;
+  lastUpdated: DocumentVersion;
   introduction: string;
   sections: readonly PrivacyNoticeSection[];
 };
@@ -191,7 +196,7 @@ function applySectionOverride(
  */
 export function buildPrivacyNotice(
   site: PrivacyNoticeSiteInfo,
-  deployment: PrivacyDeploymentConfig = {},
+  deployment: PrivacyDeploymentConfig,
 ): PrivacyNoticeDocument {
   const operatorDisplayName = nonEmpty(site.operator.name) ?? site.name;
   const operatorLegalName = nonEmpty(deployment.operatorLegalName);
@@ -199,7 +204,6 @@ export function buildPrivacyNotice(
   const operatorUrl = nonEmpty(site.operator.url);
   const builderName = nonEmpty(site.builder.name) ?? "Accessible Housing Portal contributors";
   const repositoryUrl = nonEmpty(site.repositoryUrl);
-  const lastUpdated = nonEmpty(deployment.lastUpdated);
 
   const contactEmail = nonEmpty(deployment.contact?.email) ?? nonEmpty(site.contactEmail);
   const contactName = nonEmpty(deployment.contact?.name);
@@ -362,6 +366,10 @@ export function buildPrivacyNotice(
         {
           title: "Account profile",
           body: "Your full name, email address, optional organization name, role (housing searcher, housing lister, or administrator), account status (invited, active, suspended, or deactivated), email verification flag, two-factor authentication status, and account timestamps (created, updated, invitation accepted, and last sign-in).",
+        },
+        {
+          title: "Agreement acceptances",
+          body: "When you activate your account through an invitation, the application records that you agreed to the Community Agreement & Terms of Use and read this Privacy Notice. Each record stores your user ID, which document it was, the version date of that document, and when you accepted it. It does not store an IP address or user agent.",
         },
         {
           title: "Passwords",
@@ -549,7 +557,7 @@ export function buildPrivacyNotice(
   return {
     title: "Privacy Notice",
     subtitle: `${site.name} Platform`,
-    ...(lastUpdated ? { lastUpdated } : {}),
+    lastUpdated: deployment.lastUpdated,
     introduction: `This notice explains what personal information ${site.name} collects, stores, sends to external services, and retains, based on how the software operates and how ${effectiveOperatorName} runs this deployment.`,
     sections,
   };

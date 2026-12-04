@@ -11,12 +11,11 @@ const openSourceDefaultSite: PrivacyNoticeSiteInfo = {
 };
 
 describe("buildPrivacyNotice", () => {
-  it("builds a complete default notice from site config alone without empty values", () => {
-    const notice = buildPrivacyNotice(openSourceDefaultSite);
+  it("builds a complete default notice from site config and a date without empty values", () => {
+    const notice = buildPrivacyNotice(openSourceDefaultSite, { lastUpdated: "2026-06-01" });
 
     expect(notice.title).toBe("Privacy Notice");
     expect(notice.subtitle).toBe("Accessible Housing Portal Platform");
-    expect(notice.lastUpdated).toBeUndefined();
     expect(notice.introduction).toContain("Accessible Housing Portal");
     expect(notice.introduction).toContain("Community Housing Network");
     expect(notice.sections.length).toBe(10);
@@ -57,7 +56,7 @@ describe("buildPrivacyNotice", () => {
   it("ignores blank optional deployment fields cleanly", () => {
     const notice = buildPrivacyNotice(openSourceDefaultSite, {
       operatorLegalName: "   ",
-      lastUpdated: "",
+      lastUpdated: "2026-06-01",
       contact: {
         name: " ",
         role: "",
@@ -84,7 +83,6 @@ describe("buildPrivacyNotice", () => {
       extraSections: [{ id: "blank", title: "   ", paragraphs: [""] }],
     });
 
-    expect(notice.lastUpdated).toBeUndefined();
     expect(notice.sections.length).toBe(10);
 
     const contactSection = notice.sections.find((section) => section.id === "privacy-contact");
