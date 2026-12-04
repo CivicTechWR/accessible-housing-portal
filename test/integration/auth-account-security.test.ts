@@ -1036,4 +1036,30 @@ describe("account security with PostgreSQL", { skip: !testDatabaseUrl }, () => {
     assert.equal(reset.status, 200);
     assert.deepEqual(await acceptances(), recorded);
   });
+
+  it("lets an administrator restore an accepted account to active but not activate one that never accepted", async () => {
+    const neverAccepted = await createUser("invited");
+    const refused = await updateAccountById({ accountId: neverAccepted.id, status: "active" });
+    assert.equal(refused.ok, false);
+    // Suspending first must not open a way around the invitation.
+    assert.equal(
+      (await updateAccountById({ accountId: neverAccepted.id, status: "suspended" })).ok,
+      true,
+    );
+    assert.equal(
+      (await updateAccountById({ accountId: neverAccepted.id, status: "active" })).ok,
+      false,
+    );
+    const [blocked] = await db.select().from(users).where(eq(users.id, neverAccepted.id));
+    assert.equal(blocked?.status, "suspended");
+
+    const accepted = await createUser("active");
+    assert.equal(
+      (await updateAccountById({ accountId: accepted.id, status: "suspended" })).ok,
+      true,
+    );
+    assert.equal((await updateAccountById({ accountId: accepted.id, status: "active" })).ok, true);
+    const [restored] = await db.select().from(users).where(eq(users.id, accepted.id));
+    assert.equal(restored?.status, "active");
+  });
 });

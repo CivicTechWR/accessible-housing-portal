@@ -62,7 +62,9 @@ Activation requires the person to accept the Community Agreement and confirm the
 
 Change `lastUpdated` whenever a document's text changes. Accounts that are already active are not asked to accept the new version.
 
-An account has no acceptance record if it became active without using an invitation link. `npm run auth:admin` creates such accounts, and so does an administrator who sets an `invited` account to `active` from the users page.
+An administrator cannot make an account active before it accepts its invitation. `updateAccountById` refuses the change while `invite_accepted_at` is empty, and the status menu on the users page hides the option. Suspending the account first does not get around this. Send a new invitation instead.
+
+Accounts created by `npm run auth:admin` or the seed scripts skip the invitation link, so they have no acceptance record.
 
 ## Account security
 

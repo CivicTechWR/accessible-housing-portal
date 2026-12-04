@@ -56,6 +56,9 @@ async function main() {
         organization: user.organization,
         role: user.role,
         status: user.status,
+        // Seed users skip the invitation flow. Without this date an administrator could not
+        // restore one to active after suspending it.
+        inviteAcceptedAt: user.status === "active" ? new Date() : null,
       };
 
       await db
