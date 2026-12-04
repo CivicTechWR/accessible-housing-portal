@@ -1,21 +1,26 @@
 // Fails when db/schema.ts has changes that no migration under drizzle/ carries.
-// Runs `drizzle-kit generate`, which writes a migration only when the schema and the latest
-// snapshot differ, then checks that it wrote nothing. Needs DATABASE_URL set (any value:
-// generating never connects).
+// Runs `drizzle-kit generate` and passes only if it reports no schema changes. The exit code
+// can't be used: drizzle-kit exits 0 after an error, and a rename is an error here because it
+// needs an interactive prompt.
 
 const { execFileSync } = require("node:child_process");
 
-execFileSync("npx", ["drizzle-kit", "generate"], { stdio: ["ignore", "ignore", "inherit"] });
-
-const changes = execFileSync("git", ["status", "--porcelain", "--", "drizzle"], {
+const output = execFileSync("npx", ["drizzle-kit", "generate"], {
   encoding: "utf8",
-}).trim();
+  stdio: ["ignore", "pipe", "inherit"],
+  // drizzle.config.ts requires DATABASE_URL, but generating never connects.
+  env: { DATABASE_URL: "postgresql://unused", ...process.env },
+});
 
-if (changes) {
-  console.error("db/schema.ts and the migrations under drizzle/ disagree:");
-  console.error(changes);
-  console.error("Run `npm run db:generate`, review the SQL it writes, and commit it.");
-  process.exitCode = 1;
-} else {
+if (output.includes("No schema changes")) {
   console.log("Migrations match db/schema.ts.");
+} else {
+  console.error(output);
+  console.error("db/schema.ts has changes that no migration under drizzle/ carries.");
+  console.error(
+    "drizzle-kit either wrote the missing migration or stopped with the error above. " +
+      "Review the SQL under drizzle/ and commit it. For a rename, run `npm run db:generate` " +
+      "in a terminal and answer its prompt.",
+  );
+  process.exitCode = 1;
 }
