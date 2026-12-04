@@ -14,7 +14,7 @@ Current product areas include:
 
 ## Documentation
 
-The code, its types and its tests are the reference. [docs/deployment.md](docs/deployment.md) is the operator guide: Railway settings, migrations, the email worker and the Resend webhook. `.env.example` lists every environment variable.
+The code, its types and its tests are the reference. [docs/deployment.md](docs/deployment.md) is the operator guide: Railway settings, migrations, the email worker and the Resend webhook. `.env.example` lists the variables the app needs to run.
 
 ## Quick Start
 
@@ -92,7 +92,7 @@ Please choose work based on your availability:
 2. **Assign the issue to yourself.** This lets other contributors know that the work is in progress. If you cannot assign yourself, leave a comment asking a maintainer to assign it to you.
 3. **Clarify the requirements.** Read the issue and any related discussion before starting. If the expected behaviour, scope, or design is unclear, ask questions on the issue and wait for clarification where the answer could materially change the implementation.
 4. **Create a branch.** Start from an up-to-date `main` branch and name the new branch using the issue number and a short, lowercase, hyphenated version of its title. For example: `123-improve-listing-filters`.
-5. **Implement and verify the change.** Keep the work focused on the issue. Add or update tests where appropriate, and run `npm run lint`, `npm run typecheck` and `npm test`.
+5. **Implement and verify the change.** Keep the work focused on the issue. Add or update tests where appropriate, and run `npm run lint`, `npm run format:check`, `npm run typecheck` and `npm test`. `npm run test:integration` skips unless `TEST_DATABASE_URL` points at a Postgres database you can throw away. If a page's appearance changed, run `npm run screenshots` and commit the changed images under `e2e/screenshots/`. It needs `npx playwright install chromium` and `docker compose up -d db` once.
 6. **Open a pull request.** Push the branch and open a PR against `main`. Link the issue (for example, `Closes #123`), explain what changed, and include testing notes and screenshots when the change affects the UI.
 7. **Request a review.** Request a reviewer on GitHub. If you are unsure who should review it or the PR is waiting for attention, share it in the project Slack channel and ask for a reviewer.
 8. **Address feedback.** Respond to review comments, push follow-up commits to the same branch, and let reviewers know when the PR is ready for another look.

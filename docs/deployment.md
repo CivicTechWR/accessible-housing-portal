@@ -14,6 +14,8 @@ Run a long-lived Node.js process with PostgreSQL and `EMAIL_WORKER_ENABLED=true`
 
 Use distinct `DATABASE_URL`, `BETTER_AUTH_SECRET`, `EMAIL_JOB_SECRET`, and `RESEND_WEBHOOK_SECRET` values for each environment. Authentication and job secrets need at least 32 random characters; the webhook secret is supplied by Resend. Set `EMAIL_TRANSPORT=resend`, `RESEND_API_KEY`, and an `EMAIL_FROM` address on a Resend-verified domain. Captured email is only for local development.
 
+`BETTER_AUTH_SECRET` signs authentication cookies and encrypts authenticator secrets and recovery codes. Rotating it signs everyone out and makes existing two-factor enrolments unreadable, which locks those users out of sign-in.
+
 Configure each custom domain and its TLS certificate in Railway. Add only the DNS records Railway supplies for the selected service. For email, configure the sender-domain verification records supplied by Resend, including DKIM and SPF, and choose an appropriate DMARC policy. The web domain and sender domain need not be the same.
 
 The application uses a fixed public origin and host-only cookies. Keep each environment's cookies separate. Do not add wildcard trusted origins, cross-domain cookies, or forwarded-host trust.
@@ -63,7 +65,7 @@ Those are submission retries: the provider did not accept the request. A deliver
 
 The retry needs no configuration and no migration. It does need the Resend webhook below, because bounces arrive through it, and a process with `EMAIL_WORKER_ENABLED=true`.
 
-Monitor server logs for `[email-queue]` errors and inspect the pg-boss queues when invites remain queued. Treat `EMAIL_JOB_SECRET` rotation as an operational migration: queued invite URLs are encrypted with a derived key, so drain or replace outstanding jobs before rotating it.
+Monitor server logs for `[email-queue]` errors and inspect the pg-boss queues when invites remain queued. Treat `EMAIL_JOB_SECRET` rotation as an operational migration. A key derived from it encrypts queued invite and reset URLs, stored welcome emails, and the stored link of every pending invitation. A pending invitation keeps its link for seven days, and the admin copy-link action and bounce retries read it. Draining the queue is not enough. Let queued jobs finish, rotate, then send a replacement for each pending invitation.
 
 ## Resend webhook
 
