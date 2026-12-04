@@ -112,6 +112,32 @@
           }
         ]
       }
+    },
+    {
+      "files": ["lib/**/*.service.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "resend",
+                "message": "Only lib/email.ts and lib/email-delivery/resend-webhook.ts talk to Resend. Queue email through lib/email-queue."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@radix-ui/*"],
+                "message": "Import Radix primitives from the `radix-ui` package."
+              },
+              {
+                "group": ["**/*.service"],
+                "message": "A service doesn't import another service. Put shared mapping in a module both can import, like lib/listings/store.ts."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "rules": {
