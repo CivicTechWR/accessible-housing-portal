@@ -4,7 +4,7 @@ import { AccountActivationFlow } from "@/components/auth/AccountActivationFlow";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { Button } from "@/components/ui/button";
-import { getPendingInviteByToken } from "@/lib/auth/invite-store";
+import { getPendingInviteByToken } from "@/lib/auth/invite-service";
 
 type InvitePageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

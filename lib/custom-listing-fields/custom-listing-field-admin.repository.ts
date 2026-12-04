@@ -4,6 +4,7 @@ import { desc, eq, type SQL } from "drizzle-orm";
 
 import { db } from "@/db";
 import { customListingFields } from "@/db/schema";
+import type { AdminActor } from "@/lib/auth/admin-actor";
 
 export const adminCustomListingFieldColumns = {
   id: customListingFields.id,
@@ -24,7 +25,10 @@ export const adminCustomListingFieldColumns = {
   updatedAt: customListingFields.updatedAt,
 };
 
-export async function findAdminCustomListingFields(input: { where?: SQL<unknown> }) {
+export async function findAdminCustomListingFields(
+  _actor: AdminActor,
+  input: { where?: SQL<unknown> },
+) {
   return db
     .select(adminCustomListingFieldColumns)
     .from(customListingFields)
@@ -36,7 +40,7 @@ export async function findAdminCustomListingFields(input: { where?: SQL<unknown>
     );
 }
 
-export async function findAdminCustomListingFieldById(fieldId: string) {
+export async function findAdminCustomListingFieldById(_actor: AdminActor, fieldId: string) {
   const [field] = await db
     .select(adminCustomListingFieldColumns)
     .from(customListingFields)
@@ -46,7 +50,7 @@ export async function findAdminCustomListingFieldById(fieldId: string) {
   return field ?? null;
 }
 
-export async function findCustomListingFieldByKey(key: string) {
+export async function findCustomListingFieldByKey(_actor: AdminActor, key: string) {
   const [field] = await db
     .select({
       id: customListingFields.id,
@@ -59,22 +63,24 @@ export async function findCustomListingFieldByKey(key: string) {
   return field ?? null;
 }
 
-export async function createCustomListingField(input: {
-  key: string;
-  label: string;
-  description?: string | null;
-  fieldType: typeof customListingFields.$inferInsert.fieldType;
-  category: string;
-  appliesTo: typeof customListingFields.$inferInsert.appliesTo;
-  helpText?: string | null;
-  placeholder?: string | null;
-  isPublic: boolean;
-  isFilterable: boolean;
-  isRequired: boolean;
-  sortOrder: number;
-  options?: typeof customListingFields.$inferInsert.options;
-  actorUserId: string;
-}) {
+export async function createCustomListingField(
+  actor: AdminActor,
+  input: {
+    key: string;
+    label: string;
+    description?: string | null;
+    fieldType: typeof customListingFields.$inferInsert.fieldType;
+    category: string;
+    appliesTo: typeof customListingFields.$inferInsert.appliesTo;
+    helpText?: string | null;
+    placeholder?: string | null;
+    isPublic: boolean;
+    isFilterable: boolean;
+    isRequired: boolean;
+    sortOrder: number;
+    options?: typeof customListingFields.$inferInsert.options;
+  },
+) {
   const [field] = await db
     .insert(customListingFields)
     .values({
@@ -91,31 +97,33 @@ export async function createCustomListingField(input: {
       isRequired: input.isRequired,
       sortOrder: input.sortOrder,
       options: input.options ?? null,
-      createdByUserId: input.actorUserId,
-      updatedByUserId: input.actorUserId,
+      createdByUserId: actor.userId,
+      updatedByUserId: actor.userId,
     })
     .returning({ id: customListingFields.id });
 
   return field ?? null;
 }
 
-export async function updateCustomListingFieldById(input: {
-  fieldId: string;
-  key?: string;
-  label?: string;
-  description?: string | null;
-  fieldType?: typeof customListingFields.$inferInsert.fieldType;
-  category?: string;
-  appliesTo?: typeof customListingFields.$inferInsert.appliesTo;
-  helpText?: string | null;
-  placeholder?: string | null;
-  isPublic?: boolean;
-  isFilterable?: boolean;
-  isRequired?: boolean;
-  sortOrder?: number;
-  options?: typeof customListingFields.$inferInsert.options;
-  actorUserId: string;
-}) {
+export async function updateCustomListingFieldById(
+  actor: AdminActor,
+  input: {
+    fieldId: string;
+    key?: string;
+    label?: string;
+    description?: string | null;
+    fieldType?: typeof customListingFields.$inferInsert.fieldType;
+    category?: string;
+    appliesTo?: typeof customListingFields.$inferInsert.appliesTo;
+    helpText?: string | null;
+    placeholder?: string | null;
+    isPublic?: boolean;
+    isFilterable?: boolean;
+    isRequired?: boolean;
+    sortOrder?: number;
+    options?: typeof customListingFields.$inferInsert.options;
+  },
+) {
   const [field] = await db
     .update(customListingFields)
     .set({
@@ -132,7 +140,7 @@ export async function updateCustomListingFieldById(input: {
       isRequired: input.isRequired,
       sortOrder: input.sortOrder,
       options: input.options,
-      updatedByUserId: input.actorUserId,
+      updatedByUserId: actor.userId,
     })
     .where(eq(customListingFields.id, input.fieldId))
     .returning({ id: customListingFields.id });
@@ -140,14 +148,16 @@ export async function updateCustomListingFieldById(input: {
   return field ?? null;
 }
 
-export async function reorderCustomListingFields(input: {
-  category: string;
-  fields: Array<{
-    id: string;
-    sortOrder: number;
-  }>;
-  actorUserId: string;
-}) {
+export async function reorderCustomListingFields(
+  actor: AdminActor,
+  input: {
+    category: string;
+    fields: Array<{
+      id: string;
+      sortOrder: number;
+    }>;
+  },
+) {
   return db.transaction(async (tx) => {
     const categoryFields = await tx
       .select(adminCustomListingFieldColumns)
@@ -178,7 +188,7 @@ export async function reorderCustomListingFields(input: {
         .update(customListingFields)
         .set({
           sortOrder: field.sortOrder,
-          updatedByUserId: input.actorUserId,
+          updatedByUserId: actor.userId,
         })
         .where(eq(customListingFields.id, field.id));
     }
@@ -191,7 +201,7 @@ export async function reorderCustomListingFields(input: {
   });
 }
 
-export async function deleteCustomListingFieldById(fieldId: string) {
+export async function deleteCustomListingFieldById(_actor: AdminActor, fieldId: string) {
   const [field] = await db
     .delete(customListingFields)
     .where(eq(customListingFields.id, fieldId))

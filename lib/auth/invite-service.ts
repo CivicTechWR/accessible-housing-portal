@@ -5,6 +5,8 @@ import { lower, users, type UserRole } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { invitationEmailContext } from "@/lib/auth/invite-context";
 
+export { getPendingInviteByToken } from "@/lib/auth/invite-store";
+
 export async function createInvite(params: {
   email: string;
   fullName: string;

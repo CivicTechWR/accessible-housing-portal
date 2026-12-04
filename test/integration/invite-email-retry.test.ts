@@ -16,6 +16,7 @@ import {
   users,
   verifications,
 } from "@/db/schema";
+import type { AdminActor } from "@/lib/auth/admin-actor";
 import { createInvite } from "@/lib/auth/invite-service";
 import { findAccountInvites } from "@/lib/auth/invite-store";
 import type { EmailDeliveryAttemptRef } from "@/lib/email-delivery/attempt";
@@ -477,8 +478,9 @@ describe("automatic invite email retries with PostgreSQL", { skip: !testDatabase
   });
 
   it("lists each invitation with the status of its own email, read across attempts and events", async () => {
+    const adminActor = { userId: adminId, role: "admin" } as unknown as AdminActor;
     const emailStatusOf = async (invite: SentInvite) =>
-      (await findAccountInvites()).find((row) => row.id === invite.inviteId)?.emailStatus;
+      (await findAccountInvites(adminActor)).find((row) => row.id === invite.inviteId)?.emailStatus;
 
     const retried = await sendBouncedInvite();
     await sweep();

@@ -25,6 +25,7 @@ import {
 } from "@/db/schema";
 import { updateAccountById } from "@/lib/accounts/account.repository";
 import { auth, createAuth } from "@/lib/auth";
+import type { AdminActor } from "@/lib/auth/admin-actor";
 import { createInvite } from "@/lib/auth/invite-service";
 import { resetEmailContext, type ResetEmailContext } from "@/lib/auth/reset-email-context";
 import { hashOpaqueToken } from "@/lib/auth/token";
@@ -317,7 +318,12 @@ describe("account security with PostgreSQL", { skip: !testDatabaseUrl }, () => {
       await Promise.race([locked.promise, blocker]);
       acceptance = POST(request("reset-password", { token, newPassword: password }, "192.0.2.217"));
       await waitForUserLocks(1);
-      update = updateAccountById({ accountId: user.id, status: "invited", name: "Admin edit" });
+      const adminActor = { userId: "integration-admin", role: "admin" } as unknown as AdminActor;
+      update = updateAccountById(adminActor, {
+        accountId: user.id,
+        status: "invited",
+        name: "Admin edit",
+      });
       await waitForUserLocks(2);
     } finally {
       release.resolve();

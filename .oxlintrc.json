@@ -30,6 +30,22 @@
         "node": true,
         "browser": false
       }
+    },
+    {
+      "files": ["app/**", "components/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(@|\\.\\.?(/\\.\\.)*)/lib/.+/(.*\\.repository|(.*-)?store)(\\.ts)?$",
+                "message": "Call a service under lib/ instead of importing a repository or store directly from app/ or components/."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
