@@ -28,13 +28,14 @@ export const privacyNoticeDeployment: PrivacyDeploymentConfig = {
     mailingAddress: undefined,
   },
 
-  // Confirm production hosting provider (e.g. Railway), database/app hosting region, and any
+  // The production app and database run in a Railway region in the United States. Confirm the
   // cross-border processing regions for Resend or other processors.
   infrastructure: {
-    hostingProvider: undefined,
-    hostingRegion: undefined,
+    hostingProvider: "Railway",
+    hostingRegion: "the United States",
     crossBorderRegions: undefined,
-    crossBorderNote: undefined,
+    crossBorderNote:
+      "Information held in the United States is subject to United States law, and courts, law enforcement, and national security authorities there may be able to access it.",
   },
 
   // Confirm operator retention timelines for deactivated accounts, archived listings, and email
