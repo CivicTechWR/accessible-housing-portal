@@ -225,8 +225,10 @@ listings
 
 Deletion behaviour:
 
-- Deleting a user cascades invites, agreement acceptances, listing image upload ownership, saved listings, and saved searches where configured.
-- Properties and listings use restrictive ownership references because listing records should not silently disappear when an owner changes.
+- Deleting a user cascades sessions, credentials, passkeys, authenticator secrets, received invites, agreement acceptances, saved listings, saved searches, and every listing image the user uploaded, including images on other people's listings. Invites the user sent and custom listing fields they edited stay, with the reference cleared.
+- Properties and listings use restrictive ownership and audit references because listing records should not silently disappear when an owner changes. Delete listings, then properties, then the user.
+- `verifications` and `email_deliveries` have no foreign key to the user. `verifications.value` is the user id or, for a passkey setup, JSON that contains it. `email_deliveries.source_entity_id` is the invite for `account_invite` and the user for `account_welcome` and `password_reset`. Deleting a delivery cascades its attempts, and clears `delivery_attempt_id` on their webhook events.
+- A person deleting their own account removes all of the above in one transaction. `lib/accounts/account-deletion.ts` holds the queries, and [Account deletion](auth-and-admin.md#account-deletion) describes who can do it.
 - Deleting a listing cascades listing images and saved listing rows.
 - "Deleting" a listing through product behaviour archives it rather than removing the row.
 

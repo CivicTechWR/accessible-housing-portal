@@ -283,12 +283,21 @@ export function buildPrivacyNotice(
     },
     {
       title: "Records without automated purging",
-      body: "The software does not automatically delete user accounts, properties, listings, uploaded listing photos, or email delivery attempt logs. No background job removes expired sign-in sessions either, so an expired session's record, including its IP address and user agent, can stay in the database until a password change, password reset, suspension, or deactivation clears the account's sessions. Archiving a listing hides it from searchers while keeping the database record. Deactivating an account immediately revokes active sessions and blocks sign-in while preserving the account row and property or listing audit references. Removing a photo from a listing in the editor deletes that image row from the database.",
+      body: "Nothing deletes user accounts, properties, listings, uploaded listing photos, or email delivery attempt logs on a schedule. They stay until someone removes them, for example by deleting their account. No background job removes expired sign-in sessions either, so an expired session's record, including its IP address and user agent, can stay in the database until a password change, password reset, suspension, deactivation, or account deletion clears the account's sessions. Archiving a listing hides it from searchers while keeping the database record. Deactivating an account immediately revokes active sessions and blocks sign-in while preserving the account row and property or listing audit references. Removing a photo from a listing in the editor deletes that image row from the database.",
     },
     {
       title: "Managing your own security settings",
       body: "Signed-in users can change their password, add or remove passkeys, enable or disable an authenticator app, replace recovery codes, and inspect or sign out active device sessions from their account security page.",
       link: { text: "Open Manage account.", href: "/manage-account" },
+    },
+    {
+      title: "Deleting your own account",
+      body: `You can permanently delete your account from the Manage account page by entering your current password. It takes effect immediately and cannot be undone. It deletes your profile, password, passkeys, authenticator and recovery codes, sessions, agreement acceptances, the invitations you received, and the delivery records and encrypted copies of emails sent to you. It also deletes every property you own, with its draft, published, and archived listings, their contact details, and their photos. Administrators cannot delete their own account this way. Neither can anyone whose account created, edited, or added photos to a listing that belongs to someone else, which can be the case for a former administrator. In either case, contact ${effectiveOperatorName}.`,
+      link: { text: "Delete your account from Manage account.", href: "/manage-account" },
+    },
+    {
+      title: "What account deletion does not reach",
+      body: "Published listing photos are served with a 24-hour public cache header, so browsers and other caches can keep copies for up to a day after the deletion. The application server also caches resized copies of the photos shown in search results, and can keep serving one to anyone who has its exact web address until that cache is cleared. The deletion covers the application database. It does not remove the email provider's own logs or the host's database backups. Finished email jobs and delivery-status receipts stay in the database until their scheduled cleanup. They hold internal identifiers, not your name or email address.",
     },
     ...(accountAndListingRetention
       ? [
@@ -486,7 +495,7 @@ export function buildPrivacyNotice(
     },
     "retention-and-requests": {
       id: "retention-and-requests",
-      title: "Retention, account deactivation, and privacy requests",
+      title: "Retention, account deletion, and privacy requests",
       items: retentionItems,
     },
     "privacy-contact": {
@@ -636,7 +645,7 @@ function buildRequestHandlingBody(params: {
     return params.requestProcess;
   }
   if (params.responseTimeframe) {
-    return `To request access to, correction of, export of, or permanent deletion of your account or listing records, contact ${params.operatorName} using the privacy contact details below. Requests are handled ${params.responseTimeframe}.`;
+    return `To request access to, correction of, or export of your account or listing records, or a deletion you cannot do yourself, contact ${params.operatorName} using the privacy contact details below. Requests are handled ${params.responseTimeframe}.`;
   }
-  return `Administrators can update account details or deactivate accounts in the application. To request access to, correction of, export of, or permanent deletion of your account or listing records, contact ${params.operatorName} using the privacy contact details below.`;
+  return `Administrators can update account details or deactivate accounts in the application. To request access to, correction of, or export of your account or listing records, or a deletion you cannot do yourself, contact ${params.operatorName} using the privacy contact details below.`;
 }

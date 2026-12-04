@@ -18,6 +18,10 @@ import {
   acceptedAgreementVersionsSchema,
   currentAgreementVersions,
 } from "@/lib/auth/agreement-versions";
+import {
+  deleteRecordsBeforeUser,
+  findAccountDeletionBlocker,
+} from "@/lib/accounts/account-deletion";
 import { createAuthDatabaseAdapter } from "@/lib/auth/database-adapter";
 import { queueAuthEmail } from "@/lib/auth/email";
 import { invitationEmailContext } from "@/lib/auth/invite-context";
@@ -61,6 +65,18 @@ export function createAuth(
           input: false,
         },
       },
+      deleteUser: {
+        // Deletion spans several tables, so it is only available on the transaction-scoped
+        // instance that the route handler creates. The default instance answers 404.
+        enabled: database !== db,
+        // Better Auth has checked the password by now. Refuse before deleting anything, because
+        // the route handler commits refusals.
+        beforeDelete: async ({ id }) => {
+          const blocker = await findAccountDeletionBlocker(id, database);
+          if (blocker) throw new APIError("CONFLICT", { message: blocker });
+          await deleteRecordsBeforeUser(id, database);
+        },
+      },
     },
     emailAndPassword: {
       enabled: true,
@@ -88,6 +104,8 @@ export function createAuth(
       storage: "database",
       customRules: {
         "/request-password-reset": { window: 60, max: 3 },
+        // Matches Better Auth's built-in limit for /change-password, which also checks a password.
+        "/delete-user": { window: 10, max: 3 },
       },
     },
     databaseHooks: {
@@ -150,6 +168,9 @@ export function createAuth(
               .for("update");
           }
         }
+        // Without a password, Better Auth would accept a recent sign-in as enough to delete.
+        if (ctx.path === "/delete-user" && !ctx.body?.password)
+          throw new APIError("BAD_REQUEST", { message: "Enter your current password." });
         if (ctx.path !== "/reset-password") return;
         const token = ctx.body?.token || ctx.query?.token;
         if (typeof token !== "string" || token.length === 0)

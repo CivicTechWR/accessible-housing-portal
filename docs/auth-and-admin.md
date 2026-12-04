@@ -75,6 +75,7 @@ Accounts created by `npm run auth:admin` or the seed scripts skip the invitation
 - Enable an authenticator app by scanning a QR code and verifying a TOTP code.
 - Save or replace single-use recovery codes and disable authenticator verification with their password.
 - Inspect and revoke their sessions.
+- Delete their account.
 
 Password sign-in requires a second factor when enabled. A passkey uses the device's verification and does not prompt for an additional authenticator code. Enrollment requires an authenticated session. No SMS, paid dashboard, or managed Better Auth service is configured.
 
@@ -87,6 +88,26 @@ The limiter reads only the trusted proxy's `X-Real-IP` header. IPv6 addresses sh
 Reset emails also have a per-account limit of three queued emails in the preceding hour. Requests above that limit receive the same neutral response without queuing another email. Password changes and resets do not clear this email budget. Administrator invitations use a separate delivery path. Server-side administrator resets bypass the public per-IP limiter.
 
 Administrator password resets share this limit. The admin action reports when the account is throttled or the email could not be queued, and confirms success only after enqueueing commits.
+
+### Account deletion
+
+"Delete account" on `/manage-account` calls Better Auth's `POST /api/auth/delete-user`. The page shows how many properties and listings go with the account and asks for the current password. After the deletion the person is signed out and lands on the sign-in page, which confirms it.
+
+The route handler locks the user row and runs Better Auth on a transaction-scoped instance, the same way as a password change. `user.deleteUser` in `lib/auth.ts` is enabled only on that instance, so the endpoint cannot run outside a transaction. Better Auth checks the password, `beforeDelete` applies the rules below and deletes the records that do not cascade, and Better Auth deletes the user and clears the session cookie. A server error rolls everything back. A rejected request commits, so that it counts toward the rate limit, and it is always rejected before anything is deleted.
+
+- The current password is always required. Better Auth alone would accept a session from the last day without one, so the `before` hook rejects a request that has none.
+- Three attempts are allowed per IP in ten seconds, the same as for changing a password.
+- Administrators cannot delete their own account (`canDeleteOwnAccount`). Another administrator can deactivate it.
+- An account that is still recorded as creator, editor or photo uploader on someone else's property or listing cannot be deleted. This mostly affects former administrators. The database would reject the delete for most of these references, but listing photos cascade from their uploader and would disappear from the other person's listing.
+
+The page shows the reason in place of the button when one of the last two rules applies.
+
+The deletion covers the application tables listed in [the domain model](domain-model.md#relationships). These stay:
+
+- pg-boss jobs that name the user or invite by id. The worker skips them when the user or invite is gone, redacts their sealed link, and pg-boss deletes them after its retention period.
+- `resend_webhook_events`, which holds no address and is pruned after 90 days.
+- Resized copies of published listing photos in the image optimizer's disk cache, `.next/cache/images`. When the original is gone the optimizer keeps its old copy, so a copy can be served to anyone who has its `/_next/image` address until the server's cache is cleared or fills up.
+- The email provider's logs and the host's database backups.
 
 ## Administrator setup
 

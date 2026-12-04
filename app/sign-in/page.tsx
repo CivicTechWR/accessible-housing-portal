@@ -8,6 +8,8 @@ import { getOptionalSession } from "@/lib/auth/session";
 type SignInPageProps = {
   searchParams: Promise<{
     callbackUrl?: string | string[];
+    /** Set by the account deletion form on /manage-account. */
+    accountDeleted?: string | string[];
   }>;
 };
 
@@ -24,7 +26,10 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
 
   return (
     <AuthPageShell>
-      <SignInForm callbackUrl={callbackPath} />
+      <SignInForm
+        callbackUrl={callbackPath}
+        accountDeleted={resolvedSearchParams.accountDeleted !== undefined}
+      />
     </AuthPageShell>
   );
 }
