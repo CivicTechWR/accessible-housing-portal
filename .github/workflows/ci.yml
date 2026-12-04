@@ -80,6 +80,9 @@ jobs:
       - run: npm run test:integration
         env:
           TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/housing_test
+      - run: npm run db:check
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/housing_test
 
   build:
     name: Build
