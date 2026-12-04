@@ -1,4 +1,9 @@
-import { test as base, type BrowserContext, type Route } from "@playwright/test";
+import { randomInt } from "node:crypto";
+
+import { test as base, expect, type BrowserContext, type Page, type Route } from "@playwright/test";
+
+import { createAccount } from "./accounts.ts";
+import { E2E_BASE_URL, type Role } from "./settings.ts";
 
 // Replaces every request that leaves the app with local stand-ins, so screenshots are the same
 // on every run and need no network: listing photos, the footer logo, and the OpenFreeMap map.
@@ -54,11 +59,50 @@ async function mockExternalRequests(context: BrowserContext) {
   );
 }
 
-export const test = base.extend({
+function randomPrivateIp() {
+  return `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`;
+}
+
+type Fixtures = {
+  /**
+   * Opens a page in a new browser context, as another person on their own device. Every role but
+   * "anonymous" is signed in to a new account that no other test uses.
+   */
+  openPageAs: (role: Role) => Promise<Page>;
+};
+
+export const test = base.extend<Fixtures>({
   context: async ({ context }, use) => {
     await mockExternalRequests(context);
     await use(context);
   },
+
+  openPageAs: async ({ browser }, use) => {
+    const contexts: BrowserContext[] = [];
+
+    await use(async (role) => {
+      const context = await browser.newContext({
+        // Auth requests are rate limited by the client IP that the hosting proxy puts in this
+        // header. Give each person their own, so tests running together don't share one limit.
+        extraHTTPHeaders: { "X-Real-IP": randomPrivateIp() },
+      });
+      contexts.push(context);
+      await mockExternalRequests(context);
+
+      if (role !== "anonymous") {
+        const { email, password } = await createAccount(role);
+        const response = await context.request.post("/api/auth/sign-in/email", {
+          // better-auth rejects cookie-setting requests without a trusted Origin.
+          headers: { Origin: E2E_BASE_URL },
+          data: { email, password },
+        });
+        expect(response.ok(), await response.text()).toBe(true);
+      }
+      return context.newPage();
+    });
+
+    await Promise.all(contexts.map((context) => context.close()));
+  },
 });
 
-export { expect } from "@playwright/test";
+export { expect };

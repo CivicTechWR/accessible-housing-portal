@@ -94,7 +94,8 @@ jobs:
       - run: npm run build
 
   e2e:
-    # Runs every spec in e2e/: the screenshots and the behaviour tests, against one server start.
+    # Runs every spec in e2e/ against one server start: the screenshots and behaviour tests, then
+    # the journeys.
     name: Playwright E2E
     runs-on: ubuntu-latest
     services:

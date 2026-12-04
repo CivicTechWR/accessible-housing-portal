@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { E2E_BASE_URL, E2E_DATABASE_URL, E2E_PORT } from "./e2e/settings.ts";
+import { E2E_BASE_URL, E2E_DATABASE_URL, E2E_EMAIL_CAPTURE_DIR, E2E_PORT } from "./e2e/settings.ts";
+
+const JOURNEYS = "**/e2e/journeys/*.spec.ts";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -19,16 +21,28 @@ export default defineConfig({
     { name: "setup", testMatch: /auth\.setup\.ts/ },
     {
       name: "desktop",
+      testIgnore: JOURNEYS,
       grepInvert: /@mobile-only/,
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
     {
       name: "mobile",
+      testIgnore: JOURNEYS,
       grepInvert: /@desktop-only/,
       dependencies: ["setup"],
       // 375px is the narrowest phone still in common use. A page that fits there fits wider phones.
       use: { ...devices["Pixel 7"], viewport: { ...devices["Pixel 7"].viewport, width: 375 } },
+    },
+    {
+      // Journeys publish listings and add accounts and custom fields, which the other specs would
+      // see, so they run last.
+      name: "journeys",
+      testMatch: JOURNEYS,
+      dependencies: ["desktop", "mobile"],
+      // Journeys are the first to call most write endpoints, which `next dev` compiles on first use.
+      expect: { timeout: 30_000 },
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
   ],
   webServer: {
@@ -44,12 +58,12 @@ export default defineConfig({
       HOMEHUB_REVIEW: "true",
       DATABASE_URL: E2E_DATABASE_URL,
       BETTER_AUTH_URL: E2E_BASE_URL,
-      // Test-only values; the review server never sends mail or runs the email worker.
+      // Test-only values. The email worker runs, but captured mail is written to disk, never sent.
       BETTER_AUTH_SECRET: "playwright-only-auth-secret-not-for-production-use",
       EMAIL_JOB_SECRET: "playwright-only-email-job-secret-not-for-production",
       EMAIL_TRANSPORT: "capture",
-      EMAIL_CAPTURE_DIR: ".review/emails",
-      EMAIL_WORKER_ENABLED: "false",
+      EMAIL_CAPTURE_DIR: E2E_EMAIL_CAPTURE_DIR,
+      EMAIL_WORKER_ENABLED: "true",
       WALKSCORE_API_KEY: "",
     },
   },
