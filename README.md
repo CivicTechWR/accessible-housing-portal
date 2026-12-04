@@ -14,17 +14,7 @@ Current product areas include:
 
 ## Documentation
 
-Start with [docs/README.md](docs/README.md). The developer reference is split by topic so new contributors can find the right level of detail quickly:
-
-- [Getting Started](docs/getting-started.md) for local setup, environment variables, database setup, and scripts
-- [Architecture](docs/architecture.md) for the App Router structure, service/repository boundaries, and feature workflow
-- [Domain Model](docs/domain-model.md) for database tables, enums, relationships, and migration rules
-- [Listings](docs/listings.md) for listing search, listing details, authoring, draft autosave, image uploads, and custom fields
-- [Auth and Admin](docs/auth-and-admin.md) for Better Auth, invites, roles, access checks, and admin tools
-- [API Reference](docs/api-reference.md) for route handlers, schemas, endpoint behaviour, and error responses
-- [Deployment and Operations](docs/deployment.md) for CI, Docker, Infisical, runtime settings, and migration expectations
-- [Testing and Quality](docs/testing-and-quality.md) for Jest, linting, formatting, hooks, and review expectations
-- [ADR 0001](docs/adr/0001-server-first-listings-data-fetching.md) for the server-first listings data decision
+The code, its types and its tests are the reference. [docs/deployment.md](docs/deployment.md) is the operator guide: Railway settings, migrations, the email worker and the Resend webhook. `.env.example` lists every environment variable.
 
 ## Quick Start
 
@@ -73,6 +63,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+The seed creates no login. Set `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` in `.env.local`, run `npm run auth:admin` once, and sign in with that account. Administrators invite everyone else from the app.
+
 The Docker Compose workflow starts Postgres and the development app together, then runs migrations and seed data before `next dev`:
 
 ```bash
@@ -83,35 +75,7 @@ npm run docker:up
 
 Account invitations, welcome emails, and password resets are queued durably in Postgres with pg-boss instead of being sent inline. Invite creation and job enqueueing happen in the same transaction, and the worker started from `instrumentation.ts` records whether the provider accepted the request or the job permanently failed. Provider acceptance does not confirm delivery to the recipient's mail server. Resend's webhook events report what happened next, and the app records each delivered, bounced, failed, or suppressed outcome on its delivery attempt.
 
-Set `EMAIL_WORKER_ENABLED=true` on the long-lived app server that should process jobs. Docker Compose enables it by default. See [Auth and Admin](docs/auth-and-admin.md) for submission behaviour and [Deployment and Operations](docs/deployment.md) for worker, retry, dead-letter, and secret-rotation guidance.
-
-## Common Commands
-
-```bash
-npm run typecheck
-npm run lint
-npm run format:check
-npm test
-npm run test:unit
-npm run build
-```
-
-Use `npm run format` and `npm run lint:fix` for mechanical fixes.
-
-## Repository Map
-
-```text
-app/                  Pages, layouts, server actions, route handlers, and route-local UI
-components/           Shared React components and shadcn/ui primitives
-content/              Product verbiage and this deployment's terms, privacy notice, landing copy and welcome email text
-db/                   Drizzle schema, lazy database client, and seed scripts
-drizzle/              Generated SQL migrations and Drizzle snapshots
-docs/                 Developer documentation and ADRs
-lib/                  Server-side domain services, repositories, auth, policies, and utilities
-public/               Static assets served by Next.js
-shared/schemas/       Zod schemas and inferred TypeScript contracts shared across layers
-test/                 Test-only mocks and helpers
-```
+Set `EMAIL_WORKER_ENABLED=true` on the long-lived app server that should process jobs. Docker Compose enables it by default. [docs/deployment.md](docs/deployment.md) covers the worker, retries, dead letters and secret rotation.
 
 ## Contributing
 
@@ -128,7 +92,7 @@ Please choose work based on your availability:
 2. **Assign the issue to yourself.** This lets other contributors know that the work is in progress. If you cannot assign yourself, leave a comment asking a maintainer to assign it to you.
 3. **Clarify the requirements.** Read the issue and any related discussion before starting. If the expected behaviour, scope, or design is unclear, ask questions on the issue and wait for clarification where the answer could materially change the implementation.
 4. **Create a branch.** Start from an up-to-date `main` branch and name the new branch using the issue number and a short, lowercase, hyphenated version of its title. For example: `123-improve-listing-filters`.
-5. **Implement and verify the change.** Keep the work focused on the issue. Add or update tests where appropriate, and run the relevant development commands listed above.
+5. **Implement and verify the change.** Keep the work focused on the issue. Add or update tests where appropriate, and run `npm run lint`, `npm run typecheck` and `npm test`.
 6. **Open a pull request.** Push the branch and open a PR against `main`. Link the issue (for example, `Closes #123`), explain what changed, and include testing notes and screenshots when the change affects the UI.
 7. **Request a review.** Request a reviewer on GitHub. If you are unsure who should review it or the PR is waiting for attention, share it in the project Slack channel and ask for a reviewer.
 8. **Address feedback.** Respond to review comments, push follow-up commits to the same branch, and let reviewers know when the PR is ready for another look.
@@ -151,8 +115,8 @@ Suppose you want to work on issue `#123`, **Improve listing filters**:
    ```bash
    npm run lint
    npm run format:check
+   npm run typecheck
    npm test
-   npm run build
    ```
 
 4. Commit and push the branch:
@@ -165,21 +129,9 @@ Suppose you want to work on issue `#123`, **Improve listing filters**:
 
 5. Open a PR against `main` with a summary, testing notes, and `Closes #123` in the description. Request a reviewer on GitHub, or post the PR link in Slack to ask for review.
 
-### Committing
-
-The Husky pre-commit hook runs secret scanning, `lint-staged`, and `npm run typecheck`. The pre-push hook runs `npm run build`.
-
 ### Pull Requests
 
-Pull requests are opened to the `main` branch. The CI workflow currently runs:
-
-- `npm run lint`
-- `npm run format:check`
-- `npm run lockfile:check`
-- `npm test`
-- `npm run build`
-
-Before opening a PR, run the relevant checks and include testing notes. The pre-commit hook runs secret scanning, `lint-staged`, and `npm run typecheck`; the pre-push hook runs `npm run build`.
+Open pull requests against `main`. CI runs the jobs in `.github/workflows/ci.yml`, and the pre-commit and pre-push hooks in `.husky/` run a subset locally. Include testing notes in the description.
 
 ### License
 
