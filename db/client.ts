@@ -54,6 +54,8 @@ function getDatabase() {
   return database;
 }
 
+// Lazy on purpose. `next build` imports route modules before runtime secrets exist, so nothing
+// may connect or read DATABASE_URL at import time. Build any new server SDK client the same way.
 export const db = new Proxy({} as Database, {
   get(_target, prop, receiver) {
     return Reflect.get(getDatabase(), prop, receiver);

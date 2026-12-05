@@ -2,87 +2,6 @@
 
 Run the app on Railway as a long-lived Next.js server with PostgreSQL and the email worker enabled. Each environment uses its own database, secrets, and public origin.
 
-## CI
-
-GitHub Actions workflow: `.github/workflows/ci.yml`.
-
-Triggers:
-
-- pull requests targeting `main`
-- pushes to `main`
-- pushes to `rewrite`
-- manual workflow dispatch
-
-Jobs:
-
-| Job                   | Commands                                                                                     |
-| --------------------- | -------------------------------------------------------------------------------------------- |
-| Supply Chain Lockfile | `npm ci`, `npm run lockfile:check`, `git diff --exit-code -- package.json package-lock.json` |
-| Lint                  | `npm ci`, `npm run lint`                                                                     |
-| Format Check          | `npm ci`, `npm run format:check`                                                             |
-| Tests                 | `npm ci`, `npm run test`, `npm run test:integration`                                         |
-| Build                 | `npm ci`, `npm run build`                                                                    |
-| Playwright E2E        | `npm ci`, `npx playwright install --only-shell chromium`, `npm run test:e2e`                 |
-
-CI uses Node 26 with npm cache enabled.
-
-## Dockerfile
-
-`Dockerfile` is production-oriented:
-
-1. Starts from `node:26.12.1-slim`.
-2. Runs `npm ci`.
-3. Copies the repository.
-4. Runs `npm run build`.
-5. Sets `NODE_ENV=production` and `PORT=3100`.
-6. Starts the Next.js server using the injected `PORT` and environment variables.
-
-## Docker Compose
-
-`docker-compose.yml` is a local development stack. It currently defines:
-
-- `db`, a `postgres:16-alpine` container named `ahp-db`
-- `app`, a Next.js development container named `ahp-app`
-
-The database service:
-
-- creates the `affordable_housing_portal` database
-- uses `postgres` / `postgres` local credentials
-- exposes `${POSTGRES_PORT:-5433}:5432`
-- stores data in the `ahp-postgres-data` volume
-- includes a `pg_isready` healthcheck
-
-The app service:
-
-- builds from `Dockerfile.dev`
-- waits for the database healthcheck
-- mounts the repository into `/app`
-- exposes `3000:3000`
-- reads local authentication and email configuration
-- sets `EMAIL_WORKER_ENABLED=true` so the development server processes queued email
-- runs `npm run db:migrate && npm run db:seed && npm run dev -- --hostname 0.0.0.0 --port 3000`
-
-Commands:
-
-```bash
-npm run docker:up
-npm run docker:logs
-npm run docker:down
-npm run docker:down:volumes
-```
-
-## Development Dockerfile
-
-`Dockerfile.dev` is a development image:
-
-- starts from `node:26.12.1-slim`
-- runs `npm ci`
-- copies the repo
-- exposes port 3000
-- runs `npm run dev -- --hostname 0.0.0.0 --port 3000`
-
-The Docker Compose `app` service builds from `Dockerfile.dev` and overrides its default command to run migrations and seeds before `next dev`.
-
 ## Railway configuration
 
 Run a long-lived Node.js process with PostgreSQL and `EMAIL_WORKER_ENABLED=true`. Set the build command to `npm run build` and start command to `npm run start -- --hostname 0.0.0.0 --port $PORT`. Apply `npm run db:migrate` as an explicit release step against the intended database. Do not seed mock listings in production.
@@ -95,13 +14,15 @@ Run a long-lived Node.js process with PostgreSQL and `EMAIL_WORKER_ENABLED=true`
 
 Use distinct `DATABASE_URL`, `BETTER_AUTH_SECRET`, `EMAIL_JOB_SECRET`, and `RESEND_WEBHOOK_SECRET` values for each environment. Authentication and job secrets need at least 32 random characters; the webhook secret is supplied by Resend. Set `EMAIL_TRANSPORT=resend`, `RESEND_API_KEY`, and an `EMAIL_FROM` address on a Resend-verified domain. Captured email is only for local development.
 
+`BETTER_AUTH_SECRET` signs authentication cookies and encrypts authenticator secrets and recovery codes. Rotating it signs everyone out and makes existing two-factor enrolments unreadable, which locks those users out of sign-in.
+
 Configure each custom domain and its TLS certificate in Railway. Add only the DNS records Railway supplies for the selected service. For email, configure the sender-domain verification records supplied by Resend, including DKIM and SPF, and choose an appropriate DMARC policy. The web domain and sender domain need not be the same.
 
 The application uses a fixed public origin and host-only cookies. Keep each environment's cookies separate. Do not add wildcard trusted origins, cross-domain cookies, or forwarded-host trust.
 
 Rate limiting trusts only Railway's edge-supplied `X-Real-IP` header. It ignores `X-Forwarded-For`, `Forwarded`, and `CF-Connecting-IP`. Keep the application origin reachable only through the trusted edge. An exposed origin would let callers forge `X-Real-IP`. Any additional proxy must preserve the original Origin and overwrite the trusted client-IP header, never pass through a caller's value or append to it. See [Railway request headers](https://docs.railway.com/networking/public-networking/specs-and-limits) and [Better Auth proxy trust](https://www.better-auth.com/docs/concepts/rate-limit#connecting-ip-address).
 
-All application instances must use the same PostgreSQL database for the `auth_rate_limits` table. See [password-reset limits](auth-and-admin.md#account-security) for the request budget and recovery period.
+All application instances must use the same PostgreSQL database for the `auth_rate_limits` table. The request budget is the `rateLimit` block in `lib/auth.ts`.
 
 Passkeys require HTTPS outside localhost. A passkey is tied to the hostname it was enrolled on, so users enroll separately in each environment. Use `http://localhost:<port>` consistently for local development rather than alternating between localhost and 127.0.0.1.
 
@@ -140,11 +61,11 @@ pg-boss creates and migrates its own `pgboss` schema when the queue starts; do n
 
 The worker retries transient provider failures with bounded exponential backoff, honours `Retry-After`, and defers daily quota failures without consuming retries. Permanent failures and exhausted retry/deferral chains enter `email_send_dead_letter`; the dead-letter worker records the failure on the source invite so the admin UI can surface it.
 
-Those are submission retries: the provider did not accept the request. A delivery retry is separate. When Resend accepts an invitation email and later reports a recoverable bounce (`Transient` with subtype `General` or `MailboxFull`), the worker sends the same invitation link again as a new attempt, 4 hours after the worker sees the first bounce and 24 hours after it sees a second, three attempts at most. The five-minute `resend_webhook_reconciliation` job schedules these from the stored attempt rows, so a missed one is scheduled on the next run. Each one logs `[email-queue] Invite <id> bounced recoverably; attempt <n> is scheduled for <time>`, and a scheduling error logs `[email-queue] Failed to schedule a retry after invite attempt <id>` and is tried again five minutes later. Nothing else is retried automatically. Permanent and undetermined bounces, suppressions, complaints, failures and delays wait for an administrator, who can resend the invitation. See `docs/domain-model.md` for the full rules.
+Those are submission retries: the provider did not accept the request. A delivery retry is separate. When Resend accepts an invitation email and later reports a recoverable bounce (`Transient` with subtype `General` or `MailboxFull`), the worker sends the same invitation link again as a new attempt, 4 hours after the worker sees the first bounce and 24 hours after it sees a second, three attempts at most. The five-minute `resend_webhook_reconciliation` job schedules these from the stored attempt rows, so a missed one is scheduled on the next run. Each one logs `[email-queue] Invite <id> bounced recoverably; attempt <n> is scheduled for <time>`, and a scheduling error logs `[email-queue] Failed to schedule a retry after invite attempt <id>` and is tried again five minutes later. Nothing else is retried automatically. Permanent and undetermined bounces, suppressions, complaints, failures and delays wait for an administrator, who can resend the invitation. The full rules are in `lib/email-delivery/invite-retry-policy.ts`.
 
 The retry needs no configuration and no migration. It does need the Resend webhook below, because bounces arrive through it, and a process with `EMAIL_WORKER_ENABLED=true`.
 
-Monitor server logs for `[email-queue]` errors and inspect the pg-boss queues when invites remain queued. Treat `EMAIL_JOB_SECRET` rotation as an operational migration: queued invite URLs are encrypted with a derived key, so drain or replace outstanding jobs before rotating it.
+Monitor server logs for `[email-queue]` errors and inspect the pg-boss queues when invites remain queued. Treat `EMAIL_JOB_SECRET` rotation as an operational migration. A key derived from it encrypts queued invite and reset URLs, stored welcome emails, and the stored link of every pending invitation. A pending invitation keeps its link for seven days, and the admin copy-link action and bounce retries read it. Draining the queue is not enough. Let queued jobs finish, rotate, then send a replacement for each pending invitation.
 
 ## Resend webhook
 
@@ -159,17 +80,6 @@ An event that matches no attempt logs `[resend-webhook] No delivery attempt matc
 Operational receipt rows are retained for 90 days. The long-lived email worker schedules a daily `resend_webhook_retention` job at 03:17 UTC; it deletes every row older than 90 days by the indexed `webhook_received_at` column, whatever its `processing_status`. Keep `EMAIL_WORKER_ENABLED=true` on at least one application process so the retention, reconciliation, and email-delivery jobs run. See issue #344 for when a separate webhook service would be worth it.
 
 The webhook ledger has no application read endpoint and stores no raw payload or free-form provider diagnostic. Restrict direct database access to authorized operators.
-
-## Build-Safe Server Code
-
-`next build` evaluates modules. Server clients that require runtime secrets should be lazily initialized. The database client already follows this pattern in `db/client.ts`.
-
-When adding new server integrations:
-
-- do not create SDK clients at module scope if they require environment variables
-- expose a getter or lazy proxy
-- fail with a clear error only when the integration is actually used
-- keep integration code in server-only modules
 
 ## Release Checklist
 

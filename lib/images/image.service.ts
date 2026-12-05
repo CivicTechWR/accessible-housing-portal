@@ -165,6 +165,7 @@ export async function getListingImageByIdService(input: {
       input.actor,
     )
   ) {
+    // 404, not 403, so nobody can confirm a private listing's image id by probing.
     return fail(404, "Image not found.");
   }
 

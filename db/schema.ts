@@ -267,6 +267,8 @@ export const userInvites = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
     tokenHash: text("token_hash").notNull(),
+    // The invitation link, encrypted under EMAIL_JOB_SECRET. The admin copy-link action and
+    // bounce retries read it until the invitation expires.
     sealedUrl: text("sealed_url"),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
@@ -344,6 +346,9 @@ export const emailDeliveryAttempts = pgTable(
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
     outcome: emailDeliveryOutcomeEnum("outcome").notNull().default("queued"),
     outcomeAt: timestamp("outcome_at", { withTimezone: true }),
+    // JSON of short provider codes, plus the worker's skipReason. Never an invite URL, a reset
+    // token, a recipient address, provider message text or an email body. Read it with
+    // parseOutcomeDetail.
     outcomeDetail: text("outcome_detail"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -469,6 +474,8 @@ export const listings = pgTable(
     applicationEmail: text("application_email"),
     applicationPhone: text("application_phone"),
     applicationInstructions: text("application_instructions"),
+    // Features an admin configures in listing_field_definitions. A field that is searched,
+    // sorted, joined or constrained gets its own column instead.
     customFields: jsonb("custom_fields")
       .$type<ListingCustomFields>()
       .notNull()
