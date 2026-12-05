@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+
+import { PrivacyNoticeContent } from "@/components/privacy-notice/PrivacyNoticeContent";
+import { privacyNotice } from "@/content/privacy-notice";
+import { siteConfig } from "@/lib/site-config";
+
+export const metadata: Metadata = {
+  title: "Privacy notice",
+  description: `How ${siteConfig.name} collects, uses, stores, and protects personal information.`,
+};
+
+export default function PrivacyNoticePage() {
+  return (
+    <main className="bg-background px-4 py-12 sm:px-6 sm:py-16">
+      <article className="mx-auto max-w-2xl space-y-10">
+        <header className="space-y-3 border-b pb-8">
+          <h1 className="text-3xl sm:text-4xl">{privacyNotice.title}</h1>
+          <p className="text-sm text-muted-foreground">Last updated: {privacyNotice.lastUpdated}</p>
+        </header>
+        <PrivacyNoticeContent notice={privacyNotice} />
+      </article>
+    </main>
+  );
+}

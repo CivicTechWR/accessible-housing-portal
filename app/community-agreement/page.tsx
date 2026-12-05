@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { CommunityAgreementTerms } from "@/components/community-agreement/CommunityAgreementTerms";
+import { communityAgreement } from "@/content/community-agreement";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
@@ -14,6 +15,9 @@ export default function CommunityAgreementPage() {
       <article className="mx-auto max-w-2xl space-y-10">
         <header className="space-y-3 border-b pb-8">
           <h1 className="text-3xl sm:text-4xl">Community agreement and terms of use</h1>
+          <p className="text-sm text-muted-foreground">
+            Last updated: {communityAgreement.lastUpdated}
+          </p>
         </header>
         <CommunityAgreementTerms />
       </article>

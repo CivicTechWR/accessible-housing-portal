@@ -9,6 +9,7 @@ const siteMap = [
   { href: "/", label: "Home" },
   { href: "/listings", label: "Browse listings" },
   { href: "/community-agreement", label: "Community agreement and terms of use" },
+  { href: "/privacy-notice", label: "Privacy notice" },
 ];
 
 const linkClass =

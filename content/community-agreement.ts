@@ -1,6 +1,11 @@
 import { siteConfig } from "@/lib/site-config";
+import type { DocumentVersion } from "@/shared/document-version";
+
+// People accept this version when they activate their account. Change it whenever the text changes.
+const lastUpdated: DocumentVersion = "2026-12-04";
 
 export const communityAgreement = {
+  lastUpdated,
   introduction: `Welcome! We are excited to have you here. ${siteConfig.name} is a platform built to connect community members with affordable, supportive, and accessible housing. By using ${siteConfig.name}, you join our community network with the following shared expectations and guidelines in mind.`,
   sections: [
     {
@@ -51,6 +56,10 @@ export const communityAgreement = {
         {
           title: "Minimal data collection",
           body: "We respect your privacy and only collect the minimal personal information necessary to run the service.",
+          link: {
+            text: "Read our privacy notice for details.",
+            href: "/privacy-notice",
+          },
         },
         {
           title: "Open connection",

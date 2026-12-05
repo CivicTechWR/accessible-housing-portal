@@ -11,6 +11,9 @@ export const E2E_DATABASE_URL =
   process.env.E2E_DATABASE_URL ??
   "postgresql://postgres:postgres@127.0.0.1:5433/homehub_auth_review";
 
+// The email worker writes messages here instead of sending them, and the journeys read them.
+export const E2E_EMAIL_CAPTURE_DIR = ".review/e2e-emails";
+
 // Test-only password for the seeded review accounts. It only ever exists in the local review database.
 export const E2E_REVIEW_PASSWORD = "playwright-review-password";
 

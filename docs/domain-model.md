@@ -8,6 +8,7 @@ The database schema is defined in `db/schema.ts` with Drizzle. SQL migrations an
 | ---------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `user_role`                        | `admin`, `partner`, `user`                                                                         | Access control and UI navigation.                      |
 | `user_status`                      | `invited`, `active`, `suspended`, `deactivated`                                                    | Sign-in eligibility and account lifecycle.             |
+| `agreement_document`               | `community_agreement`, `privacy_notice`                                                            | Documents a person accepts to activate their account.  |
 | `listing_status`                   | `draft`, `published`, `archived`                                                                   | Listing visibility, authoring, and deletion behaviour. |
 | `listing_building_type`            | `apartment`, `house`, `townhouse`, `condo`                                                         | Built-in listing building type values.                 |
 | `utility_included`                 | `heat`, `water`, `electricity`, `gas`, `internet`                                                  | Built-in listing utility inclusion values.             |
@@ -47,6 +48,17 @@ Important behaviour:
 - the admin pages no longer read those timestamps for the email's status. They derive it from the invitation's delivery attempts and provider events, as described in [Invitation email status](auth-and-admin.md#invitation-email-status). `sent_at` still orders the recent invites list.
 
 pg-boss stores email jobs in its own `pgboss` schema, outside the Drizzle-managed application schema. Queue payloads reference the invite rather than duplicating recipient details. The one-time invite URL is encrypted under a key derived from `EMAIL_JOB_SECRET` while queued and redacted after a terminal outcome.
+
+### `user_agreement_acceptances`
+
+Records which version of the Community Agreement and the Privacy Notice a person accepted when they activated their account through an invitation.
+
+Important behaviour:
+
+- `user_id`, `document` and `version` form the primary key. Rows are only ever inserted, so accepting a new version of a document adds a row and leaves the old one in place.
+- `version` is the document's `lastUpdated` date, such as `2026-12-04`. The text itself is not stored. The date and `accepted_at` lead to the wording in git history.
+- The table holds no IP address or user agent. The invitation link was sent to the person's email address, which already ties the acceptance to them.
+- Accounts activated before this table existed, and accounts that became active without an invitation link, have no rows. [Invitations](auth-and-admin.md#invitations) lists the ways that happens.
 
 ### `email_deliveries` and `email_delivery_attempts`
 
@@ -193,6 +205,7 @@ Admin services normalize categories to uppercase when creating or updating defin
 
 ```text
 users
+  -> user_agreement_acceptances.user_id
   -> user_invites.created_by_user_id
   -> properties.owner_user_id
   -> properties.created_by_user_id / updated_by_user_id
@@ -212,8 +225,10 @@ listings
 
 Deletion behaviour:
 
-- Deleting a user cascades invites, listing image upload ownership, saved listings, and saved searches where configured.
-- Properties and listings use restrictive ownership references because listing records should not silently disappear when an owner changes.
+- Deleting a user cascades sessions, credentials, passkeys, authenticator secrets, received invites, agreement acceptances, saved listings, saved searches, and every listing image the user uploaded, including images on other people's listings. Invites the user sent and custom listing fields they edited stay, with the reference cleared.
+- Properties and listings use restrictive ownership and audit references because listing records should not silently disappear when an owner changes. Delete listings, then properties, then the user.
+- `verifications` and `email_deliveries` have no foreign key to the user. `verifications.value` is the user id or, for a passkey setup, JSON that contains it. `email_deliveries.source_entity_id` is the invite for `account_invite` and the user for `account_welcome` and `password_reset`. Deleting a delivery cascades its attempts, and clears `delivery_attempt_id` on their webhook events.
+- A person deleting their own account removes all of the above in one transaction. `lib/accounts/account-deletion.ts` holds the queries, and [Account deletion](auth-and-admin.md#account-deletion) describes who can do it.
 - Deleting a listing cascades listing images and saved listing rows.
 - "Deleting" a listing through product behaviour archives it rather than removing the row.
 

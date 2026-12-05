@@ -11,6 +11,7 @@ import {
   users,
   type UserRole,
 } from "@/db/schema";
+import type { AdminActor } from "@/lib/auth/admin-actor";
 import { hashOpaqueToken } from "@/lib/auth/token";
 import {
   getInviteEmailStatus,
@@ -81,7 +82,10 @@ function selectInvites() {
 }
 
 /** Unaccepted, unexpired invitations, most recently sent first. */
-export async function findRecentAccountInvites(limit: number): Promise<AccountInviteRow[]> {
+export async function findRecentAccountInvites(
+  _actor: AdminActor,
+  limit: number,
+): Promise<AccountInviteRow[]> {
   return toAccountInviteRows(
     await selectInvites()
       .where(and(isNull(userInvites.acceptedAt), gt(userInvites.expiresAt, new Date())))
@@ -90,7 +94,7 @@ export async function findRecentAccountInvites(limit: number): Promise<AccountIn
   );
 }
 
-export async function findAccountInvites(): Promise<AccountInviteRow[]> {
+export async function findAccountInvites(_actor: AdminActor): Promise<AccountInviteRow[]> {
   return toAccountInviteRows(await selectInvites().orderBy(desc(userInvites.createdAt)).limit(100));
 }
 

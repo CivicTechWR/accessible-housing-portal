@@ -1,8 +1,21 @@
+import Link from "next/link";
+
 import { communityAgreement } from "@/content/community-agreement";
 
-/** `showClosing`: the closing "By using…" line. The invite step leaves it out, since there the
- * reader agrees with an explicit checkbox instead. */
-export function CommunityAgreementTerms({ showClosing = true }: { showClosing?: boolean }) {
+const linkClassName = "font-medium text-primary-text underline underline-offset-4";
+
+type CommunityAgreementTermsProps = {
+  /** The closing "By using…" line. The invite step leaves it out, since there the reader agrees
+   * with explicit checkboxes instead. */
+  showClosing?: boolean;
+  /** The invite step opens links in a new tab, so following one keeps the reader's place. */
+  openInternalLinksInNewTab?: boolean;
+};
+
+export function CommunityAgreementTerms({
+  showClosing = true,
+  openInternalLinksInNewTab = false,
+}: CommunityAgreementTermsProps) {
   return (
     <div className="max-w-[68ch] space-y-10 text-base leading-relaxed">
       <p>{communityAgreement.introduction}</p>
@@ -20,14 +33,26 @@ export function CommunityAgreementTerms({ showClosing = true }: { showClosing?: 
                 {item.link && (
                   <>
                     {" "}
-                    <a
-                      href={item.link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-medium text-primary-text underline underline-offset-4"
-                    >
-                      {item.link.text}
-                    </a>
+                    {item.link.href.startsWith("/") ? (
+                      <Link
+                        href={item.link.href}
+                        {...(openInternalLinksInNewTab
+                          ? { target: "_blank", rel: "noopener noreferrer" }
+                          : {})}
+                        className={linkClassName}
+                      >
+                        {item.link.text}
+                      </Link>
+                    ) : (
+                      <a
+                        href={item.link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={linkClassName}
+                      >
+                        {item.link.text}
+                      </a>
+                    )}
                   </>
                 )}
               </li>

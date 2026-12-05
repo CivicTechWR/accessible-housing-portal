@@ -4,6 +4,7 @@ import { and, count, desc, eq, isNull, type SQL } from "drizzle-orm";
 
 import { db } from "@/db";
 import { sessions, userInvites, users, type UserRole, type UserStatus } from "@/db/schema";
+import type { AdminActor } from "@/lib/auth/admin-actor";
 import { fail, succeed, type DomainResult } from "@/lib/http/domain-result";
 
 export type AccountListRow = {
@@ -27,7 +28,10 @@ export type AccountUpdateTarget = {
   status: UserStatus;
 };
 
-export async function findAccounts(input: { where?: SQL<unknown>; page: number; limit: number }) {
+export async function findAccounts(
+  _actor: AdminActor,
+  input: { where?: SQL<unknown>; page: number; limit: number },
+) {
   const offset = (input.page - 1) * input.limit;
 
   const totalRows = await db.select({ total: count() }).from(users).where(input.where);
@@ -58,7 +62,10 @@ export async function findAccounts(input: { where?: SQL<unknown>; page: number; 
   };
 }
 
-export async function findAccountById(accountId: string): Promise<AccountRecord | null> {
+export async function findAccountById(
+  _actor: AdminActor,
+  accountId: string,
+): Promise<AccountRecord | null> {
   const [user] = await db
     .select({
       id: users.id,
@@ -80,6 +87,7 @@ export async function findAccountById(accountId: string): Promise<AccountRecord 
 }
 
 export async function findAccountUpdateTarget(
+  _actor: AdminActor,
   accountId: string,
 ): Promise<AccountUpdateTarget | null> {
   const [targetUser] = await db
@@ -95,28 +103,39 @@ export async function findAccountUpdateTarget(
   return targetUser ?? null;
 }
 
-export async function updateAccountById(input: {
-  accountId: string;
-  name?: string;
-  role?: UserRole;
-  status?: UserStatus;
-  organization?: string | null;
-}): Promise<DomainResult<{ id: string }>> {
+export async function updateAccountById(
+  _actor: AdminActor,
+  input: {
+    accountId: string;
+    name?: string;
+    role?: UserRole;
+    status?: UserStatus;
+    organization?: string | null;
+  },
+): Promise<DomainResult<{ id: string }>> {
   return db.transaction(async (tx) => {
-    if (input.status === "invited") {
+    if (input.status === "invited" || input.status === "active") {
       // Invitation acceptance takes this lock too. Read its result before
-      // deciding whether an admin update may keep the account invited.
+      // deciding whether an admin update may keep the account invited or make it active.
       const [user] = await tx
-        .select({ inviteAcceptedAt: users.inviteAcceptedAt })
+        .select({ status: users.status, inviteAcceptedAt: users.inviteAcceptedAt })
         .from(users)
         .where(eq(users.id, input.accountId))
         .for("update");
 
       if (!user) return fail("not_found", "Account not found");
-      if (user.inviteAcceptedAt) {
+      if (input.status === "invited" && user.inviteAcceptedAt) {
         return fail(
           "conflict",
           "This account already accepted its invitation and cannot return to invited. Restore active instead.",
+        );
+      }
+      // Accepting the invitation is what records the person's agreement, so it is the only way
+      // an account first becomes active. Saving an account that is already active is unaffected.
+      if (input.status === "active" && user.status !== "active" && !user.inviteAcceptedAt) {
+        return fail(
+          "conflict",
+          "This account has not accepted its invitation and cannot be made active. Set it to invited and send a new invitation instead.",
         );
       }
     }
@@ -146,6 +165,6 @@ export async function updateAccountById(input: {
   });
 }
 
-export async function deactivateAccountById(accountId: string) {
-  return updateAccountById({ accountId, status: "deactivated" });
+export async function deactivateAccountById(actor: AdminActor, accountId: string) {
+  return updateAccountById(actor, { accountId, status: "deactivated" });
 }

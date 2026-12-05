@@ -6,11 +6,14 @@ import { authClient } from "@/lib/auth-client";
 import { FingerPrintIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { AuthCard, AuthField } from "@/components/auth/AuthCard";
+import { AlertBanner } from "@/components/ui/alert-banner";
 import { siteConfig } from "@/lib/site-config";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
+type SignInFormProps = { callbackUrl: string; accountDeleted: boolean };
+
+export function SignInForm({ callbackUrl, accountDeleted }: SignInFormProps) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [secondFactor, setSecondFactor] = useState(false);
@@ -131,6 +134,9 @@ export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
           </>
         ) : (
           <>
+            {accountDeleted && (
+              <AlertBanner variant="success">Your account has been deleted.</AlertBanner>
+            )}
             <AuthField>
               <label htmlFor="email">Email</label>
               <Input

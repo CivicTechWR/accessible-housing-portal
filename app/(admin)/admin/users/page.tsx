@@ -19,8 +19,11 @@ import { Button } from "@/components/ui/button";
 import { Badge, StatusBadge, type StatusTone } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { findAccountInvites, type AccountInviteRow } from "@/lib/auth/invite-store";
-import { getAccountsService } from "@/lib/accounts/account.service";
+import {
+  getAccountInvitesService,
+  getAccountsService,
+  type AccountInviteRow,
+} from "@/lib/accounts/account.service";
 import { cn } from "@/lib/utils";
 import type { AccountListResponse } from "@/shared/schemas/account-management";
 import { OrganizationLine } from "@/components/admin-users/OrganizationLine";
@@ -226,22 +229,29 @@ function Invitations({ invites }: { invites: AccountInviteRow[] }) {
 }
 
 export default async function AdminUsersPage() {
-  const result = await getAllAccounts();
+  const [accountsResult, invitesResult] = await Promise.all([
+    getAllAccounts(),
+    getAccountInvitesService(),
+  ]);
 
-  if (!result.ok) {
-    return <PageMessage title="Unable to load users">{result.error.message}</PageMessage>;
+  if (!accountsResult.ok) {
+    return <PageMessage title="Unable to load users">{accountsResult.error.message}</PageMessage>;
   }
 
-  // Loaded only after `getAllAccounts` has confirmed an administrator.
-  const invites = await findAccountInvites();
+  if (!invitesResult.ok) {
+    return <PageMessage title="Unable to load users">{invitesResult.error.message}</PageMessage>;
+  }
+
+  const invites = invitesResult.value.data;
+  const allAccounts = accountsResult.value.data;
   // Someone who hasn't accepted an invitation is listed once, under Invitations.
   const invitedEmails = new Set(invites.map((invite) => invite.email.toLowerCase()));
-  const isListedAsInvite = (account: (typeof result.value.data)[number]) =>
+  const isListedAsInvite = (account: (typeof allAccounts)[number]) =>
     account.status === "invited" &&
     account.email !== null &&
     invitedEmails.has(account.email.toLowerCase());
-  const accounts = result.value.data.filter((account) => !isListedAsInvite(account));
-  const hasHiddenInvitees = accounts.length < result.value.data.length;
+  const accounts = allAccounts.filter((account) => !isListedAsInvite(account));
+  const hasHiddenInvitees = accounts.length < allAccounts.length;
   const hasInvitedAccounts = accounts.some((account) => account.status === "invited");
   const directoryNote = hasInvitedAccounts
     ? "Includes people who haven't accepted their invite yet."

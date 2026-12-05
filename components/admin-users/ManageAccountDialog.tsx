@@ -114,12 +114,21 @@ export function ManageAccountDialog({
                   {(account.status === "invited" || !account.inviteAcceptedAt) && (
                     <SelectItem value="invited">Invited</SelectItem>
                   )}
-                  <SelectItem value="active">Active</SelectItem>
+                  {/** Only accepting the invitation makes an account active for the first
+                    time, because that is when the person's agreement is recorded. */}
+                  {(account.status === "active" || Boolean(account.inviteAcceptedAt)) && (
+                    <SelectItem value="active">Active</SelectItem>
+                  )}
                   <SelectItem value="suspended">Suspended</SelectItem>
                   <SelectItem value="deactivated">Deactivated</SelectItem>
                 </SelectContent>
               </Select>
             </div>
+            {account.status !== "active" && !account.inviteAcceptedAt && (
+              <p className="text-sm text-muted-foreground">
+                This account becomes active when the person accepts their invitation.
+              </p>
+            )}
             {account.status !== "invited" && Boolean(account.inviteAcceptedAt) && (
               <p className="text-sm text-muted-foreground">
                 This account already accepted its invitation and cannot return to invited. Restore

@@ -1,8 +1,12 @@
 import "server-only";
 
 import { createInvite } from "@/lib/auth/invite-service";
-import { findRecentAccountInvites } from "@/lib/auth/invite-store";
-import { getOptionalSession } from "@/lib/auth/session";
+import {
+  findAccountInvites,
+  findRecentAccountInvites,
+  type AccountInviteRow,
+} from "@/lib/auth/invite-store";
+import { requireAdminActor } from "@/lib/auth/admin-actor";
 import { fail, succeed, type DomainResult } from "@/lib/http/domain-result";
 import {
   findAccountById,
@@ -17,12 +21,7 @@ import {
   accountStatusSpecification,
   andAccountSpecifications,
 } from "@/lib/accounts/account.specifications";
-import {
-  canDeactivateAccount,
-  canManageAccounts,
-  canRetainOwnAdminAccess,
-  type AccountActor,
-} from "@/lib/policies/account-policy";
+import { canDeactivateAccount, canRetainOwnAdminAccess } from "@/lib/policies/account-policy";
 import type {
   AccountByIdResponse,
   AccountInviteListResponse,
@@ -35,10 +34,12 @@ import type {
   UpdateAccountResponse,
 } from "@/shared/schemas/account-management";
 
+export type { AccountInviteRow } from "@/lib/auth/invite-store";
+
 export async function getAccountsService(
   query: AccountQuery,
 ): Promise<DomainResult<AccountListResponse>> {
-  const actorResult = await requireAccountsActor();
+  const actorResult = await requireAdminActor();
 
   if (!actorResult.ok) {
     return actorResult;
@@ -53,7 +54,7 @@ export async function getAccountsService(
     accountSearchSpecification(query.search),
   );
 
-  const { total, rows } = await findAccounts({
+  const { total, rows } = await findAccounts(actorResult.value, {
     where,
     page,
     limit,
@@ -76,16 +77,30 @@ export async function getAccountsService(
   });
 }
 
-export async function getRecentAccountInvitesService(
-  limit: number,
-): Promise<DomainResult<AccountInviteListResponse>> {
-  const actorResult = await requireAccountsActor();
+export async function getAccountInvitesService(): Promise<
+  DomainResult<{ data: AccountInviteRow[] }>
+> {
+  const actorResult = await requireAdminActor();
 
   if (!actorResult.ok) {
     return actorResult;
   }
 
-  const invites = await findRecentAccountInvites(limit);
+  const invites = await findAccountInvites(actorResult.value);
+
+  return succeed({ data: invites });
+}
+
+export async function getRecentAccountInvitesService(
+  limit: number,
+): Promise<DomainResult<AccountInviteListResponse>> {
+  const actorResult = await requireAdminActor();
+
+  if (!actorResult.ok) {
+    return actorResult;
+  }
+
+  const invites = await findRecentAccountInvites(actorResult.value, limit);
 
   return succeed({
     data: invites.map((invite) => ({
@@ -103,18 +118,17 @@ export async function getRecentAccountInvitesService(
 export async function createAccountService(
   input: CreateAccountInviteInput,
 ): Promise<DomainResult<CreateAccountResponse>> {
-  const actorResult = await requireAccountsActor();
+  const actorResult = await requireAdminActor();
 
   if (!actorResult.ok) {
     return actorResult;
   }
 
-  const invite = await createInvite({
+  const invite = await createInvite(actorResult.value, {
     email: input.email,
     fullName: input.name,
     role: input.role,
     organization: input.organization,
-    invitedByUserId: actorResult.value.actor.userId,
     sendInviteEmail: input.sendInviteEmail,
   });
 
@@ -137,13 +151,13 @@ export async function createAccountService(
 export async function getAccountByIdService(
   accountId: string,
 ): Promise<DomainResult<AccountByIdResponse>> {
-  const actorResult = await requireAccountsActor();
+  const actorResult = await requireAdminActor();
 
   if (!actorResult.ok) {
     return actorResult;
   }
 
-  const account = await findAccountById(accountId);
+  const account = await findAccountById(actorResult.value, accountId);
 
   if (!account) {
     return fail("not_found", "Account not found");
@@ -164,13 +178,13 @@ export async function updateAccountByIdService(input: {
   accountId: string;
   payload: UpdateAccountInput;
 }): Promise<DomainResult<UpdateAccountResponse>> {
-  const actorResult = await requireAccountsActor();
+  const actorResult = await requireAdminActor();
 
   if (!actorResult.ok) {
     return actorResult;
   }
 
-  const targetUser = await findAccountUpdateTarget(input.accountId);
+  const targetUser = await findAccountUpdateTarget(actorResult.value, input.accountId);
 
   if (!targetUser) {
     return fail("not_found", "Account not found");
@@ -181,7 +195,7 @@ export async function updateAccountByIdService(input: {
 
   if (
     !canRetainOwnAdminAccess({
-      actorUserId: actorResult.value.actor.userId,
+      actorUserId: actorResult.value.userId,
       targetUserId: input.accountId,
       nextRole,
       nextStatus,
@@ -190,7 +204,7 @@ export async function updateAccountByIdService(input: {
     return fail("conflict", "You cannot remove your own admin access.");
   }
 
-  const updated = await updateAccountById({
+  const updated = await updateAccountById(actorResult.value, {
     accountId: input.accountId,
     name: input.payload.name,
     role: input.payload.role,
@@ -212,7 +226,7 @@ export async function updateAccountByIdService(input: {
 export async function deactivateAccountByIdService(
   accountId: string,
 ): Promise<DomainResult<DeactivateAccountResponse>> {
-  const actorResult = await requireAccountsActor();
+  const actorResult = await requireAdminActor();
 
   if (!actorResult.ok) {
     return actorResult;
@@ -220,14 +234,14 @@ export async function deactivateAccountByIdService(
 
   if (
     !canDeactivateAccount({
-      actorUserId: actorResult.value.actor.userId,
+      actorUserId: actorResult.value.userId,
       targetUserId: accountId,
     })
   ) {
     return fail("conflict", "You cannot deactivate your own admin account.");
   }
 
-  const updated = await deactivateAccountById(accountId);
+  const updated = await deactivateAccountById(actorResult.value, accountId);
 
   if (!updated.ok) return updated;
 
@@ -236,30 +250,5 @@ export async function deactivateAccountByIdService(
     data: {
       id: accountId,
     },
-  });
-}
-
-async function requireAccountsActor(): Promise<
-  DomainResult<{
-    actor: AccountActor;
-  }>
-> {
-  const optionalSession = await getOptionalSession();
-
-  if (!optionalSession.session || !optionalSession.authzUser) {
-    return fail("unauthorized", "Unauthorized");
-  }
-
-  const actor: AccountActor = {
-    userId: optionalSession.session.user.id,
-    role: optionalSession.authzUser.role,
-  };
-
-  if (!canManageAccounts(actor)) {
-    return fail("forbidden", "Forbidden");
-  }
-
-  return succeed({
-    actor,
   });
 }

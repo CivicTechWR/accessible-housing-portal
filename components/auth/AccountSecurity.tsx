@@ -19,7 +19,7 @@ const SURFACE = "rounded-xl bg-card shadow-xs ring-1 ring-foreground/10 dark:rin
  * lg, a settings row: the title and description in a 280px column on the left, and the controls
  * in a card on the right.
  */
-function SettingsSection({
+export function SettingsSection({
   title,
   status,
   description,
