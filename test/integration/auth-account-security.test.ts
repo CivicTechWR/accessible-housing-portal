@@ -26,6 +26,7 @@ import {
 } from "@/db/schema";
 import { updateAccountById } from "@/lib/accounts/account.repository";
 import { auth, createAuth } from "@/lib/auth";
+import type { AdminActor } from "@/lib/auth/admin-actor";
 import { currentAgreementVersions } from "@/lib/auth/agreement-versions";
 import { createInvite } from "@/lib/auth/invite-service";
 import { resetEmailContext, type ResetEmailContext } from "@/lib/auth/reset-email-context";
@@ -41,6 +42,8 @@ import type { PgBoss } from "pg-boss";
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
 const password = "Integration-password-416!";
+// These tests call the repository directly, so they skip requireAdminActor and brand the actor by hand.
+const adminActor = { userId: "integration-admin", role: "admin" } as unknown as AdminActor;
 const userIds: string[] = [];
 const rateLimitKeys: string[] = [];
 const backgroundTasks: Promise<unknown>[] = [];
@@ -325,7 +328,11 @@ describe("account security with PostgreSQL", { skip: !testDatabaseUrl }, () => {
         ),
       );
       await waitForUserLocks(1);
-      update = updateAccountById({ accountId: user.id, status: "invited", name: "Admin edit" });
+      update = updateAccountById(adminActor, {
+        accountId: user.id,
+        status: "invited",
+        name: "Admin edit",
+      });
       await waitForUserLocks(2);
     } finally {
       release.resolve();
@@ -929,14 +936,16 @@ describe("account security with PostgreSQL", { skip: !testDatabaseUrl }, () => {
   it("activates a new invitation and signs in with its newly created credential", async () => {
     boss = await getEmailQueue();
     const admin = await createUser("active");
-    const result = await createInvite({
-      email: `${crypto.randomUUID()}@example.test`,
-      fullName: "Invited user",
-      role: "user",
-      organization: null,
-      invitedByUserId: admin.id,
-      sendInviteEmail: false,
-    });
+    const result = await createInvite(
+      { userId: admin.id, role: "admin" } as unknown as AdminActor,
+      {
+        email: `${crypto.randomUUID()}@example.test`,
+        fullName: "Invited user",
+        role: "user",
+        organization: null,
+        sendInviteEmail: false,
+      },
+    );
     userIds.push(result.userId);
     const token = new URL(result.inviteUrl).searchParams.get("token");
     assert.ok(token);
@@ -1039,15 +1048,19 @@ describe("account security with PostgreSQL", { skip: !testDatabaseUrl }, () => {
 
   it("lets an administrator restore an accepted account to active but not activate one that never accepted", async () => {
     const neverAccepted = await createUser("invited");
-    const refused = await updateAccountById({ accountId: neverAccepted.id, status: "active" });
+    const refused = await updateAccountById(adminActor, {
+      accountId: neverAccepted.id,
+      status: "active",
+    });
     assert.equal(refused.ok, false);
     // Suspending first must not open a way around the invitation.
     assert.equal(
-      (await updateAccountById({ accountId: neverAccepted.id, status: "suspended" })).ok,
+      (await updateAccountById(adminActor, { accountId: neverAccepted.id, status: "suspended" }))
+        .ok,
       true,
     );
     assert.equal(
-      (await updateAccountById({ accountId: neverAccepted.id, status: "active" })).ok,
+      (await updateAccountById(adminActor, { accountId: neverAccepted.id, status: "active" })).ok,
       false,
     );
     const [blocked] = await db.select().from(users).where(eq(users.id, neverAccepted.id));
@@ -1055,10 +1068,13 @@ describe("account security with PostgreSQL", { skip: !testDatabaseUrl }, () => {
 
     const accepted = await createUser("active");
     assert.equal(
-      (await updateAccountById({ accountId: accepted.id, status: "suspended" })).ok,
+      (await updateAccountById(adminActor, { accountId: accepted.id, status: "suspended" })).ok,
       true,
     );
-    assert.equal((await updateAccountById({ accountId: accepted.id, status: "active" })).ok, true);
+    assert.equal(
+      (await updateAccountById(adminActor, { accountId: accepted.id, status: "active" })).ok,
+      true,
+    );
     const [restored] = await db.select().from(users).where(eq(users.id, accepted.id));
     assert.equal(restored?.status, "active");
   });

@@ -23,6 +23,7 @@ import {
 import { deleteRecordsBeforeUser } from "@/lib/accounts/account-deletion";
 import { auth } from "@/lib/auth";
 import { currentAgreementVersions } from "@/lib/auth/agreement-versions";
+import type { AdminActor } from "@/lib/auth/admin-actor";
 import { createInvite } from "@/lib/auth/invite-service";
 import type { EmailJobData } from "@/lib/email-queue/email-job";
 import { EMAIL_QUEUE, getEmailQueue } from "@/lib/email-queue/queue";
@@ -70,12 +71,11 @@ async function findEmailJobs(key: "userId" | "inviteId", id: string) {
  * queued reset email and a passkey setup that was started and abandoned.
  */
 async function createAccount() {
-  const invite = await createInvite({
+  const invite = await createInvite({ userId: inviterId, role: "admin" } as unknown as AdminActor, {
     email: `${crypto.randomUUID()}@example.test`,
     fullName: "Deletion test partner",
     role: "partner",
     organization: null,
-    invitedByUserId: inviterId,
     sendInviteEmail: true,
   });
   const { userId, email, inviteId } = invite;

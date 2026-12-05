@@ -16,8 +16,8 @@ jest.mock("@/lib/auth", () => ({
     },
   },
 }));
-jest.mock("@/lib/auth/session", () => ({
-  requireAdminSession: async () => ({ authzUser: { id: "admin" } }),
+jest.mock("@/lib/auth/admin-actor", () => ({
+  requireAdminActor: async () => ({ ok: true, value: { userId: "admin", role: "admin" } }),
 }));
 jest.mock("@/lib/auth/invite-service", () => ({ createInvite: jest.fn() }));
 jest.mock("@/lib/email-queue/email-job", () => ({ openEmailJobSecret: jest.fn() }));

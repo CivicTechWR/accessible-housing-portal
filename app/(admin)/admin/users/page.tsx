@@ -9,9 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { findAccountInvites, type AccountInviteRow } from "@/lib/auth/invite-store";
 import { InviteEmailStatusSummary } from "@/components/admin-invite/InviteEmailStatusSummary";
-import { getAccountsService } from "@/lib/accounts/account.service";
+import {
+  getAccountInvitesService,
+  getAccountsService,
+  type AccountInviteRow,
+} from "@/lib/accounts/account.service";
 import { cn } from "@/lib/utils";
 import type { AccountListResponse } from "@/shared/schemas/account-management";
 
@@ -225,15 +228,21 @@ function MobileDetail({ label, children }: { label: string; children: ReactNode 
 }
 
 export default async function AdminUsersPage() {
-  const result = await getAllAccounts();
+  const [accountsResult, invitesResult] = await Promise.all([
+    getAllAccounts(),
+    getAccountInvitesService(),
+  ]);
 
-  if (!result.ok) {
-    return <PageMessage title="Unable to load users">{result.error.message}</PageMessage>;
+  if (!accountsResult.ok) {
+    return <PageMessage title="Unable to load users">{accountsResult.error.message}</PageMessage>;
   }
 
-  // Loaded only after `getAllAccounts` has confirmed an administrator.
-  const invites = await findAccountInvites();
-  const accounts = result.value.data;
+  if (!invitesResult.ok) {
+    return <PageMessage title="Unable to load users">{invitesResult.error.message}</PageMessage>;
+  }
+
+  const invites = invitesResult.value.data;
+  const accounts = accountsResult.value.data;
 
   return (
     <AppPageShell>

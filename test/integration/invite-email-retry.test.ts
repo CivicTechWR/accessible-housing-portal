@@ -16,6 +16,7 @@ import {
   users,
   verifications,
 } from "@/db/schema";
+import type { AdminActor } from "@/lib/auth/admin-actor";
 import { createInvite } from "@/lib/auth/invite-service";
 import { findAccountInvites } from "@/lib/auth/invite-store";
 import type { EmailDeliveryAttemptRef } from "@/lib/email-delivery/attempt";
@@ -42,6 +43,8 @@ const svixIds: string[] = [];
 const deliveryIds: string[] = [];
 let captureDir: string;
 let adminId: string;
+// `adminId` is assigned in `before`, so the actor is built on each call.
+const adminActor = () => ({ userId: adminId, role: "admin" }) as unknown as AdminActor;
 let boss: PgBoss | undefined;
 
 function queue() {
@@ -103,12 +106,11 @@ async function report(...event: Parameters<typeof store>) {
 
 /** Invites a housing searcher and submits the welcome and invitation emails. */
 async function sendInvite() {
-  const result = await createInvite({
+  const result = await createInvite(adminActor(), {
     email: `${crypto.randomUUID()}@example.test`,
     fullName: "Avery",
     role: "user",
     organization: null,
-    invitedByUserId: adminId,
     sendInviteEmail: true,
   });
   userIds.push(result.userId);
@@ -136,12 +138,11 @@ type SentInvite = Awaited<ReturnType<typeof sendInvite>>;
 
 /** What an administrator's replacement does to the earlier invitation, without the email. */
 async function replaceInvite(invite: SentInvite) {
-  await createInvite({
+  await createInvite(adminActor(), {
     email: invite.email,
     fullName: "Avery",
     role: "user",
     organization: null,
-    invitedByUserId: adminId,
     sendInviteEmail: false,
   });
 }
@@ -478,7 +479,8 @@ describe("automatic invite email retries with PostgreSQL", { skip: !testDatabase
 
   it("lists each invitation with the status of its own email, read across attempts and events", async () => {
     const emailStatusOf = async (invite: SentInvite) =>
-      (await findAccountInvites()).find((row) => row.id === invite.inviteId)?.emailStatus;
+      (await findAccountInvites(adminActor())).find((row) => row.id === invite.inviteId)
+        ?.emailStatus;
 
     const retried = await sendBouncedInvite();
     await sweep();
