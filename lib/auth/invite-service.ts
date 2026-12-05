@@ -3,18 +3,21 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { lower, users, type UserRole } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import type { AdminActor } from "@/lib/auth/admin-actor";
 import { invitationEmailContext } from "@/lib/auth/invite-context";
 
 export { getPendingInviteByToken } from "@/lib/auth/invite-store";
 
-export async function createInvite(params: {
-  email: string;
-  fullName: string;
-  role: UserRole;
-  organization: string | null;
-  invitedByUserId: string;
-  sendInviteEmail: boolean;
-}) {
+export async function createInvite(
+  actor: AdminActor,
+  params: {
+    email: string;
+    fullName: string;
+    role: UserRole;
+    organization: string | null;
+    sendInviteEmail: boolean;
+  },
+) {
   const email = params.email.trim().toLowerCase();
   const user = await db.transaction(async (tx) => {
     const [existing] = await tx
@@ -40,7 +43,7 @@ export async function createInvite(params: {
   if (!user) throw new Error("Unable to create account.");
   const context = {
     userId: user.id,
-    invitedByUserId: params.invitedByUserId,
+    invitedByUserId: actor.userId,
     sendEmail: params.sendInviteEmail,
     inviteUrl: undefined as string | undefined,
     inviteId: undefined as string | undefined,

@@ -124,12 +124,11 @@ export async function createAccountService(
     return actorResult;
   }
 
-  const invite = await createInvite({
+  const invite = await createInvite(actorResult.value, {
     email: input.email,
     fullName: input.name,
     role: input.role,
     organization: input.organization,
-    invitedByUserId: actorResult.value.userId,
     sendInviteEmail: input.sendInviteEmail,
   });
 

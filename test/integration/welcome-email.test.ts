@@ -15,6 +15,7 @@ import {
   users,
   verifications,
 } from "@/db/schema";
+import type { AdminActor } from "@/lib/auth/admin-actor";
 import { createInvite } from "@/lib/auth/invite-service";
 import { sendWelcomeEmail } from "@/lib/auth/welcome-email";
 import type { AccountInviteEmailJobData } from "@/lib/email-queue/email-job";
@@ -29,12 +30,11 @@ let adminId: string;
 let boss: PgBoss | undefined;
 
 async function invite(email: string, role: "user" | "partner", fullName = "Avery") {
-  const result = await createInvite({
+  const result = await createInvite({ userId: adminId, role: "admin" } as unknown as AdminActor, {
     email,
     fullName,
     role,
     organization: null,
-    invitedByUserId: adminId,
     sendInviteEmail: true,
   });
   userIds.push(result.userId);

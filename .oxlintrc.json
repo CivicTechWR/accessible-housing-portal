@@ -39,7 +39,7 @@
           {
             "patterns": [
               {
-                "regex": "^(@|\\.\\.?(/\\.\\.)*)/lib/.+/(.*\\.repository|(.*-)?store)(\\.ts)?$",
+                "regex": "^(@|\\.\\.?(/\\.\\.)*)/lib/(.+/)?(.+\\.repository|(.+[-.])?store)(\\.[cm]?[jt]sx?)?$",
                 "message": "Call a service under lib/ instead of importing a repository or store directly from app/ or components/."
               }
             ]

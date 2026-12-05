@@ -936,14 +936,16 @@ describe("account security with PostgreSQL", { skip: !testDatabaseUrl }, () => {
   it("activates a new invitation and signs in with its newly created credential", async () => {
     boss = await getEmailQueue();
     const admin = await createUser("active");
-    const result = await createInvite({
-      email: `${crypto.randomUUID()}@example.test`,
-      fullName: "Invited user",
-      role: "user",
-      organization: null,
-      invitedByUserId: admin.id,
-      sendInviteEmail: false,
-    });
+    const result = await createInvite(
+      { userId: admin.id, role: "admin" } as unknown as AdminActor,
+      {
+        email: `${crypto.randomUUID()}@example.test`,
+        fullName: "Invited user",
+        role: "user",
+        organization: null,
+        sendInviteEmail: false,
+      },
+    );
     userIds.push(result.userId);
     const token = new URL(result.inviteUrl).searchParams.get("token");
     assert.ok(token);
