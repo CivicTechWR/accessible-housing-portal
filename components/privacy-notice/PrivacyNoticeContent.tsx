@@ -33,23 +33,24 @@ export function PrivacyNoticeContent({
   notice?: PrivacyNoticeDocument;
 }) {
   return (
-    <div className="space-y-6 text-sm leading-6">
+    <div className="max-w-[68ch] space-y-10 text-base leading-relaxed">
       <p>{notice.introduction}</p>
 
       {notice.sections.map((section) => (
-        <section key={section.id} id={section.id} className="space-y-3">
-          <h2 className="text-base font-semibold text-foreground">{section.title}</h2>
-          {section.intro && <p className="text-muted-foreground">{section.intro}</p>}
+        <section key={section.id} id={section.id} className="space-y-5">
+          <h2 className="text-[1.375rem] text-foreground">{section.title}</h2>
+          {section.intro && <p>{section.intro}</p>}
           {section.paragraphs?.map((paragraph, index) => (
-            <p key={`${section.id}-p-${index}`} className="text-muted-foreground">
-              {paragraph}
-            </p>
+            <p key={`${section.id}-p-${index}`}>{paragraph}</p>
           ))}
           {section.items && section.items.length > 0 && (
-            <ul className="list-disc space-y-3 pl-5 text-muted-foreground">
+            <ul role="list" className="space-y-6">
               {section.items.map((item) => (
                 <li key={item.title}>
-                  <span className="font-semibold text-foreground">{item.title}:</span> {item.body}
+                  <span className="mb-1 block text-[1.0625rem] font-semibold text-foreground">
+                    {item.title}
+                  </span>
+                  {item.body}
                   {item.link && (
                     <>
                       {" "}
@@ -61,7 +62,7 @@ export function PrivacyNoticeContent({
             </ul>
           )}
           {section.link && (
-            <p className="text-muted-foreground">
+            <p>
               <NoticeLink link={section.link} />
             </p>
           )}

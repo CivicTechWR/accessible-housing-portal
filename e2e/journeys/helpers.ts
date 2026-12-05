@@ -76,25 +76,25 @@ export async function fillListingForm(page: Page, listing: { title: string; stre
   const title = page.getByLabel("Title *", { exact: true });
   await waitForHydration(title);
   await title.fill(listing.title);
-  await page.getByRole("combobox", { name: "Building Type *" }).click();
+  await page.getByRole("combobox", { name: "Building type *" }).click();
   await page.getByRole("option", { name: "Apartment" }).click();
   await page.getByLabel("Bedrooms *").fill("2");
   await page.getByLabel("Bathrooms *").fill("1");
-  await page.getByLabel("Monthly Rent ($) *").fill("1450");
-  await page.getByLabel("Initial Lease Term in Months *").fill("12");
-  await page.getByLabel("Property Name *").fill("Journey Court");
+  await page.getByLabel("Monthly rent ($) *").fill("1450");
+  await page.getByLabel("Initial lease term in months *").fill("12");
+  await page.getByLabel("Property name *").fill("Journey Court");
   await page.getByLabel("Street address 1 *").fill(listing.street);
   await page.getByLabel("City *").fill("Kitchener");
   await page.getByLabel("Province *").fill("ON");
-  await page.getByLabel("Postal Code *").fill("N2G 1A1");
-  await page.getByLabel("Contact Name *").fill("Jordan Lee");
-  await page.getByLabel("Contact Email *").fill("leasing@homehub.test");
-  await page.getByLabel("Contact Phone *").fill("519-555-0142");
+  await page.getByLabel("Postal code *").fill("N2G 1A1");
+  await page.getByLabel("Contact name *").fill("Jordan Lee");
+  await page.getByLabel("Contact email *").fill("leasing@homehub.test");
+  await page.getByLabel("Contact phone *").fill("519-555-0142");
 }
 
 /** Publishes the listing in the form and waits for its public page. */
 export async function publishListing(page: Page, listing: { title: string }) {
-  await page.getByRole("button", { name: "Publish Listing" }).click();
+  await page.getByRole("button", { name: "Publish listing" }).click();
   // Publishing saves a draft, updates it and loads the listing page. On a cold server `next dev`
   // compiles all three first, which took 19 seconds in CI.
   await expect(page).toHaveURL(/\/listings\/[0-9a-f-]+$/, { timeout: 60_000 });

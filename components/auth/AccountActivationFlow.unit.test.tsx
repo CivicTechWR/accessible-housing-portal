@@ -33,10 +33,12 @@ it("requires both acknowledgements, then sends the accepted versions with the pa
   );
 
   expect(screen.getByText("Step 1 of 2: Community agreement")).toBeVisible();
-  expect(screen.getByRole("heading", { name: "Community Agreement & Terms of Use" })).toBeVisible();
+  expect(
+    screen.getByRole("heading", { name: "Community agreement and terms of use" }),
+  ).toBeVisible();
   expect(screen.queryByLabelText("New password")).not.toBeInTheDocument();
 
-  const privacyNoticeLinks = screen.getAllByRole("link", { name: /Privacy Notice/i });
+  const privacyNoticeLinks = screen.getAllByRole("link", { name: /privacy notice/i });
   expect(privacyNoticeLinks.length).toBeGreaterThan(0);
   for (const link of privacyNoticeLinks) {
     expect(link).toHaveAttribute("href", "/privacy-notice");
@@ -45,34 +47,40 @@ it("requires both acknowledgements, then sends the accepted versions with the pa
   }
 
   const continueButton = screen.getByRole("button", { name: "Agree and continue" });
-  expect(continueButton).toBeDisabled();
-
   const agreementCheckbox = screen.getByRole("checkbox", {
-    name: "I have read and agree to the Community Agreement & Terms of Use.",
+    name: "I have read and agree to the community agreement and terms of use.",
   });
   // jsdom puts a space between the link and the full stop that browsers do not.
   const privacyCheckbox = screen.getByRole("checkbox", {
-    name: /^I have read the Privacy Notice ?\.$/,
+    name: /^I have read the privacy notice ?\.$/,
   });
 
+  // Continuing with a box unticked explains what's missing, stays on the agreement, and moves
+  // focus to the first unticked box.
+  fireEvent.click(continueButton);
+  expect(screen.getByRole("alert")).toHaveTextContent("Tick both boxes before continuing.");
+  expect(agreementCheckbox).toHaveFocus();
+  expect(screen.queryByLabelText("New password")).not.toBeInTheDocument();
+
   // Opening the notice must not count as acknowledging it.
-  fireEvent.click(screen.getByRole("link", { name: "Privacy Notice" }));
+  fireEvent.click(screen.getByRole("link", { name: "privacy notice" }));
   expect(privacyCheckbox).not.toBeChecked();
 
   fireEvent.click(agreementCheckbox);
-  expect(continueButton).toBeDisabled();
+  fireEvent.click(continueButton);
+  expect(screen.getByRole("alert")).toBeVisible();
+  expect(privacyCheckbox).toHaveFocus();
+  expect(screen.queryByLabelText("New password")).not.toBeInTheDocument();
+
   fireEvent.click(privacyCheckbox);
-  expect(continueButton).toBeEnabled();
-  fireEvent.click(agreementCheckbox);
-  expect(continueButton).toBeDisabled();
-  fireEvent.click(agreementCheckbox);
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   fireEvent.click(continueButton);
 
   expect(screen.getByText("Step 2 of 2: Account setup")).toBeVisible();
   expect(screen.queryByText("Step 1 of 2: Community agreement")).not.toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Activate your account" })).toBeVisible();
   expect(screen.getByLabelText("New password")).toBeVisible();
-  expect(screen.queryByText("Community Agreement & Terms of Use")).not.toBeInTheDocument();
+  expect(screen.queryByText("Community agreement and terms of use")).not.toBeInTheDocument();
   expect(authClient.resetPassword).not.toHaveBeenCalled();
 
   fireEvent.change(screen.getByLabelText("New password"), {
@@ -95,5 +103,5 @@ it("keeps password reset independent from the account activation steps", () => {
   render(<AcceptInviteForm token="reset-token" />);
 
   expect(screen.getByRole("heading", { name: "Reset your password" })).toBeVisible();
-  expect(screen.queryByText("Community Agreement & Terms of Use")).not.toBeInTheDocument();
+  expect(screen.queryByText("Community agreement and terms of use")).not.toBeInTheDocument();
 });

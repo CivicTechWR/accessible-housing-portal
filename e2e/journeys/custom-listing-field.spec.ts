@@ -26,7 +26,8 @@ test("an admin adds a listing field that partners fill in and searchers filter b
     await dialog.getByLabel("Label *").fill(fieldLabel);
     // The category input's label isn't connected to it, so it has no accessible name.
     await dialog.locator("#field-category").fill(CATEGORY);
-    await dialog.getByLabel("Applicability *").selectOption("building");
+    await dialog.getByRole("combobox", { name: "Applicability *" }).click();
+    await admin.getByRole("option", { name: /^Building/ }).click();
     await dialog.getByRole("checkbox", { name: /^Filterable/ }).check();
     await dialog.getByRole("button", { name: "Add Field" }).click();
     await expect(admin.getByText("Custom field created.")).toBeVisible();
@@ -35,21 +36,17 @@ test("an admin adds a listing field that partners fill in and searchers filter b
     const search = admin.getByLabel("Search fields");
     await waitForHydration(search);
     await search.fill(fieldLabel);
-    await expect(
-      admin.getByRole("checkbox", { name: `Toggle filterable for ${fieldLabel}` }),
-    ).toBeChecked();
+    await expect(admin.getByRole("button", { name: `Edit ${fieldLabel}` })).toBeVisible();
+    // The search leaves only the new field, and a row is badged only when it isn't filterable.
+    await expect(admin.getByText("Not filterable")).toHaveCount(0);
   });
 
   await test.step("The partner publishes a listing that has it", async () => {
     await partner.goto("/listing-form");
     await fillListingForm(partner, listing);
-    // The Yes and No options aren't labelled with their field, so find the group around both.
-    const yes = partner
-      .getByRole("group")
-      .filter({ has: partner.getByText(fieldLabel, { exact: true }) })
-      .getByRole("radio", { name: "Yes" });
-    await yes.click();
-    await expect(yes).toBeChecked();
+    const feature = partner.getByRole("switch", { name: fieldLabel });
+    await feature.click();
+    await expect(feature).toBeChecked();
     await publishListing(partner, listing);
     await expect(partner.getByRole("listitem").filter({ hasText: fieldLabel })).toBeVisible();
   });
@@ -57,18 +54,18 @@ test("an admin adds a listing field that partners fill in and searchers filter b
   await test.step("The searcher filters by it and only that listing is left", async () => {
     await searcher.goto("/listings");
     // The seeded listings don't have the field, so there is something to narrow down.
-    await expect(searcher.getByText(/^\d+ listings found$/)).toBeVisible();
+    await expect(searcher.getByText(/^\d+ listings$/)).toBeVisible();
 
-    const allFilters = searcher.getByRole("button", { name: /All Filters/ });
+    const allFilters = searcher.getByRole("button", { name: "Filters", exact: true });
     await waitForHydration(allFilters);
     await allFilters.click();
     const filters = searcher.getByRole("complementary", { name: "Filters" });
     await filters.getByRole("button", { name: CATEGORY }).click();
     await filters.getByRole("checkbox", { name: fieldLabel }).check();
 
-    await expect(searcher.getByText("1 listing found")).toBeVisible();
+    await expect(searcher.getByText("1 listing", { exact: true })).toBeVisible();
     await expect(searcher.getByRole("link", { name: /^View listing:/ })).toHaveAccessibleName(
-      `View listing: ${listing.street}, Kitchener`,
+      `View listing: ${listing.title} at ${listing.street}, Kitchener`,
     );
   });
 });
