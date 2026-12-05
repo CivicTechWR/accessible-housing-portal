@@ -25,3 +25,8 @@ export function canRetainOwnAdminAccess(input: {
 export function canDeactivateAccount(input: { actorUserId: string; targetUserId: string }) {
   return input.actorUserId.toLowerCase() !== input.targetUserId.toLowerCase();
 }
+
+/** Keeps an administrator from removing the last account that can manage the others. */
+export function canDeleteOwnAccount(actor: Pick<AccountActor, "role">) {
+  return actor.role !== "admin";
+}
