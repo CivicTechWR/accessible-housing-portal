@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { createAccount } from "../accounts.ts";
 import { expect, test } from "../fixtures.ts";
-import { fillListingForm, publishListing, submitSignInForm, waitForHydration } from "./helpers.ts";
+import { createPublishedListing, submitSignInForm, waitForHydration } from "./helpers.ts";
 
 test("a partner deletes their account and their listing goes with it", async ({ openPageAs }) => {
   const id = randomUUID().slice(0, 8);
@@ -14,11 +14,10 @@ test("a partner deletes their account and their listing goes with it", async ({ 
   let listingPath = "";
 
   await test.step("The partner signs in and publishes a listing", async () => {
-    await partner.goto("/sign-in?callbackUrl=/listing-form");
+    await partner.goto("/sign-in?callbackUrl=/manage-account");
     await submitSignInForm(partner, account);
-    await fillListingForm(partner, listing);
-    await publishListing(partner, listing);
-    listingPath = new URL(partner.url()).pathname;
+    await expect(partner).toHaveURL("/manage-account");
+    listingPath = await createPublishedListing(partner, listing);
   });
 
   await test.step("The searcher can open the listing", async () => {
