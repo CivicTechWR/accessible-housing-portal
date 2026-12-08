@@ -1,9 +1,11 @@
 """Prepare Waterloo Region neighbourhood data for Home Hub (#319).
 
-Inputs (folder given as argv[1], e.g. "from Sam"):
-  sam-msa2024-eng.zip                      Statistics Canada Spatial Access Measures 2024
-  StatCan boundaries Waterloo/waterloo_db_2021.dbf   2021 dissemination blocks (Waterloo Region)
-  *.geojson                                OpenStreetMap places (Waterloo Region)
+Inputs (folder given as argv[1]):
+  sam-msa2024-eng.zip   Statistics Canada Spatial Access Measures 2024
+  ldb_000b21a_e.zip     Statistics Canada 2021 dissemination block cartographic boundary file (all of Canada,
+                        shapefile). Only its .dbf is read, and only blocks whose DBUID starts with 3530
+                        (the Waterloo census division) are kept.
+  *.geojson             OpenStreetMap places (Waterloo Region)
 Outputs (folder argv[2]):
   waterloo-blocks.json   one entry per block: centre point (lat, lon), minutes to the 1st/3rd/5th grocery store
                          (null = none within the time limit) and access percentiles within Waterloo Region per mode
@@ -31,13 +33,23 @@ def lambert_to_latlon(x, y):
     return round(math.degrees(p), 6), round(math.degrees(theta / N + L0), 6)
 
 # --- blocks: centre points from the boundary file ----------------------------
-dbf = open(os.path.join(src, "StatCan boundaries Waterloo", "waterloo_db_2021.dbf"), "rb").read()
+WATERLOO_CD = "3530"  # census division of the Regional Municipality of Waterloo: first 4 digits of DBUID
+bz = zipfile.ZipFile(os.path.join(src, "ldb_000b21a_e.zip"))
+dbf = bz.read(next(name for name in bz.namelist() if name.lower().endswith(".dbf")))
 n, hl, rl = struct.unpack("<IHH", dbf[4:12])
+fields, start, j = {}, 1, 32  # field name -> (first byte, end byte) in a record; byte 0 is the deletion flag
+while dbf[j] != 0x0D:
+    size = dbf[j + 16]
+    fields[dbf[j:j + 11].split(b"\0")[0].decode()] = (start, start + size)
+    start += size; j += 32
+(u0, u1), (x0, x1), (y0, y1) = fields["DBUID"], fields["DBRPLAMX"], fields["DBRPLAMY"]
 blocks = {}
 for i in range(n):
     rec = dbf[hl + i * rl: hl + (i + 1) * rl]
-    dbuid = rec[1:12].decode().strip()
-    lat, lon = lambert_to_latlon(float(rec[33:50]), float(rec[50:67]))
+    dbuid = rec[u0:u1].decode().strip()
+    if rec[0:1] == b"*" or not dbuid.startswith(WATERLOO_CD):
+        continue
+    lat, lon = lambert_to_latlon(float(rec[x0:x1]), float(rec[y0:y1]))
     blocks[dbuid] = {"dbuid": dbuid, "lat": lat, "lon": lon}
 
 # --- SAM values per mode -------------------------------------------------------
