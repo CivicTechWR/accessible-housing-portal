@@ -112,7 +112,7 @@ The Dockerfile starts Node directly and uses Railway's injected variables. The o
 Railway PR environments run in the `home-hub-previews` project, separate from production. Railway creates them only for pull requests opened by members of the project's workspace, and bot pull requests stay off. Each preview gets its own Postgres and is copied from the project's `preview` base environment, so set these variables once on that environment:
 
 - `PREVIEW_SEED=true` and a `REVIEW_PASSWORD` of at least 12 characters
-- `PREVIEW_SEED_PROJECT` set to the preview project's name, `home-hub-previews`, so the review seed runs only in that project
+- `PREVIEW_SEED_PROJECT` set to the preview project's name, `home-hub-previews`, so the review seed runs only in that project. Type the name as plain text. A `${{RAILWAY_PROJECT_NAME}}` reference resolves to whichever project the variable is copied into, so the seed would run there too.
 - `BETTER_AUTH_URL` set to `https://${{RAILWAY_PUBLIC_DOMAIN}}`, so each preview uses its own origin
 - `EMAIL_WORKER_ENABLED=false` and no `RESEND_API_KEY`, so previews never send email and the app can sleep when idle
 

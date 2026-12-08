@@ -12,10 +12,18 @@ describe("isReviewSeedAllowed", () => {
       { PREVIEW_SEED: "true", RAILWAY_PROJECT_NAME: "home-hub-previews" },
     ],
     [
-      "PREVIEW_SEED_PROJECT is empty",
-      { PREVIEW_SEED: "true", PREVIEW_SEED_PROJECT: "", RAILWAY_PROJECT_NAME: "home-hub-previews" },
+      "PREVIEW_SEED_PROJECT and RAILWAY_PROJECT_NAME are both empty",
+      { PREVIEW_SEED: "true", PREVIEW_SEED_PROJECT: "", RAILWAY_PROJECT_NAME: "" },
     ],
     ["PREVIEW_SEED_PROJECT and RAILWAY_PROJECT_NAME are both unset", { PREVIEW_SEED: "true" }],
+    [
+      "PREVIEW_SEED is not true",
+      {
+        PREVIEW_SEED: "false",
+        PREVIEW_SEED_PROJECT: "home-hub-previews",
+        RAILWAY_PROJECT_NAME: "home-hub-previews",
+      },
+    ],
     [
       "the preview variables are copied into production",
       {
