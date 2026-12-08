@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { expect, test } from "../fixtures.ts";
-import { fillListingForm, publishListing, waitForHydration } from "./helpers.ts";
+import { createPublishedListing, waitForHydration } from "./helpers.ts";
 
 test("a partner edits, duplicates, archives and restores a listing", async ({ openPageAs }) => {
   const id = randomUUID().slice(0, 8);
@@ -32,13 +32,9 @@ test("a partner edits, duplicates, archives and restores a listing", async ({ op
     ).toBeVisible();
   };
 
-  await test.step("Publish a listing to work with", async () => {
-    await page.goto("/listing-form");
-    await fillListingForm(page, listing);
-    await publishListing(page, listing);
-  });
-
   await test.step("Change the title and rent", async () => {
+    listingPath = await createPublishedListing(page, listing);
+    await page.goto(listingPath);
     await page.getByRole("link", { name: "Edit listing" }).click();
     const title = page.getByLabel("Title *", { exact: true });
     await expect(title).toHaveValue(listing.title);
@@ -46,8 +42,7 @@ test("a partner edits, duplicates, archives and restores a listing", async ({ op
     await page.getByLabel("Monthly Rent ($) *").fill("1525");
     await page.getByRole("button", { name: "Save Changes" }).click();
 
-    await expect(page).toHaveURL(/\/listings\/[0-9a-f-]+$/);
-    listingPath = new URL(page.url()).pathname;
+    await expect(page).toHaveURL(listingPath);
     await page.reload();
     await expect(page.getByRole("heading", { name: newTitle, exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "$1,525/month" })).toBeVisible();

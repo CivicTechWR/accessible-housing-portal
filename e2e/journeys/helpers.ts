@@ -1,9 +1,14 @@
+import { createHmac } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import type { Locator, Page } from "@playwright/test";
 import { z } from "zod";
 
+import {
+  createDraftListingResponseSchema,
+  type ReplaceListingInput,
+} from "../../shared/schemas/listings.ts";
 import type { TestAccount } from "../accounts.ts";
 import { expect } from "../fixtures.ts";
 import { E2E_EMAIL_CAPTURE_DIR } from "../settings.ts";
@@ -99,4 +104,96 @@ export async function publishListing(page: Page, listing: { title: string }) {
   // compiles all three first, which took 19 seconds in CI.
   await expect(page).toHaveURL(/\/listings\/[0-9a-f-]+$/, { timeout: 60_000 });
   await expect(page.getByRole("heading", { name: listing.title, exact: true })).toBeVisible();
+}
+
+/**
+ * Publishes a listing through the API the listing form calls, owned by the account the page is
+ * signed in as. For journeys that need a listing to work with but aren't testing the form. It has
+ * the same details fillListingForm enters. Returns the listing's page path.
+ */
+export async function createPublishedListing(
+  page: Page,
+  listing: { title: string; street: string },
+) {
+  const draft = await page.request.post("/api/listing-drafts");
+  expect(draft.ok(), await draft.text()).toBe(true);
+  const { id } = createDraftListingResponseSchema.parse(await draft.json()).data;
+
+  const details: ReplaceListingInput = {
+    title: listing.title,
+    name: "Journey Court",
+    description: null,
+    address: {
+      street: listing.street,
+      street2: null,
+      city: "Kitchener",
+      province: "ON",
+      postalCode: "N2G 1A1",
+    },
+    unit: {
+      bedrooms: 2,
+      bathrooms: 1,
+      sqft: null,
+      rent: 1450,
+      // The form sends today's date when the field is left empty.
+      availableDate: new Date().toISOString().slice(0, 10),
+    },
+    accessibilityFeatureIds: [],
+    applicationUrl: null,
+    images: [],
+    contact: { name: "Jordan Lee", email: "leasing@homehub.test", phone: "519-555-0142" },
+    status: "published",
+    unitNumber: null,
+    buildingType: "apartment",
+    leaseTermMonths: 12,
+    heatingType: null,
+    utilitiesIncluded: [],
+    depositInfo: null,
+  };
+  const published = await page.request.put(`/api/listings/${id}`, { data: details });
+  expect(published.ok(), await published.text()).toBe(true);
+  return `/listings/${id}`;
+}
+
+const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+/**
+ * Returns the code an authenticator app shows right now for a setup key. This is RFC 6238 with
+ * the settings the app uses: SHA-1, six digits and a 30-second step.
+ */
+export function authenticatorCode(setupKey: string) {
+  const bits = [...setupKey]
+    .map((character) => {
+      const value = BASE32_ALPHABET.indexOf(character);
+      if (value === -1) throw new Error(`The setup key has a non-base32 character: ${character}`);
+      return value.toString(2).padStart(5, "0");
+    })
+    .join("");
+  // Leftover bits at the end are padding, not part of the key.
+  const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const hmac = createHmac("sha1", key).update(counter).digest();
+  const offset = hmac.readUInt8(hmac.length - 1) & 0x0f;
+  return String((hmac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+
+/**
+ * Gives the page a built-in authenticator, like a laptop's fingerprint reader, that approves
+ * every request. The app only accepts passkeys stored on the device that verify the user, so the
+ * authenticator does both. Chromium only.
+ */
+export async function addVirtualAuthenticator(page: Page) {
+  const session = await page.context().newCDPSession(page);
+  await session.send("WebAuthn.enable");
+  await session.send("WebAuthn.addVirtualAuthenticator", {
+    options: {
+      protocol: "ctap2",
+      transport: "internal",
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+    },
+  });
 }
