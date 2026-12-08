@@ -8,6 +8,8 @@ import {
 
 const STATCAN_URL = "https://www150.statcan.gc.ca/n1/en/catalogue/27260001";
 const STATCAN_LICENSE_URL = "https://www.statcan.gc.ca/en/reference/licence";
+const STATCAN_BOUNDARY_URL =
+  "https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/index2021-eng.cfm?year=21";
 const OSM_URL = "https://www.openstreetmap.org/copyright";
 const footerLinkClassName = "text-primary-text underline-offset-4 hover:underline";
 
@@ -38,6 +40,7 @@ export function NeighbourhoodDetails({ details }: NeighbourhoodDetailsProps) {
   }
 
   const { block } = details;
+  const hasNearbyPlace = details.nearby.some((item) => item.place !== null);
 
   return (
     <section className="rounded-lg border bg-card p-4" aria-label="Neighbourhood">
@@ -149,26 +152,52 @@ export function NeighbourhoodDetails({ details }: NeighbourhoodDetailsProps) {
           </>
         )}
       </div>
-      <footer className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-t pt-3 text-xs">
-        <a
-          href={STATCAN_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={footerLinkClassName}
-        >
-          Statistics Canada Spatial Access Measures 2024
-        </a>
-        <a
-          href={STATCAN_LICENSE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={footerLinkClassName}
-        >
-          Statistics Canada Open Licence
-        </a>
-        <a href={OSM_URL} target="_blank" rel="noopener noreferrer" className={footerLinkClassName}>
-          © OpenStreetMap contributors
-        </a>
+      <footer className="mt-3 space-y-1 border-t pt-3 text-xs text-muted-foreground">
+        {block && (
+          <p>
+            Adapted from Statistics Canada,{" "}
+            <a
+              href={STATCAN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={footerLinkClassName}
+            >
+              Spatial Access Measures, 2024
+            </a>
+            , and Statistics Canada,{" "}
+            <a
+              href={STATCAN_BOUNDARY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={footerLinkClassName}
+            >
+              Dissemination Block 2021, Cartographic Boundary File, 2021
+            </a>
+            . This does not constitute an endorsement by Statistics Canada of this product. Used
+            under the{" "}
+            <a
+              href={STATCAN_LICENSE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={footerLinkClassName}
+            >
+              Statistics Canada Open Licence
+            </a>
+            .
+          </p>
+        )}
+        {hasNearbyPlace && (
+          <p>
+            <a
+              href={OSM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={footerLinkClassName}
+            >
+              © OpenStreetMap contributors
+            </a>
+          </p>
+        )}
       </footer>
     </section>
   );

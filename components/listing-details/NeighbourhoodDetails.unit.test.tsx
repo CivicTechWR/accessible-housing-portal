@@ -141,9 +141,8 @@ describe("NeighbourhoodDetails", () => {
     screen.getByRole("heading", {
       name: "Access compared with the rest of Waterloo Region",
     });
-    screen.getByRole("link", { name: "Statistics Canada Spatial Access Measures 2024" });
     const statcan = screen.getByRole("link", {
-      name: "Statistics Canada Spatial Access Measures 2024",
+      name: "Spatial Access Measures, 2024",
     });
     expect(statcan).toHaveAttribute(
       "href",
@@ -151,6 +150,19 @@ describe("NeighbourhoodDetails", () => {
     );
     expect(statcan).toHaveAttribute("target", "_blank");
     expect(statcan).toHaveAttribute("rel", "noopener noreferrer");
+
+    const statcanBoundary = screen.getByRole("link", {
+      name: "Dissemination Block 2021, Cartographic Boundary File, 2021",
+    });
+    expect(statcanBoundary).toHaveAttribute(
+      "href",
+      "https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/index2021-eng.cfm?year=21",
+    );
+    expect(statcanBoundary).toHaveAttribute("target", "_blank");
+    expect(statcanBoundary).toHaveAttribute("rel", "noopener noreferrer");
+    screen.getByText(
+      /This does not constitute an endorsement by Statistics Canada of this product\./,
+    );
 
     const statcanLicense = screen.getByRole("link", { name: "Statistics Canada Open Licence" });
     expect(statcanLicense).toHaveAttribute(
@@ -164,5 +176,27 @@ describe("NeighbourhoodDetails", () => {
     expect(osm).toHaveAttribute("href", "https://www.openstreetmap.org/copyright");
     expect(osm).toHaveAttribute("target", "_blank");
     expect(osm).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("shows only the OpenStreetMap credit when no Statistics Canada block is found", () => {
+    render(<NeighbourhoodDetails details={{ ...details, block: null }} />);
+
+    expect(screen.queryByRole("link", { name: "Spatial Access Measures, 2024" })).toBeNull();
+    expect(screen.queryByText("Adapted from Statistics Canada", { exact: false })).toBeNull();
+    screen.getByRole("link", { name: "© OpenStreetMap contributors" });
+  });
+
+  it("shows only the Statistics Canada attribution when no nearby place is found", () => {
+    render(
+      <NeighbourhoodDetails
+        details={{
+          ...details,
+          nearby: details.nearby.map((item) => ({ ...item, place: null, distanceM: null })),
+        }}
+      />,
+    );
+
+    expect(screen.queryByRole("link", { name: "© OpenStreetMap contributors" })).toBeNull();
+    screen.getByRole("link", { name: "Spatial Access Measures, 2024" });
   });
 });
