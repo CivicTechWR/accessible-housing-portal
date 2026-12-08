@@ -39,6 +39,54 @@ export async function submitSignInForm(
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
 }
 
+/** Signs in through the form and waits for Manage account, where it returns to. */
+export async function signInToManageAccount(
+  page: Page,
+  account: Pick<TestAccount, "email" | "password">,
+) {
+  await page.goto("/sign-in?callbackUrl=/manage-account");
+  await submitSignInForm(page, account);
+  await expect(page).toHaveURL("/manage-account");
+}
+
+/**
+ * For toHaveURL: the sign-in page, sent back to Manage account. The proxy encodes the callback
+ * URL and the page's own redirect doesn't, so compare the parsed value.
+ */
+export function isSignInReturningToManageAccount(url: URL) {
+  return url.pathname === "/sign-in" && url.searchParams.get("callbackUrl") === "/manage-account";
+}
+
+type ManageAccountHeading = "Passkeys" | "Authenticator app" | "Password" | "Signed-in devices";
+
+/** A section of Manage account. They have headings but aren't labelled regions. */
+export function manageAccountSection(page: Page, heading: ManageAccountHeading) {
+  return page.locator("section").filter({ has: page.getByRole("heading", { name: heading }) });
+}
+
+/**
+ * Turns on the authenticator from Manage account, which the page must be showing. Returns the
+ * setup key for authenticatorCode() and the recovery codes shown once it's on.
+ */
+export async function turnOnAuthenticator(page: Page, password: string) {
+  const section = manageAccountSection(page, "Authenticator app");
+  const passwordField = section.getByLabel("Current password");
+  await waitForHydration(passwordField);
+  await passwordField.fill(password);
+  await section.getByRole("button", { name: "Set up authenticator" }).click();
+
+  await section.getByText("Enter setup key manually").click();
+  const setupKey = (await section.getByRole("code").textContent()) ?? "";
+  await section.getByLabel("Authenticator code").fill(authenticatorCode(setupKey));
+  await section.getByRole("button", { name: "Verify and enable" }).click();
+  await expect(
+    page.getByText("Authenticator verification enabled. Save your recovery codes."),
+  ).toBeVisible();
+  // The codes are one per line in a <pre>, which has no role to find it by.
+  const recoveryCodes = (await section.locator("pre").textContent())?.split("\n") ?? [];
+  return { setupKey, recoveryCodes };
+}
+
 /** Fills in the form behind invite and reset links, then follows its link to sign in. */
 export async function saveNewPassword(page: Page, password: string) {
   const passwordField = page.getByLabel("New password");
