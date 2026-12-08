@@ -22,7 +22,7 @@ This folder holds the two static data files behind the Neighbourhood card on lis
 The repository code is MIT-licensed. These data files are not:
 
 - `waterloo-places.json` contains data © OpenStreetMap contributors, available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See the [OpenStreetMap copyright page](https://www.openstreetmap.org/copyright).
-- `waterloo-blocks.json` is adapted from Statistics Canada data under the [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence). This does not constitute an endorsement by Statistics Canada of this product.
+- `waterloo-blocks.json`: Adapted from Statistics Canada, Spatial Access Measures (catalogue no. 27-26-0001), 2024, and Statistics Canada, Dissemination Block 2021, Cartographic Boundary File, 2021. This does not constitute an endorsement by Statistics Canada of this product. Used under the [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence).
 
 ## Missing Values
 
