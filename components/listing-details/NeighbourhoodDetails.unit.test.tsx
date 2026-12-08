@@ -35,7 +35,7 @@ const details: NeighbourhoodDetailsResult = {
   nearby: [
     {
       groupId: "bus_stop",
-      label: "Bus stop",
+      label: "Transit stop",
       place: {
         osm_id: "node/1",
         category: "transit",
@@ -100,8 +100,7 @@ describe("NeighbourhoodDetails", () => {
     within(section).getByText("Wheelchair accessible");
     within(section).getByText("Limited wheelchair access");
     within(section).getByText("Unnamed · 1.2 km");
-    within(section).getByText("Hours: Mo-Fr 09:00-17:00");
-    within(section).getByText("Hours: Mo-Sa 09:00-20:00");
+    expect(within(section).queryByText(/^Hours:/)).toBeNull();
     within(section).getByText("None within 5 km");
   });
 

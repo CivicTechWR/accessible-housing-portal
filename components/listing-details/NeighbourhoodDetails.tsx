@@ -60,10 +60,7 @@ export function NeighbourhoodDetails({ details }: NeighbourhoodDetailsProps) {
                     {item.place.wheelchair === "yes" && <p>Wheelchair accessible</p>}
                     {item.place.wheelchair === "limited" && <p>Limited wheelchair access</p>}
                     {item.place.wheelchair === "no" && <p>Not wheelchair accessible</p>}
-                    {(item.groupId === "clinic" ||
-                      item.groupId === "pharmacy" ||
-                      item.groupId === "library") &&
-                      item.place.opening_hours && <p>Hours: {item.place.opening_hours}</p>}
+                 
                   </div>
                 ) : (
                   <p className="text-muted-foreground">None within 5 km</p>

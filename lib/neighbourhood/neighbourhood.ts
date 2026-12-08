@@ -4,7 +4,9 @@ const EARTH_RADIUS_M = 6_371_000;
 export const MAX_BLOCK_DISTANCE_M = 2_000;
 export const MAX_PLACE_DISTANCE_M = 5_000;
 
-// TODO: Confirm these missing-store cutoffs with Statistics Canada.
+// Statistics Canada, Spatial Access Measures 2024 (catalogue no. 27-26-0001):
+// ".." in acs_lvl_gs-* means no grocery store is reachable within the time limit
+// (30 min walking and cycling, 40 min transit).
 export const WALKING_GROCERY_LIMIT_MINUTES = 30;
 export const TRANSIT_GROCERY_LIMIT_MINUTES = 40;
 export const CYCLING_GROCERY_LIMIT_MINUTES = 30;
@@ -19,7 +21,7 @@ type NearbyGroup = {
 export const NEARBY_GROUPS: readonly NearbyGroup[] = [
   {
     id: "bus_stop",
-    label: "Bus stop",
+    label: "Transit stop",
     category: "transit",
     kinds: ["highway=bus_stop", "public_transport=station", "amenity=bus_station"],
   },
@@ -34,7 +36,7 @@ export const NEARBY_GROUPS: readonly NearbyGroup[] = [
     id: "school",
     label: "School",
     category: "schools",
-    kinds: ["amenity=school", "amenity=kindergarten"],
+    kinds: ["amenity=school"],
   },
   { id: "library", label: "Library", category: "libraries", kinds: ["amenity=library"] },
   {
@@ -133,11 +135,15 @@ export function buildNeighbourhoodDetails(
   lon: number,
   blocks: SamBlock[],
   places: Place[],
-): NeighbourhoodDetailsResult {
-  return {
-    block: findNearestBlock(lat, lon, blocks),
-    nearby: findNearestPlaces(lat, lon, places),
-  };
+): NeighbourhoodDetailsResult | null {
+  const block = findNearestBlock(lat, lon, blocks);
+  const nearby = findNearestPlaces(lat, lon, places);
+
+  if (!block && nearby.every((item) => item.place === null)) {
+    return null;
+  }
+
+  return { block, nearby };
 }
 
 export function formatDistance(metres: number): string {

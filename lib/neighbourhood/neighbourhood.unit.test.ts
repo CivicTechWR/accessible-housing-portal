@@ -128,10 +128,14 @@ describe("neighbourhood calculations", () => {
     expect(formatDistance(1_234)).toBe("1.2 km");
   });
 
-  it("builds a result containing the closest block and nearby place groups", () => {
+   it("builds a result containing the closest block and nearby place groups", () => {
     const result = buildNeighbourhoodDetails(43.4643, -80.5204, [block(43.4643, -80.5204)], []);
 
-    expect(result.block?.dbuid).toBe("35300002003");
-    expect(result.nearby).toHaveLength(7);
+    expect(result?.block?.dbuid).toBe("35300002003");
+    expect(result?.nearby).toHaveLength(7);
+  });
+
+  it("returns null when neither a block nor a nearby place is in range", () => {
+    expect(buildNeighbourhoodDetails(45.4215, -75.6972, [block(43.4643, -80.5204)], [])).toBeNull();
   });
 });
