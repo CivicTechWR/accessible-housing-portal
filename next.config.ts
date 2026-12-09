@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
+import { siteName } from "./sites/select.ts";
+
 const nextConfig: NextConfig = {
+  // Writes the site name into the server and browser bundles in place of `process.env.SITE`.
+  // Client components read the site's values, so the site is fixed when the app is built.
+  env: { SITE: siteName },
   distDir: process.env.HOMEHUB_REVIEW === "true" ? ".next-review" : ".next",
   turbopack: {
     root: __dirname,

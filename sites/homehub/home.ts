@@ -1,6 +1,7 @@
-import { siteConfig } from "@/lib/site-config";
+import type { Site } from "../site.ts";
+import { siteConfig } from "./config.ts";
 
-export const homeContent = {
+export const homeContent: Site["home"] = {
   about: {
     // The section renders the site name before `lead`, then links the operator and builder
     // between `lead` and `rest`.

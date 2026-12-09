@@ -4,7 +4,7 @@ import { HeaderAccountMenu } from "@/components/site-header/HeaderAccountMenu";
 import { HeaderMobileMenu } from "@/components/site-header/HeaderMobileMenu";
 import { ThemeToggle } from "@/components/theme-toggle/ThemeToggle";
 import { getOptionalSession } from "@/lib/auth/session";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
 
 export async function SiteHeader() {
   const optionalSession = await getOptionalSession();

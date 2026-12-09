@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import verbiage from "@/content/verbiage.json";
+import verbiage from "@/components/admin-invite/verbiage.json";
 import { buildInviteRecordFromAccountInvite } from "@/components/admin-invite/invite-records";
 import { AdminInvitePanel } from "@/components/admin-invite/AdminInvitePanel";
 import { getRecentAccountInvitesService } from "@/lib/accounts/account.service";

@@ -1,5 +1,5 @@
-import { homeContent } from "@/content/home";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
+import { homeContent } from "@/sites/home";
 
 const linkClass = "text-primary-text underline underline-offset-4";
 const { about } = homeContent;

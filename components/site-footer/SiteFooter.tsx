@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
 
 import { WALK_SCORE_ATTRIBUTION_URL } from "@/components/listing-details/WalkScore";
 

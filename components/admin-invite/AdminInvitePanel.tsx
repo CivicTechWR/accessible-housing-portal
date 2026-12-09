@@ -1,6 +1,6 @@
 "use client";
 
-import verbiage from "@/content/verbiage.json";
+import verbiage from "@/components/admin-invite/verbiage.json";
 import { AdminInviteForm } from "@/components/admin-invite/AdminInviteForm";
 import { InviteResultBanner } from "@/components/admin-invite/InviteResultBanner";
 import { RecentInvitesList } from "@/components/admin-invite/RecentInvitesList";

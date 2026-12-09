@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 import { E2E_BASE_URL, E2E_DATABASE_URL, E2E_EMAIL_CAPTURE_DIR, E2E_PORT } from "./e2e/settings.ts";
+import { siteName } from "./sites/select.ts";
 
 const JOURNEYS = "**/e2e/journeys/*.spec.ts";
 
@@ -55,6 +56,9 @@ export default defineConfig({
     timeout: 180_000,
     stdout: "pipe",
     env: {
+      // The specs read the site's values in this process, so the server has to run the same site
+      // whatever `.env.local` says.
+      SITE: siteName,
       HOMEHUB_REVIEW: "true",
       DATABASE_URL: E2E_DATABASE_URL,
       BETTER_AUTH_URL: E2E_BASE_URL,

@@ -4,7 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { headers } from "next/headers";
 import { SiteHeader } from "@/components/site-header/SiteHeader";
 import { SiteFooter } from "@/components/site-footer/SiteFooter";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
 import { QueryProvider } from "./query-provider";
 import "./globals.css";
 

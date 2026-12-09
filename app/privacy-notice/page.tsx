@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 import { PrivacyNoticeContent } from "@/components/privacy-notice/PrivacyNoticeContent";
-import { privacyNotice } from "@/content/privacy-notice";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
+import { privacyNotice } from "@/sites/privacy-notice";
 
 export const metadata: Metadata = {
   title: "Privacy Notice",

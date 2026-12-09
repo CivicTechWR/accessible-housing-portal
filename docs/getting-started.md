@@ -30,6 +30,7 @@ Variables used by the app:
 
 | Variable                                            | Purpose                                                                        |
 | --------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `SITE`                                              | Directory under `sites/` the app and scripts use. Unset selects `homehub`.     |
 | `DATABASE_URL`                                      | PostgreSQL connection for the app and queue.                                   |
 | `BETTER_AUTH_URL`                                   | Exact application origin, including the local port.                            |
 | `BETTER_AUTH_SECRET`                                | At least 32 random characters for authentication and authenticator encryption. |

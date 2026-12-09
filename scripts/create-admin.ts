@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { z } from "zod";
 import { accounts, lower, users } from "../db/schema.ts";
-import { siteConfig } from "../lib/site-config.ts";
+import { siteConfig } from "../sites/config.ts";
 
 async function main() {
   const config = z

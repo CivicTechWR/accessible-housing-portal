@@ -1,7 +1,7 @@
 import "server-only";
 
 import { sendEmail, type TransactionalEmailSendOptions } from "@/lib/email";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
 
 export async function sendInviteEmail(
   params: {

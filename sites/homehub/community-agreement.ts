@@ -1,10 +1,12 @@
-import { siteConfig } from "@/lib/site-config";
 import type { DocumentVersion } from "@/shared/document-version";
+
+import type { Site } from "../site.ts";
+import { siteConfig } from "./config.ts";
 
 // People accept this version when they activate their account. Change it whenever the text changes.
 const lastUpdated: DocumentVersion = "2026-12-04";
 
-export const communityAgreement = {
+export const communityAgreement: Site["communityAgreement"] = {
   lastUpdated,
   introduction: `Welcome! We are excited to have you here. ${siteConfig.name} is a platform built to connect community members with affordable, supportive, and accessible housing. By using ${siteConfig.name}, you join our community network with the following shared expectations and guidelines in mind.`,
   sections: [

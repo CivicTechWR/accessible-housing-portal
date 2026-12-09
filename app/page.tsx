@@ -7,7 +7,7 @@ import { HomeHeroSection } from "@/components/home/HomeHeroSection";
 import { HomeInfoSection } from "@/components/home/HomeInfoSection";
 import { HomeScopeSection } from "@/components/home/HomeScopeSection";
 import { getOptionalSession } from "@/lib/auth/session";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
 
 export const metadata: Metadata = {
   title: {

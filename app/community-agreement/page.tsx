@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 import { CommunityAgreementTerms } from "@/components/community-agreement/CommunityAgreementTerms";
-import { communityAgreement } from "@/content/community-agreement";
-import { siteConfig } from "@/lib/site-config";
+import { communityAgreement } from "@/sites/community-agreement";
+import { siteConfig } from "@/sites/config";
 
 export const metadata: Metadata = {
   title: "Community Agreement & Terms of Use",

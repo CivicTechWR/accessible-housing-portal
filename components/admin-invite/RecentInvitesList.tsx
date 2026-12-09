@@ -1,4 +1,4 @@
-import verbiage from "@/content/verbiage.json";
+import verbiage from "@/components/admin-invite/verbiage.json";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { InviteEmailStatusSummary } from "@/components/admin-invite/InviteEmailStatusSummary";

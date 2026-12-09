@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { communityAgreement } from "@/content/community-agreement";
+import { communityAgreement } from "@/sites/community-agreement";
 
 const linkClassName = "font-medium text-primary-text underline underline-offset-4";
 

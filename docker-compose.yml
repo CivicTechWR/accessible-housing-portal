@@ -29,6 +29,9 @@ services:
     environment:
       NODE_ENV: development
       PORT: 3000
+      # No value, so Compose passes SITE through when it is set and otherwise leaves it out, which
+      # lets a SITE in .env.local apply.
+      SITE:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/affordable_housing_portal
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET}
       EMAIL_JOB_SECRET: ${EMAIL_JOB_SECRET:?Set EMAIL_JOB_SECRET}

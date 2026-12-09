@@ -1,4 +1,4 @@
-import verbiage from "@/content/verbiage.json";
+import verbiage from "@/components/admin-invite/verbiage.json";
 import type { InviteEmailStatus } from "@/shared/schemas/account-management";
 
 export type InviteRole = "admin" | "partner" | "user";

@@ -7,7 +7,7 @@ import { AuthCard } from "@/components/auth/AuthCard";
 import { CommunityAgreementTerms } from "@/components/community-agreement/CommunityAgreementTerms";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
 
 type CommunityAgreementProps = {
   onAccept: () => void;

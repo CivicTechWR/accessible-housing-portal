@@ -1,5 +1,5 @@
-import { welcomeEmailContent } from "@/content/welcome-email";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
+import { welcomeEmailContent } from "@/sites/welcome-email";
 
 export type WelcomeEmailAudience = keyof typeof welcomeEmailContent;
 

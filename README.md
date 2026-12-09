@@ -103,13 +103,13 @@ Use `npm run format` and `npm run lint:fix` for mechanical fixes.
 ```text
 app/                  Pages, layouts, server actions, route handlers, and route-local UI
 components/           Shared React components and shadcn/ui primitives
-content/              Product verbiage and this deployment's terms, privacy notice, landing copy and welcome email text
 db/                   Drizzle schema, lazy database client, and seed scripts
 drizzle/              Generated SQL migrations and Drizzle snapshots
 docs/                 Developer documentation and ADRs
 lib/                  Server-side domain services, repositories, auth, policies, and utilities
 public/               Static assets served by Next.js
 shared/schemas/       Zod schemas and inferred TypeScript contracts shared across layers
+sites/                One directory per deployment with its config, copy and images; the SITE variable picks one at build time
 test/                 Test-only mocks and helpers
 ```
 

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { sendInviteEmail } from "@/lib/auth/invite-email";
 import type { EmailDeliveryAttemptRef } from "@/lib/email-delivery/attempt";
 import { sendEmail } from "@/lib/email";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
 
 jest.mock("@/lib/email", () => ({
   sendEmail: jest.fn(),

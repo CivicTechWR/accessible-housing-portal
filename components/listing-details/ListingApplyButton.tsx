@@ -11,7 +11,7 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@/components/ui/dialog-shell";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
 
 export function ListingApplyButton({ applicationUrl }: { applicationUrl: string }) {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
