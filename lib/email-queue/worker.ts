@@ -11,6 +11,7 @@ import type { Job, PgBoss } from "pg-boss";
 
 import { sendInviteEmail } from "@/lib/auth/invite-email";
 import { sendWelcomeEmail } from "@/lib/auth/welcome-email";
+import { findWelcomeLetter } from "@/lib/auth/welcome-email-template";
 import {
   findInviteEmailJobTarget,
   markInviteEmailFailed,
@@ -339,7 +340,10 @@ async function submitAccountInviteEmail(
       throw new Error(`Welcome email attempt ${data.welcomeAttempt.id} is unavailable.`);
 
     if (!welcome.submittedAt && welcome.outcome !== "suppressed") {
-      if (target.role === "admin") {
+      // The job was queued when this person had a letter. Their role or the site's welcome
+      // email may have changed since.
+      const letter = findWelcomeLetter(target.role);
+      if (!letter) {
         await db
           .update(emailDeliveryAttempts)
           .set({ outcome: "suppressed" })
@@ -348,7 +352,7 @@ async function submitAccountInviteEmail(
         await sendWelcomeEmail({
           email: target.email,
           fullName: target.fullName,
-          audience: target.role === "partner" ? "provider" : "navigator",
+          letter,
           platformUrl: inviteUrl,
           attempt: data.welcomeAttempt,
           signal,

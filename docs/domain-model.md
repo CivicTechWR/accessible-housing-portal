@@ -78,7 +78,7 @@ Important behaviour:
   - `complained` outranks everything, so a complaint after `delivered` is stored as a complaint.
   - An event that repeats the current outcome changes nothing. The first one applied keeps its time and detail.
 - `outcome_detail` is a JSON object holding the short provider codes of the event that set the outcome: `bounceType`, `bounceSubtype`, `failureReason`, and `suppressionType`, each present only when Resend sent one. `{"bounceType":"Permanent","bounceSubtype":"General"}` is a permanent bounce, and `Transient` and `Undetermined` bounces are told apart the same way. The queue worker's `skipReason` is the only other key. Read the column with `parseOutcomeDetail`. Invite URLs, reset tokens, recipient addresses, free-form provider messages, and rendered message bodies are never stored here.
-- The queue worker also writes outcomes, always without an `outcome_at` and only on an attempt with no recorded submission. A dead-lettered job leaves `failed`. An invitation job that the worker skips leaves `suppressed` with the reason in `outcome_detail`, for example `{"skipReason":"invite_revoked"}`. An administrator's skipped welcome email is `suppressed` with no detail.
+- The queue worker also writes outcomes, always without an `outcome_at` and only on an attempt with no recorded submission. A dead-lettered job leaves `failed`. An invitation job that the worker skips leaves `suppressed` with the reason in `outcome_detail`, for example `{"skipReason":"invite_revoked"}`. A welcome email whose recipient no longer has a letter, because they became an admin or the site stopped sending one, is `suppressed` with no detail.
 
 #### Automatic retries of bounced invitation emails
 

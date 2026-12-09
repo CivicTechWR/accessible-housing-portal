@@ -18,9 +18,11 @@ import {
 import type { AdminActor } from "@/lib/auth/admin-actor";
 import { createInvite } from "@/lib/auth/invite-service";
 import { sendWelcomeEmail } from "@/lib/auth/welcome-email";
+import { buildWelcomeEmail } from "@/lib/auth/welcome-email-template";
 import type { AccountInviteEmailJobData } from "@/lib/email-queue/email-job";
 import { EMAIL_QUEUE, getEmailQueue } from "@/lib/email-queue/queue";
 import { processDeadLetteredEmailJob, processEmailJob } from "@/lib/email-queue/worker";
+import { welcomeEmailContent } from "@/sites/welcome-email";
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
 const userIds: string[] = [];
@@ -47,6 +49,20 @@ async function invite(email: string, role: "user" | "partner", fullName = "Avery
   const job = { ...row, signal: new AbortController().signal } as Job<AccountInviteEmailJobData>;
   assert.ok(job.data.welcomeAttempt);
   return { result, job, welcomeAttempt: job.data.welcomeAttempt };
+}
+
+function siteLetter(role: "user" | "partner") {
+  assert.ok(welcomeEmailContent);
+  return welcomeEmailContent[role];
+}
+
+/** The message the worker builds from the site's letter for an invitee named "Avery". */
+function expectedWelcome(role: "user" | "partner", inviteUrl: string) {
+  return buildWelcomeEmail({
+    fullName: "Avery",
+    letter: siteLetter(role),
+    platformUrl: inviteUrl,
+  });
 }
 
 type ProviderMessage = { subject: string; text: string };
@@ -100,7 +116,10 @@ async function withIdempotentProvider(
   }
 }
 
-describe("welcome emails with PostgreSQL", { skip: !testDatabaseUrl }, () => {
+// A site with no welcome email queues none, so these tests have nothing to send.
+const skip = !testDatabaseUrl || !welcomeEmailContent;
+
+describe("welcome emails with PostgreSQL", { skip }, () => {
   before(async () => {
     assert.ok(testDatabaseUrl);
     captureDir = await mkdtemp(join(tmpdir(), "welcome-email-"));
@@ -160,12 +179,9 @@ describe("welcome emails with PostgreSQL", { skip: !testDatabaseUrl }, () => {
         subject: string;
         text: string;
       };
-      assert.match(
-        welcome.text,
-        role === "partner"
-          ? /create listings/
-          : /explore listings and connect with housing providers/,
-      );
+      const expected = expectedWelcome(role, first.result.inviteUrl);
+      assert.equal(welcome.subject, expected.subject);
+      assert.equal(welcome.text, expected.text);
       const [welcomeReceipt] = await db
         .select()
         .from(emailDeliveryAttempts)
@@ -193,7 +209,7 @@ describe("welcome emails with PostgreSQL", { skip: !testDatabaseUrl }, () => {
     await sendWelcomeEmail({
       email: first.result.email,
       fullName: "Avery",
-      audience: "provider",
+      letter: siteLetter("partner"),
       platformUrl: first.result.inviteUrl,
       attempt: first.welcomeAttempt,
     });
@@ -238,9 +254,10 @@ describe("welcome emails with PostgreSQL", { skip: !testDatabaseUrl }, () => {
       provider.onAccepted = undefined;
       assert.equal((await processEmailJob(queue, resend.job)).status, "submitted");
       assert.equal(provider.accepted.size, 2);
-      assert.match(
-        provider.accepted.get(first.welcomeAttempt.idempotencyKey)?.message.text ?? "",
-        /explore listings and connect with housing providers/,
+      // The first rendering stays, so the message is still the one for the earlier name and role.
+      assert.equal(
+        provider.accepted.get(first.welcomeAttempt.idempotencyKey)?.message.text,
+        expectedWelcome("user", first.result.inviteUrl).text,
       );
     });
   });
