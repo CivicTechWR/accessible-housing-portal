@@ -7,7 +7,6 @@ const openSourceDefaultSite: PrivacyNoticeSiteInfo = {
   operator: { name: "Community Housing Network", url: "https://housing.example.org" },
   contactEmail: "info@housing.example.org",
   builder: { name: "CivicTech" },
-  repositoryUrl: "https://github.com/CivicTechWR/accessible-housing-portal",
   agreementTitle: "Platform Agreement",
 };
 

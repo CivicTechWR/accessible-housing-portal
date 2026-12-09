@@ -1,3 +1,4 @@
+import { repositoryUrl } from "@/lib/software";
 import type { DocumentVersion } from "@/shared/document-version";
 
 export type PrivacyNoticeLink = {
@@ -112,7 +113,6 @@ export type PrivacyNoticeSiteInfo = {
   readonly feedbackFormUrl?: string;
   readonly bookingUrl?: string;
   readonly builder?: { readonly name: string };
-  readonly repositoryUrl: string;
   readonly agreementTitle: string;
 };
 
@@ -204,7 +204,6 @@ export function buildPrivacyNotice(
   const effectiveOperatorName = operatorLegalName ?? operatorDisplayName;
   const operatorUrl = nonEmpty(site.operator.url);
   const builderName = nonEmpty(site.builder?.name);
-  const repositoryUrl = nonEmpty(site.repositoryUrl);
   const agreementTitle = nonEmpty(site.agreementTitle) ?? "Community Agreement";
 
   const contactEmail = nonEmpty(deployment.contact?.email) ?? nonEmpty(site.contactEmail);
@@ -263,10 +262,6 @@ export function buildPrivacyNotice(
           },
         ]
       : []),
-    {
-      title: "Footer logo (Civic Tech WR)",
-      body: "The footer on every page loads the Civic Tech WR logo directly from civictechwr.org. That site receives your IP address and standard browser request headers, including the address of this site (not the page you are on) as the referrer. No account information is sent.",
-    },
     {
       title: "Self-hosted fonts",
       body: "Application fonts are bundled and served from this site. Your browser does not contact external font CDNs at runtime.",
@@ -509,15 +504,11 @@ export function buildPrivacyNotice(
           : `Questions or requests about personal information stored in ${site.name} should be directed to ${effectiveOperatorName}, not to the open-source software contributors.`,
       ],
       items: contactItems.length > 0 ? contactItems : undefined,
-      ...(repositoryUrl
-        ? {
-            link: {
-              text: "View the Accessible Housing Portal source code on GitHub.",
-              href: repositoryUrl,
-              external: true,
-            },
-          }
-        : {}),
+      link: {
+        text: "View the Accessible Housing Portal source code on GitHub.",
+        href: repositoryUrl,
+        external: true,
+      },
     },
   };
 

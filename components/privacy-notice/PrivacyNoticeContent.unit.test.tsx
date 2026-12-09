@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "@jest/globals";
 
 import { PrivacyNoticeContent } from "@/components/privacy-notice/PrivacyNoticeContent";
+import { repositoryUrl } from "@/lib/software";
 import { siteConfig } from "@/sites/config";
 
 describe("PrivacyNoticeContent", () => {
@@ -26,7 +27,7 @@ describe("PrivacyNoticeContent", () => {
     const repoLink = screen.getByRole("link", {
       name: "View the Accessible Housing Portal source code on GitHub.",
     });
-    expect(repoLink).toHaveAttribute("href", siteConfig.repositoryUrl);
+    expect(repoLink).toHaveAttribute("href", repositoryUrl);
     expect(repoLink).toHaveAttribute("target", "_blank");
     expect(repoLink).toHaveAttribute("rel", "noopener noreferrer");
   });
