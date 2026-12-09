@@ -74,7 +74,7 @@ export const privacyNotice = buildPrivacyNotice(
   {
     ...siteConfig,
     agreementTitle: communityAgreement.title,
-    builder: { name: "CivicTech", url: "https://civictechwr.org/" },
+    builder: { name: "CivicTech" },
   },
   privacyNoticeDeployment,
 );

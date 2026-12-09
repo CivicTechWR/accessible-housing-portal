@@ -111,7 +111,7 @@ export type PrivacyNoticeSiteInfo = {
   readonly contactEmail: string;
   readonly feedbackFormUrl?: string;
   readonly bookingUrl?: string;
-  readonly builder: { readonly name: string; readonly url: string };
+  readonly builder?: { readonly name: string };
   readonly repositoryUrl: string;
   readonly agreementTitle: string;
 };
@@ -203,7 +203,7 @@ export function buildPrivacyNotice(
   const operatorLegalName = nonEmpty(deployment.operatorLegalName);
   const effectiveOperatorName = operatorLegalName ?? operatorDisplayName;
   const operatorUrl = nonEmpty(site.operator.url);
-  const builderName = nonEmpty(site.builder.name) ?? "Accessible Housing Portal contributors";
+  const builderName = nonEmpty(site.builder?.name);
   const repositoryUrl = nonEmpty(site.repositoryUrl);
   const agreementTitle = nonEmpty(site.agreementTitle) ?? "Community Agreement";
 
@@ -362,7 +362,7 @@ export function buildPrivacyNotice(
       title: "Who operates this platform",
       paragraphs: [
         `${operatorSummary} Access is invitation-only and is intended for authorized housing navigators, housing providers, and platform administrators.`,
-        `${site.name} runs on Accessible Housing Portal, open-source software built by ${builderName}.`,
+        `${site.name} runs on Accessible Housing Portal, open-source software built by ${builderName ?? "Accessible Housing Portal contributors"}.`,
       ],
       ...(operatorUrl
         ? { link: { text: `Visit ${operatorDisplayName}.`, href: operatorUrl, external: true } }
@@ -504,7 +504,9 @@ export function buildPrivacyNotice(
       id: "privacy-contact",
       title: "Privacy questions and contact",
       paragraphs: [
-        `Questions or requests about personal information stored in ${site.name} should be directed to ${effectiveOperatorName}, not to ${builderName} or the open-source software contributors.`,
+        builderName
+          ? `Questions or requests about personal information stored in ${site.name} should be directed to ${effectiveOperatorName}, not to ${builderName} or the open-source software contributors.`
+          : `Questions or requests about personal information stored in ${site.name} should be directed to ${effectiveOperatorName}, not to the open-source software contributors.`,
       ],
       items: contactItems.length > 0 ? contactItems : undefined,
       ...(repositoryUrl
