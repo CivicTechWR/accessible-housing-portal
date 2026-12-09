@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
+import { homeHero } from "@/sites/home-hero";
 
 export function HomeHeroSection() {
   return (
@@ -12,7 +13,7 @@ export function HomeHeroSection() {
           screen, so 100vw alone would fetch a copy too small and blurry. Update if the photo's
           aspect ratio changes. */}
       <Image
-        src="/home-hero.webp"
+        src={homeHero}
         alt=""
         fill
         preload

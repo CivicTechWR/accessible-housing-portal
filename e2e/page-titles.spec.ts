@@ -1,4 +1,4 @@
-import { siteConfig } from "../lib/site-config.ts";
+import { siteConfig } from "../sites/config.ts";
 import { expect, test } from "./fixtures.ts";
 
 // Pages set only their own title. The title template in app/layout.tsx adds the site name.

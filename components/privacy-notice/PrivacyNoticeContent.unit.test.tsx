@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "@jest/globals";
 
 import { PrivacyNoticeContent } from "@/components/privacy-notice/PrivacyNoticeContent";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
 
 describe("PrivacyNoticeContent", () => {
   it("renders software disclosures, internal links, external links, and contact email", () => {

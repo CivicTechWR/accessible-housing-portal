@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { siteConfig } from "../lib/site-config.ts";
+import { siteConfig } from "../sites/config.ts";
 
 const directory = process.env.EMAIL_CAPTURE_DIR;
 const appUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";

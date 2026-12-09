@@ -26,7 +26,7 @@ import { createAuthDatabaseAdapter } from "@/lib/auth/database-adapter";
 import { queueAuthEmail } from "@/lib/auth/email";
 import { invitationEmailContext } from "@/lib/auth/invite-context";
 import { hashOpaqueToken } from "@/lib/auth/token";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
 
 type AuthTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 

@@ -4,7 +4,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { emailDeliveryAttempts, users, userInvites } from "@/db/schema";
 import { sendEmail } from "@/lib/email";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
 import { auth } from "@/lib/auth";
 
 import type { Job, PgBoss } from "pg-boss";

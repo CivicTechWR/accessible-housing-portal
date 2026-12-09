@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { privacyNotice } from "@/content/privacy-notice";
+import { privacyNotice } from "@/sites/privacy-notice";
 import type { PrivacyNoticeDocument, PrivacyNoticeLink } from "@/lib/privacy-notice";
 
 const linkClassName = "font-medium text-primary-text underline underline-offset-4 break-words";

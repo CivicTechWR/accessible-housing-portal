@@ -1,7 +1,8 @@
-import { siteConfig } from "@/lib/site-config";
+import type { Site } from "../site.ts";
+import { siteConfig } from "./config.ts";
 
 // The partner names sit between `aboutLead` and `aboutRest` so the HTML version can link them.
-export const welcomeEmailContent = {
+export const welcomeEmailContent: Site["welcomeEmail"] = {
   navigator: {
     subject: `Welcome to ${siteConfig.name} — Simplifying housing navigation for your clients`,
     introduction: `Welcome to ${siteConfig.name}! We're thrilled to have you join us as an early user.`,

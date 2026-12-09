@@ -1,12 +1,14 @@
 import { buildPrivacyNotice, type PrivacyDeploymentConfig } from "@/lib/privacy-notice";
-import { siteConfig } from "@/lib/site-config";
+
+import { siteConfig } from "./config.ts";
 
 /**
- * Deployment-specific privacy notice configuration for this instance.
+ * Home Hub's privacy notice configuration. Another deployment supplies its own copy of this file
+ * in its own directory under `sites/`.
  *
  * Software-level disclosures live in `lib/privacy-notice.ts` so they stay in sync with the
- * codebase. Fill in or adjust the optional fields below for your deployment, or use
- * `sectionOverrides` and `extraSections` to customize wording without modifying software code.
+ * codebase. The optional fields below describe the deployment, and `sectionOverrides` and
+ * `extraSections` customize wording without modifying software code.
  *
  * Unconfirmed fields for Union Community Housing's Home Hub deployment are left unset so the
  * page renders cleanly until confirmed before launch.

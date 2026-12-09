@@ -1,5 +1,5 @@
 import { WALK_SCORE_ATTRIBUTION_URL } from "@/components/listing-details/WalkScore";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
 
 export function HomeInfoSection() {
   return (

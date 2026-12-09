@@ -2,8 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 
-import { communityAgreement } from "@/content/community-agreement";
-import { privacyNotice } from "@/content/privacy-notice";
+import { communityAgreement } from "@/sites/community-agreement";
+import { privacyNotice } from "@/sites/privacy-notice";
 import { agreementDocumentEnum, type AgreementDocument } from "@/db/schema";
 import type { DocumentVersion } from "@/shared/document-version";
 

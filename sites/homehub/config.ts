@@ -1,8 +1,10 @@
-// Short values shared by pages, emails, auth labels and scripts. The first group describes this
-// deployment and changes when someone else runs the software. The second describes the open
-// source project.
-// Keep this file free of imports so server code, client components and Node scripts can all load it.
-export const siteConfig = {
+import type { Site } from "../site.ts";
+
+// Home Hub's short values, shared by pages, emails, auth labels and scripts. The first group
+// describes this deployment. The second describes the open source project. Another deployment
+// supplies its own copy of this file in its own directory under `sites/`.
+// Import only types here, so server code, client components and Node scripts can all load this file.
+export const siteConfig: Site["config"] = {
   name: "Home Hub",
   tagline: "Connect with affordable housing",
   region: "Waterloo Region",
@@ -15,4 +17,4 @@ export const siteConfig = {
 
   builder: { name: "CivicTech", url: "https://civictechwr.org/" },
   repositoryUrl: "https://github.com/CivicTechWR/accessible-housing-portal",
-} as const;
+};

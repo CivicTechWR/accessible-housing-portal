@@ -1,7 +1,7 @@
 import { useActionState, useEffect, useState } from "react";
 
 import { sendAdminInviteAction, type SendAdminInviteActionState } from "@/app/admin/invite/actions";
-import verbiage from "@/content/verbiage.json";
+import verbiage from "@/components/admin-invite/verbiage.json";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
