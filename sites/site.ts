@@ -1,5 +1,6 @@
 import type { StaticImageData } from "next/image";
 
+import type { UserRole } from "@/db/schema";
 import type { PrivacyNoticeDocument } from "@/lib/privacy-notice";
 import type { DocumentVersion } from "@/shared/document-version";
 
@@ -12,18 +13,35 @@ export type TextWithLinks = (string | TextLink)[];
 
 type HomeAudience = { heading: string; body: TextWithLinks };
 
-type WelcomeLetter = {
+/**
+ * Paragraph copy for an email. `strong` text is bold in HTML. Plain text shows it unmarked and
+ * shows a link's text without its address.
+ */
+export type EmailText = (TextWithLinks[number] | { strong: string })[];
+
+/**
+ * A link the reader is asked to follow. HTML shows `linkText` as the link. Plain text shows
+ * `label`, a colon and the address.
+ */
+export type EmailAction = { label: string; linkText: string; href: string };
+
+/**
+ * One part of a letter's body. A paragraph's `action` follows it on the same line in HTML and on
+ * its own line in plain text. An `action` block is its own paragraph, and HTML shows its link in
+ * bold.
+ */
+export type WelcomeBlock =
+  | { type: "heading"; text: string }
+  | { type: "paragraph"; text: EmailText; action?: EmailAction }
+  | { type: "list"; items: { title: string; body: string }[] }
+  | { type: "action"; action: EmailAction };
+
+export type WelcomeLetter = {
   subject: string;
-  introduction: string;
-  /** The operator and builder names sit between `aboutLead` and `aboutRest`. */
-  aboutLead: string;
-  aboutRest: string;
-  expectations: { title: string; body: string }[];
-  /** Completes the sentence "Once created, you will be able to …". */
-  accountAccess: string;
-  pilotHeading: string;
-  pilot: string;
-  signOff: string;
+  /** Shown in order after the greeting. */
+  body: WelcomeBlock[];
+  /** One entry for each line of the closing, such as "Warmly," and a team name. */
+  signOff: string[];
 };
 
 /**
@@ -42,7 +60,6 @@ export type Site = {
     feedbackFormUrl: string;
     bookingUrl: string;
     mapCenter: { longitude: number; latitude: number };
-    builder: Organization;
     repositoryUrl: string;
   };
 
@@ -84,6 +101,10 @@ export type Site = {
   /** `privacy-notice.ts`. Built with `buildPrivacyNotice` from the site's deployment details. */
   privacyNotice: PrivacyNoticeDocument;
 
-  /** `welcome-email.ts`. One letter for people who search for housing and one for providers. */
-  welcomeEmail: { navigator: WelcomeLetter; provider: WelcomeLetter };
+  /**
+   * `welcome-email.ts`. The letter an invited person gets before their invitation, by role. The
+   * software adds the greeting and, before the sign-off, links to the community agreement and
+   * the sign-in page. Admins get no letter. `null` means the site sends no welcome email.
+   */
+  welcomeEmail: Record<Exclude<UserRole, "admin">, WelcomeLetter> | null;
 };

@@ -6,7 +6,7 @@ const openSourceDefaultSite: PrivacyNoticeSiteInfo = {
   name: "Accessible Housing Portal",
   operator: { name: "Community Housing Network", url: "https://housing.example.org" },
   contactEmail: "info@housing.example.org",
-  builder: { name: "CivicTech", url: "https://civictechwr.org/" },
+  builder: { name: "CivicTech" },
   repositoryUrl: "https://github.com/CivicTechWR/accessible-housing-portal",
   agreementTitle: "Platform Agreement",
 };
@@ -97,6 +97,21 @@ describe("buildPrivacyNotice", () => {
     const contactSection = notice.sections.find((section) => section.id === "privacy-contact");
     expect(contactSection?.items).toHaveLength(1);
     expect(contactSection?.items?.[0]?.link?.href).toBe("mailto:info@housing.example.org");
+  });
+
+  it("omits the named builder cleanly when a site supplies none", () => {
+    const { builder: _builder, ...siteWithoutBuilder } = openSourceDefaultSite;
+    const notice = buildPrivacyNotice(siteWithoutBuilder, { lastUpdated: "2026-06-01" });
+
+    const operatorSection = notice.sections.find((section) => section.id === "operator-and-scope");
+    expect(operatorSection?.paragraphs?.[1]).toBe(
+      "Accessible Housing Portal runs on Accessible Housing Portal, open-source software built by Accessible Housing Portal contributors.",
+    );
+
+    const contactSection = notice.sections.find((section) => section.id === "privacy-contact");
+    expect(contactSection?.paragraphs?.[0]).toBe(
+      "Questions or requests about personal information stored in Accessible Housing Portal should be directed to Community Housing Network, not to the open-source software contributors.",
+    );
   });
 
   it("applies deployment-specific details, overrides, and extra sections", () => {

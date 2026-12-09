@@ -1,11 +1,18 @@
+import type { UserRole } from "@/db/schema";
+import { communityAgreement } from "@/sites/community-agreement";
 import { siteConfig } from "@/sites/config";
+import type { EmailAction, EmailText, WelcomeBlock, WelcomeLetter } from "@/sites/site";
 import { welcomeEmailContent } from "@/sites/welcome-email";
 
-export type WelcomeEmailAudience = keyof typeof welcomeEmailContent;
+/** The site's letter for a role, or `null` when people with that role get no welcome email. */
+export function findWelcomeLetter(role: UserRole): WelcomeLetter | null {
+  if (role === "admin" || !welcomeEmailContent) return null;
+  return welcomeEmailContent[role];
+}
 
 export function buildWelcomeEmail(params: {
   fullName: string;
-  audience: WelcomeEmailAudience;
+  letter: WelcomeLetter;
   platformUrl: string;
 }) {
   const platformUrl = new URL(params.platformUrl);
@@ -15,47 +22,83 @@ export function buildWelcomeEmail(params: {
 
   const signInUrl = new URL("/sign-in", platformUrl.origin).toString();
   const agreementUrl = new URL("/community-agreement", platformUrl.origin).toString();
-  const content = welcomeEmailContent[params.audience];
-  const { operator, builder, bookingUrl, feedbackFormUrl } = siteConfig;
-  const invitationNotice = `You will receive a system-generated email inviting you to create an account in ${siteConfig.name}.`;
-  const nextSteps = `Once created, you will be able to ${content.accountAccess}. As an additional support, you may book a 30 min call with us to answer any questions you may have.`;
+  const { letter } = params;
 
   return {
-    subject: content.subject,
+    subject: letter.subject,
     text: [
       `Hi ${params.fullName},`,
-      content.introduction,
-      `What is ${siteConfig.name}?`,
-      `${content.aboutLead} ${operator.name} and ${builder.name}${content.aboutRest}`,
-      "What You Can Expect",
-      content.expectations.map((item) => `- ${item.title}: ${item.body}`).join("\n"),
-      "What Comes Next",
-      `${invitationNotice} ${nextSteps}`,
-      `Book a call: ${bookingUrl}`,
-      content.pilotHeading,
-      content.pilot,
-      `Fill out our feedback form: ${feedbackFormUrl}`,
-      `Community Agreement & Terms of Use: ${agreementUrl}`,
+      ...letter.body.flatMap(blockToText),
+      `${communityAgreement.title}: ${agreementUrl}`,
       `Ready to get started? After activating your account, log in here: ${signInUrl}`,
-      `${content.signOff}\nThe ${siteConfig.name} Team`,
+      letter.signOff.join("\n"),
     ].join("\n\n"),
-    html: `<div style="max-width:640px;font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#222">
-<p>Hi ${escapeHtml(params.fullName)},</p>
-<p>${escapeHtml(content.introduction)}</p>
-<h2>What is ${escapeHtml(siteConfig.name)}?</h2>
-<p>${escapeHtml(content.aboutLead)} <a href="${escapeHtml(operator.url)}">${escapeHtml(operator.name)}</a> and <a href="${escapeHtml(builder.url)}">${escapeHtml(builder.name)}</a>${escapeHtml(content.aboutRest)}</p>
-<h2>What You Can Expect</h2>
-<ul>${content.expectations.map((item) => `<li><strong>${escapeHtml(item.title)}:</strong> ${escapeHtml(item.body)}</li>`).join("")}</ul>
-<h2>What Comes Next</h2>
-<p><strong>${escapeHtml(invitationNotice)}</strong> ${escapeHtml(nextSteps)} <a href="${escapeHtml(bookingUrl)}">Click here to book a call if you would like.</a></p>
-<h2>${escapeHtml(content.pilotHeading)}</h2>
-<p>${escapeHtml(content.pilot)}</p>
-<p><a href="${escapeHtml(feedbackFormUrl)}"><strong>Click here to fill out our feedback form.</strong></a></p>
-<p><a href="${escapeHtml(agreementUrl)}">Community Agreement &amp; Terms of Use</a></p>
-<p>Ready to get started? After activating your account, <a href="${escapeHtml(signInUrl)}">log in to ${escapeHtml(siteConfig.name)}</a>.</p>
-<p>${escapeHtml(content.signOff)}<br>The ${escapeHtml(siteConfig.name)} Team</p>
-</div>`,
+    html: [
+      `<div style="max-width:640px;font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#222">`,
+      `<p>Hi ${escapeHtml(params.fullName)},</p>`,
+      ...letter.body.map(blockToHtml),
+      `<p>${linkHtml(agreementUrl, escapeHtml(communityAgreement.title))}</p>`,
+      `<p>Ready to get started? After activating your account, ${linkHtml(signInUrl, `log in to ${escapeHtml(siteConfig.name)}`)}.</p>`,
+      `<p>${letter.signOff.map(escapeHtml).join("<br>")}</p>`,
+      `</div>`,
+    ].join("\n"),
   };
+}
+
+/** Returns the plain-text paragraphs for one block. */
+function blockToText(block: WelcomeBlock): string[] {
+  switch (block.type) {
+    case "heading":
+      return [block.text];
+    case "paragraph": {
+      const paragraph = block.text
+        .map((part) =>
+          typeof part === "string" ? part : "strong" in part ? part.strong : part.text,
+        )
+        .join("");
+      return block.action ? [paragraph, actionToText(block.action)] : [paragraph];
+    }
+    case "list":
+      return [block.items.map((item) => `- ${item.title}: ${item.body}`).join("\n")];
+    case "action":
+      return [actionToText(block.action)];
+  }
+}
+
+function blockToHtml(block: WelcomeBlock): string {
+  switch (block.type) {
+    case "heading":
+      return `<h2>${escapeHtml(block.text)}</h2>`;
+    case "paragraph": {
+      const action = block.action
+        ? ` ${linkHtml(block.action.href, escapeHtml(block.action.linkText))}`
+        : "";
+      return `<p>${textToHtml(block.text)}${action}</p>`;
+    }
+    case "list":
+      return `<ul>${block.items.map((item) => `<li><strong>${escapeHtml(item.title)}:</strong> ${escapeHtml(item.body)}</li>`).join("")}</ul>`;
+    case "action":
+      return `<p>${linkHtml(block.action.href, `<strong>${escapeHtml(block.action.linkText)}</strong>`)}</p>`;
+  }
+}
+
+function actionToText(action: EmailAction) {
+  return `${action.label}: ${action.href}`;
+}
+
+function textToHtml(text: EmailText) {
+  return text
+    .map((part) => {
+      if (typeof part === "string") return escapeHtml(part);
+      if ("strong" in part) return `<strong>${escapeHtml(part.strong)}</strong>`;
+      return linkHtml(part.href, escapeHtml(part.text));
+    })
+    .join("");
+}
+
+/** `content` is HTML, so the caller escapes any text in it. */
+function linkHtml(href: string, content: string) {
+  return `<a href="${escapeHtml(href)}">${content}</a>`;
 }
 
 function escapeHtml(value: string) {

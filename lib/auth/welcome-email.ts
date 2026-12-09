@@ -5,9 +5,10 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { emailDeliveryAttempts } from "@/db/schema";
-import { buildWelcomeEmail, type WelcomeEmailAudience } from "@/lib/auth/welcome-email-template";
+import { buildWelcomeEmail } from "@/lib/auth/welcome-email-template";
 import { sendEmail, type TransactionalEmailSendOptions } from "@/lib/email";
 import { openEmailJobSecret, sealEmailJobSecret } from "@/lib/email-queue/email-job";
+import type { WelcomeLetter } from "@/sites/site";
 
 const welcomeMessageSchema = z.object({
   to: z.string(),
@@ -20,7 +21,7 @@ export async function sendWelcomeEmail(
   params: {
     email: string;
     fullName: string;
-    audience: WelcomeEmailAudience;
+    letter: WelcomeLetter;
     platformUrl: string;
     signal?: AbortSignal;
   } & TransactionalEmailSendOptions,

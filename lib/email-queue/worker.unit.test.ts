@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 
 import { sendInviteEmail } from "@/lib/auth/invite-email";
+import { sendWelcomeEmail } from "@/lib/auth/welcome-email";
 import {
   findInviteEmailJobTarget,
   markInviteEmailFailed,
@@ -31,6 +32,20 @@ jest.mock("pg-boss", () => ({
 
 jest.mock("@/lib/auth", () => ({ auth: {} }));
 
+// The worker's only queries here read and update the job's welcome attempt.
+jest.mock("@/db", () => ({
+  db: {
+    select: () => ({
+      from: () => ({ where: async () => [{ submittedAt: null, outcome: null }] }),
+    }),
+    update: () => ({ set: updateWelcomeAttemptMock }),
+  },
+}));
+
+jest.mock("@/lib/auth/welcome-email", () => ({ sendWelcomeEmail: jest.fn() }));
+
+jest.mock("@/sites/welcome-email", () => ({ welcomeEmailContent: null }));
+
 jest.mock("@/lib/auth/invite-email", () => ({
   sendInviteEmail: jest.fn(),
 }));
@@ -51,6 +66,10 @@ jest.mock("@/lib/email-delivery/store", () => ({
 }));
 
 const sendInviteEmailMock = jest.mocked(sendInviteEmail);
+const sendWelcomeEmailMock = jest.mocked(sendWelcomeEmail);
+const updateWelcomeAttemptMock = jest.fn((_values: { outcome: string }) => ({
+  where: async () => undefined,
+}));
 const findInviteEmailJobTargetMock = jest.mocked(findInviteEmailJobTarget);
 const markInviteEmailFailedMock = jest.mocked(markInviteEmailFailed);
 const markInviteEmailSubmittedMock = jest.mocked(markInviteEmailSubmitted);
@@ -204,6 +223,29 @@ describe("processEmailJob", () => {
     // The provider has the email, so the attempt keeps its outcome and the invite is marked.
     expect(recordUnsentAttemptMock).not.toHaveBeenCalled();
     expect(markInviteEmailSubmittedMock).toHaveBeenCalledWith(INVITE_ID);
+  });
+
+  it("suppresses a queued welcome and sends the invitation when the site has no welcome email", async () => {
+    const job = buildJob();
+    job.data = buildAccountInviteEmailJob({
+      inviteId: INVITE_ID,
+      inviteUrl: INVITE_URL,
+      attempt: ATTEMPT,
+      welcomeAttempt: {
+        id: "9b0f3c0e-5a55-4b0c-8f0e-0d6a4a3e2c10",
+        deliveryId: "c1a1f0f2-7c43-4d7e-b1a8-2f5d5b0f9e77",
+        emailType: "account_welcome",
+        attemptNumber: 1,
+        idempotencyKey: "account_welcome/user/attempt/1",
+      },
+    });
+
+    const result = await processEmailJob(boss, job);
+
+    expect(updateWelcomeAttemptMock).toHaveBeenCalledWith({ outcome: "suppressed" });
+    expect(sendWelcomeEmailMock).not.toHaveBeenCalled();
+    expect(sendInviteEmailMock).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({ status: "submitted", providerMessageId: "email_123" });
   });
 
   it("checks the earlier attempts before sending an automatic retry, and only then", async () => {

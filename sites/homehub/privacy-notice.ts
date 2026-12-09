@@ -68,7 +68,13 @@ export const privacyNoticeDeployment: PrivacyDeploymentConfig = {
   extraSections: [],
 };
 
+// The notice names who built the software. A different name changes the notice's text, so
+// change `lastUpdated` with it.
 export const privacyNotice = buildPrivacyNotice(
-  { ...siteConfig, agreementTitle: communityAgreement.title },
+  {
+    ...siteConfig,
+    agreementTitle: communityAgreement.title,
+    builder: { name: "CivicTech" },
+  },
   privacyNoticeDeployment,
 );

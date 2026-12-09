@@ -15,6 +15,5 @@ export const siteConfig: Site["config"] = {
   bookingUrl: "https://calendar.app.google/Yc5KABhWMtDBFg5p7",
   mapCenter: { longitude: -80.52, latitude: 43.46 },
 
-  builder: { name: "CivicTech", url: "https://civictechwr.org/" },
   repositoryUrl: "https://github.com/CivicTechWR/accessible-housing-portal",
 };
