@@ -37,15 +37,164 @@
         "no-restricted-imports": [
           "error",
           {
+            "paths": [
+              {
+                "name": "resend",
+                "message": "Only lib/email.ts and lib/email-delivery/resend-webhook.ts talk to Resend. Queue email through lib/email-queue."
+              }
+            ],
             "patterns": [
+              {
+                "group": ["@radix-ui/*"],
+                "message": "Import Radix primitives from the `radix-ui` package."
+              },
+              {
+                "group": ["drizzle-orm", "drizzle-orm/*"],
+                "message": "Drizzle queries belong in a repository under lib/, called through a service."
+              },
+              {
+                "regex": "^(@|\\.\\.?(/\\.\\.)*)/db(/(index|client))?(\\.ts)?$",
+                "message": "Drizzle queries belong in a repository under lib/, called through a service."
+              },
               {
                 "regex": "^(@|\\.\\.?(/\\.\\.)*)/lib/(.+/)?(.+\\.repository|(.+[-.])?store)(\\.[cm]?[jt]sx?)?$",
                 "message": "Call a service under lib/ instead of importing a repository or store directly from app/ or components/."
+              },
+              {
+                "regex": "^(@|\\.\\.?(/\\.\\.)*)/lib/(email|auth/(invite|welcome)-email)(\\.ts)?$",
+                "message": "Request code never sends email. Queue it through lib/email-queue so the worker submits it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["app/admin/users/actions.ts", "app/api/auth/\\[...all\\]/route.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "resend",
+                "message": "Only lib/email.ts and lib/email-delivery/resend-webhook.ts talk to Resend. Queue email through lib/email-queue."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@radix-ui/*"],
+                "message": "Import Radix primitives from the `radix-ui` package."
+              },
+              {
+                "regex": "^(@|\\.\\.?(/\\.\\.)*)/lib/(.+/)?(.+\\.repository|(.+[-.])?store)(\\.[cm]?[jt]sx?)?$",
+                "message": "Call a service under lib/ instead of importing a repository or store directly from app/ or components/."
+              },
+              {
+                "regex": "^(@|\\.\\.?(/\\.\\.)*)/lib/(email|auth/(invite|welcome)-email)(\\.ts)?$",
+                "message": "Request code never sends email. Queue it through lib/email-queue so the worker submits it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "lib/email.ts",
+        "lib/email.unit.test.ts",
+        "lib/email-delivery/resend-webhook.ts",
+        "lib/email-queue/worker.unit.test.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@radix-ui/*"],
+                "message": "Import Radix primitives from the `radix-ui` package."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["e2e/**/*.spec.ts", "e2e/**/*.test.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "resend",
+                "message": "Only lib/email.ts and lib/email-delivery/resend-webhook.ts talk to Resend. Queue email through lib/email-queue."
+              },
+              {
+                "name": "@playwright/test",
+                "importNames": ["test"],
+                "message": "Import `test` from ./fixtures.ts so requests that leave the app stay mocked."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@radix-ui/*"],
+                "message": "Import Radix primitives from the `radix-ui` package."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["lib/**/*.service.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "resend",
+                "message": "Only lib/email.ts and lib/email-delivery/resend-webhook.ts talk to Resend. Queue email through lib/email-queue."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@radix-ui/*"],
+                "message": "Import Radix primitives from the `radix-ui` package."
+              },
+              {
+                "group": ["**/*.service", "**/*.service.ts"],
+                "message": "A service doesn't import another service. Put shared mapping in a module both can import, like lib/listings/store.ts."
+              },
+              {
+                "regex": "^(@|\\.\\.?(/\\.\\.)*)/lib/(email|auth/(invite|welcome)-email)(\\.ts)?$",
+                "message": "Request code never sends email. Queue it through lib/email-queue so the worker submits it."
               }
             ]
           }
         ]
       }
     }
-  ]
+  ],
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "resend",
+            "message": "Only lib/email.ts and lib/email-delivery/resend-webhook.ts talk to Resend. Queue email through lib/email-queue."
+          }
+        ],
+        "patterns": [
+          {
+            "group": ["@radix-ui/*"],
+            "message": "Import Radix primitives from the `radix-ui` package."
+          }
+        ]
+      }
+    ]
+  }
 }

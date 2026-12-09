@@ -14,6 +14,7 @@
     "build:secrets": "infisical run --env=dev -- npm run build --",
     "typecheck": "next typegen && tsc --noEmit",
     "db:generate": "drizzle-kit generate",
+    "db:check": "node scripts/check-migrations.js",
     "db:migrate": "drizzle-kit migrate",
     "db:migrate:secrets": "infisical run --env=dev -- drizzle-kit migrate",
     "db:seed": "node --env-file-if-exists=.env.local --experimental-strip-types db/seed.ts",

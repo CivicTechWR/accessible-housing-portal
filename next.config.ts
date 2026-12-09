@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // AGENTS.md is written by hand. Without this, `next dev` rewrites its own block in that file
+  // whenever a coding agent starts the server.
+  agentRules: false,
   distDir: process.env.HOMEHUB_REVIEW === "true" ? ".next-review" : ".next",
   turbopack: {
     root: __dirname,

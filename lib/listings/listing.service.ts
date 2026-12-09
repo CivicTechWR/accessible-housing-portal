@@ -269,6 +269,7 @@ export async function getListingByIdService(
       actor,
     )
   ) {
+    // not_found, not forbidden, so nobody can confirm a private listing's id by probing.
     return fail("not_found", "Listing not found");
   }
 

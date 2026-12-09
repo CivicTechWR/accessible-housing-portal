@@ -96,6 +96,8 @@ export function createAuth(
     session: {
       expiresIn: 60 * 60 * 24 * 7,
       updateAge: 60 * 60 * 24,
+      // Off so a revoked session or a suspended account stops working on the next request,
+      // not when a cached cookie expires.
       cookieCache: { enabled: false },
     },
     verification: { storeIdentifier: "hashed" },
