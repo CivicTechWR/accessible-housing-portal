@@ -4,6 +4,7 @@ import { beforeEach, expect, it, jest } from "@jest/globals";
 import { AccountActivationFlow } from "@/components/auth/AccountActivationFlow";
 import { AcceptInviteForm } from "@/components/auth/AcceptInviteForm";
 import { authClient } from "@/lib/auth-client";
+import { communityAgreement } from "@/sites/community-agreement";
 
 jest.mock("@/lib/auth-client", () => ({
   authClient: {
@@ -33,7 +34,7 @@ it("requires both acknowledgements, then sends the accepted versions with the pa
   );
 
   expect(screen.getByText("Step 1 of 2: Community agreement")).toBeVisible();
-  expect(screen.getByRole("heading", { name: "Community Agreement & Terms of Use" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: communityAgreement.title })).toBeVisible();
   expect(screen.queryByLabelText("New password")).not.toBeInTheDocument();
 
   const privacyNoticeLinks = screen.getAllByRole("link", { name: /Privacy Notice/i });
@@ -48,7 +49,7 @@ it("requires both acknowledgements, then sends the accepted versions with the pa
   expect(continueButton).toBeDisabled();
 
   const agreementCheckbox = screen.getByRole("checkbox", {
-    name: "I have read and agree to the Community Agreement & Terms of Use.",
+    name: `I have read and agree to the ${communityAgreement.title}.`,
   });
   // jsdom puts a space between the link and the full stop that browsers do not.
   const privacyCheckbox = screen.getByRole("checkbox", {
@@ -72,7 +73,7 @@ it("requires both acknowledgements, then sends the accepted versions with the pa
   expect(screen.queryByText("Step 1 of 2: Community agreement")).not.toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Activate your account" })).toBeVisible();
   expect(screen.getByLabelText("New password")).toBeVisible();
-  expect(screen.queryByText("Community Agreement & Terms of Use")).not.toBeInTheDocument();
+  expect(screen.queryByText(communityAgreement.title)).not.toBeInTheDocument();
   expect(authClient.resetPassword).not.toHaveBeenCalled();
 
   fireEvent.change(screen.getByLabelText("New password"), {
@@ -95,5 +96,5 @@ it("keeps password reset independent from the account activation steps", () => {
   render(<AcceptInviteForm token="reset-token" />);
 
   expect(screen.getByRole("heading", { name: "Reset your password" })).toBeVisible();
-  expect(screen.queryByText("Community Agreement & Terms of Use")).not.toBeInTheDocument();
+  expect(screen.queryByText(communityAgreement.title)).not.toBeInTheDocument();
 });

@@ -7,7 +7,7 @@ import { AuthCard } from "@/components/auth/AuthCard";
 import { CommunityAgreementTerms } from "@/components/community-agreement/CommunityAgreementTerms";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { siteConfig } from "@/sites/config";
+import { communityAgreement } from "@/sites/community-agreement";
 
 type CommunityAgreementProps = {
   onAccept: () => void;
@@ -19,8 +19,8 @@ export function CommunityAgreement({ onAccept }: CommunityAgreementProps) {
 
   return (
     <AuthCard
-      title="Community Agreement & Terms of Use"
-      description={`${siteConfig.name} Platform`}
+      title={communityAgreement.title}
+      description={communityAgreement.subtitle}
       className="max-w-3xl"
       footer={
         <Button type="button" disabled={!agreed || !readPrivacyNotice} onClick={onAccept}>
@@ -44,7 +44,7 @@ export function CommunityAgreement({ onAccept }: CommunityAgreementProps) {
             onCheckedChange={(checked) => setAgreed(checked === true)}
           />
           <label htmlFor="community-agreement" className="text-sm leading-5">
-            I have read and agree to the Community Agreement & Terms of Use.
+            I have read and agree to the {communityAgreement.title}.
           </label>
         </div>
         <div className="flex items-start gap-3">

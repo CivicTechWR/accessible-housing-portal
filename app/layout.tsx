@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     default: `${siteConfig.name} — ${siteConfig.tagline}`,
     template: `%s | ${siteConfig.name}`,
   },
-  description: `Connecting social workers with affordable housing providers in ${siteConfig.region}.`,
+  description: siteConfig.description,
 };
 
 export default async function RootLayout({
