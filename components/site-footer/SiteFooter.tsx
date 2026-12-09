@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { communityAgreement } from "@/sites/community-agreement";
 import { siteConfig } from "@/sites/config";
 
-import { WALK_SCORE_ATTRIBUTION_URL } from "@/components/listing-details/WalkScore";
+import { WALK_SCORE_ATTRIBUTION_URL } from "@/lib/walk-score/attribution";
 
 const siteMap = [
   { href: "/", label: "Home" },
   { href: "/listings", label: "Browse Listings" },
-  { href: "/community-agreement", label: "Community Agreement & Terms of Use" },
+  { href: "/community-agreement", label: communityAgreement.title },
   { href: "/privacy-notice", label: "Privacy Notice" },
 ];
 

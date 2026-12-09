@@ -1,5 +1,6 @@
 import { buildPrivacyNotice, type PrivacyDeploymentConfig } from "@/lib/privacy-notice";
 
+import { communityAgreement } from "./community-agreement.ts";
 import { siteConfig } from "./config.ts";
 
 /**
@@ -67,4 +68,7 @@ export const privacyNoticeDeployment: PrivacyDeploymentConfig = {
   extraSections: [],
 };
 
-export const privacyNotice = buildPrivacyNotice(siteConfig, privacyNoticeDeployment);
+export const privacyNotice = buildPrivacyNotice(
+  { ...siteConfig, agreementTitle: communityAgreement.title },
+  privacyNoticeDeployment,
+);

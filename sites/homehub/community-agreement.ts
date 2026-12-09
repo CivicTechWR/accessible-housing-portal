@@ -7,6 +7,8 @@ import { siteConfig } from "./config.ts";
 const lastUpdated: DocumentVersion = "2026-12-04";
 
 export const communityAgreement: Site["communityAgreement"] = {
+  title: "Community Agreement & Terms of Use",
+  subtitle: `${siteConfig.name} Platform`,
   lastUpdated,
   introduction: `Welcome! We are excited to have you here. ${siteConfig.name} is a platform built to connect community members with affordable, supportive, and accessible housing. By using ${siteConfig.name}, you join our community network with the following shared expectations and guidelines in mind.`,
   sections: [

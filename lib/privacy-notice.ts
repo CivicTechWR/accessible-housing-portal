@@ -113,6 +113,7 @@ export type PrivacyNoticeSiteInfo = {
   readonly bookingUrl?: string;
   readonly builder: { readonly name: string; readonly url: string };
   readonly repositoryUrl: string;
+  readonly agreementTitle: string;
 };
 
 export type PrivacyNoticeDocument = {
@@ -204,6 +205,7 @@ export function buildPrivacyNotice(
   const operatorUrl = nonEmpty(site.operator.url);
   const builderName = nonEmpty(site.builder.name) ?? "Accessible Housing Portal contributors";
   const repositoryUrl = nonEmpty(site.repositoryUrl);
+  const agreementTitle = nonEmpty(site.agreementTitle) ?? "Community Agreement";
 
   const contactEmail = nonEmpty(deployment.contact?.email) ?? nonEmpty(site.contactEmail);
   const contactName = nonEmpty(deployment.contact?.name);
@@ -378,7 +380,7 @@ export function buildPrivacyNotice(
         },
         {
           title: "Agreement acceptances",
-          body: "When you activate your account through an invitation, the application records that you agreed to the Community Agreement & Terms of Use and read this Privacy Notice. Each record stores your user ID, which document it was, the version date of that document, and when you accepted it. It does not store an IP address or user agent.",
+          body: `When you activate your account through an invitation, the application records that you agreed to the ${agreementTitle} and read this Privacy Notice. Each record stores your user ID, which document it was, the version date of that document, and when you accepted it. It does not store an IP address or user agent.`,
         },
         {
           title: "Passwords",

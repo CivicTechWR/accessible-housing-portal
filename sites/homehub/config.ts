@@ -7,7 +7,7 @@ import type { Site } from "../site.ts";
 export const siteConfig: Site["config"] = {
   name: "Home Hub",
   tagline: "Connect with affordable housing",
-  region: "Waterloo Region",
+  description: "Connecting social workers with affordable housing providers in Waterloo Region.",
   operator: { name: "Union Community Housing", url: "https://unioncommunityhousing.org/" },
   contactEmail: "hello@unioncommunityhousing.org",
   feedbackFormUrl:

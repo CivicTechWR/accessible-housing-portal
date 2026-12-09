@@ -5,7 +5,7 @@ import { communityAgreement } from "@/sites/community-agreement";
 import { siteConfig } from "@/sites/config";
 
 export const metadata: Metadata = {
-  title: "Community Agreement & Terms of Use",
+  title: communityAgreement.title,
   description: `Community expectations and terms of use for the ${siteConfig.name} housing platform.`,
 };
 
@@ -14,9 +14,9 @@ export default function CommunityAgreementPage() {
     <main className="bg-background px-6 py-10 sm:py-16">
       <article className="mx-auto max-w-3xl space-y-8">
         <header className="space-y-3 border-b border-border pb-6">
-          <p className="text-sm text-muted-foreground">{siteConfig.name} Platform</p>
+          <p className="text-sm text-muted-foreground">{communityAgreement.subtitle}</p>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            Community Agreement & Terms of Use
+            {communityAgreement.title}
           </h1>
           <p className="text-sm text-muted-foreground">
             Last updated: {communityAgreement.lastUpdated}

@@ -7,6 +7,11 @@ type Organization = { name: string; url: string };
 
 type TextLink = { text: string; href: string };
 
+/** Copy that can contain links. A string is plain text and an object is a link. */
+export type TextWithLinks = (string | TextLink)[];
+
+type HomeAudience = { heading: string; body: TextWithLinks };
+
 type WelcomeLetter = {
   subject: string;
   introduction: string;
@@ -30,7 +35,8 @@ export type Site = {
   config: {
     name: string;
     tagline: string;
-    region: string;
+    /** What search engines show under the title of a page that sets no description of its own. */
+    description: string;
     operator: Organization;
     contactEmail: string;
     feedbackFormUrl: string;
@@ -42,6 +48,9 @@ export type Site = {
 
   /** `community-agreement.ts`. The terms a person accepts when they activate their account. */
   communityAgreement: {
+    title: string;
+    /** A short line shown with the title on the agreement page and the activation step. */
+    subtitle: string;
     lastUpdated: DocumentVersion;
     introduction: string;
     sections: {
@@ -54,15 +63,19 @@ export type Site = {
 
   /** `home.ts`. Landing page copy. */
   home: {
+    /** `title` is the whole browser title. The page adds no site name to it. */
+    metadata: { title: string; description: string };
+    hero: { heading: string; lead: string };
     about: {
-      /** The page renders the site name, `lead`, the operator and builder links, then `rest`. */
-      lead: string;
-      rest: string;
+      /** The page renders the site name in bold before this paragraph. */
+      paragraph: TextWithLinks;
       aimsIntro: string;
       aims: string[];
     };
+    /** One block for each group the site serves. Links in a block open in a new tab. */
+    audiences: HomeAudience[];
     scope: { is: string[]; isNot: string[] };
-    access: string;
+    access: { heading: string; body: string };
   };
 
   /** `home-hero.webp`. The photo behind the landing page heading. */
