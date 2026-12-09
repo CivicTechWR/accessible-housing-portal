@@ -8,6 +8,7 @@ const openSourceDefaultSite: PrivacyNoticeSiteInfo = {
   contactEmail: "info@housing.example.org",
   builder: { name: "CivicTech", url: "https://civictechwr.org/" },
   repositoryUrl: "https://github.com/CivicTechWR/accessible-housing-portal",
+  agreementTitle: "Platform Agreement",
 };
 
 describe("buildPrivacyNotice", () => {
@@ -19,6 +20,14 @@ describe("buildPrivacyNotice", () => {
     expect(notice.introduction).toContain("Accessible Housing Portal");
     expect(notice.introduction).toContain("Community Housing Network");
     expect(notice.sections.length).toBe(10);
+
+    const accountSection = notice.sections.find((section) => section.id === "account-and-auth");
+    const acceptanceItem = accountSection?.items?.find(
+      (item) => item.title === "Agreement acceptances",
+    );
+    expect(acceptanceItem?.body).toContain(
+      "agreed to the Platform Agreement and read this Privacy Notice",
+    );
 
     for (const section of notice.sections) {
       expect(section.title.trim().length).toBeGreaterThan(0);
