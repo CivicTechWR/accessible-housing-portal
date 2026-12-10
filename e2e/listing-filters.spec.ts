@@ -78,7 +78,9 @@ test("the search box keeps every character and searches on Enter", async ({ page
   await expect(page).not.toHaveURL(/location=/);
 });
 
-test("the Search button searches, and one Back returns to the previous search", async ({ page }) => {
+test("the Search button searches, and one Back returns to the previous search", async ({
+  page,
+}) => {
   await page.goto("/listings?location=Kitchener");
   await waitForSearchBox(page);
   const search = page.getByRole("search");
