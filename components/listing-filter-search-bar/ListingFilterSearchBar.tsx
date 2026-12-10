@@ -51,13 +51,21 @@ export function ListingFilterSearchBar({
       <div className="flex w-full items-center gap-2 sm:max-w-sm sm:flex-1">
         <form {...searchFormProps} className="min-w-0 flex-1">
           <InputGroup className="h-10">
-            <InputGroupAddon aria-hidden>
+            {/* On phones the submit button carries the search icon instead, so the placeholder,
+                the field's only visible label, fits at 320px. */}
+            <InputGroupAddon aria-hidden className="max-sm:hidden">
               <HugeiconsIcon icon={Search01Icon} className="size-4" />
             </InputGroupAddon>
-            <InputGroupInput {...searchInputProps} />
+            <InputGroupInput {...searchInputProps} className="max-sm:pl-3" />
             <InputGroupAddon align="inline-end">
-              <InputGroupButton type="submit" variant="default" size="sm" className="h-8 px-3">
-                Search
+              <InputGroupButton
+                type="submit"
+                variant="default"
+                size="sm"
+                className="h-8 px-3 max-sm:w-8 max-sm:px-0"
+              >
+                <HugeiconsIcon icon={Search01Icon} aria-hidden className="size-4 sm:hidden" />
+                <span className="max-sm:sr-only">Search</span>
               </InputGroupButton>
             </InputGroupAddon>
           </InputGroup>

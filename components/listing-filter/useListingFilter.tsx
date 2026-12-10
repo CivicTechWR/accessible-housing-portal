@@ -46,9 +46,19 @@ export function useListingFilters() {
       // Before hydration the form submits natively, as `GET /listings?location=…`.
       name: "location",
       value: locationInputValue,
-      onChange: (e: React.ChangeEvent<HTMLInputElement>) => setLocationInputValue(e.target.value),
+      onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+        const nextValue = e.target.value;
+
+        setLocationInputValue(nextValue);
+        // Emptying the box (including the browser's clear button) clears the search right away.
+        // An empty box can't pass through partial matches, so it needn't wait for a submit.
+        // Push, as on a submit, so Back restores the previous search.
+        if (nextValue === "" && (filters.location ?? null) !== null) {
+          void setFilters({ location: null }, { history: "push" });
+        }
+      },
     }),
-    [locationInputValue],
+    [filters.location, locationInputValue, setFilters],
   );
 
   const searchFormProps = useMemo(
@@ -60,11 +70,14 @@ export function useListingFilters() {
         const location = normalizeLocationFilter(locationInputValue);
 
         setLocationInputValue(location ?? "");
+        // nuqs pushes even when the URL wouldn't change, so the same search again would stack
+        // identical history entries and Back would seem stuck.
+        if (location === (filters.location ?? null)) return;
         // Push, so Back returns to the previous search.
         void setFilters({ location }, { history: "push" });
       },
     }),
-    [locationInputValue, setFilters],
+    [filters.location, locationInputValue, setFilters],
   );
 
   const priceRangeProps = useMemo(

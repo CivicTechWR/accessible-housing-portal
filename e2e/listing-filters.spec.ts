@@ -71,9 +71,14 @@ test("the search box keeps every character and searches on Enter", async ({ page
 
   await expect(page).toHaveURL(/location=Waterloo/);
   await expect(searchBox).toHaveValue("Waterloo");
+
+  // Emptying the box, as the browser's clear button does, clears the search without a submit.
+  await searchBox.fill("");
+
+  await expect(page).not.toHaveURL(/location=/);
 });
 
-test("the Search button searches, and Back returns to the previous search", async ({ page }) => {
+test("the Search button searches, and one Back returns to the previous search", async ({ page }) => {
   await page.goto("/listings?location=Kitchener");
   await waitForSearchBox(page);
   const search = page.getByRole("search");
@@ -82,6 +87,8 @@ test("the Search button searches, and Back returns to the previous search", asyn
   await searchBox.fill("Guelph");
   await search.getByRole("button", { name: "Search" }).click();
   await expect(page).toHaveURL(/location=Guelph/);
+  // Submitting the same search again adds no history entry, so one Back is enough.
+  await searchBox.press("Enter");
 
   await page.goBack();
 

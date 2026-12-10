@@ -109,6 +109,43 @@ describe("useListingFilters", () => {
       expect(result.current.searchInputProps.value).toBe("");
     });
 
+    it("adds no history entry when the current search is submitted again", () => {
+      const { result, setFilters, type, submit } = renderSearch("Waterloo");
+
+      type("Waterloo ");
+      submit();
+
+      expect(setFilters).not.toHaveBeenCalled();
+      expect(result.current.searchInputProps.value).toBe("Waterloo");
+    });
+
+    it("adds no history entry when an empty box is submitted with no search set", () => {
+      const { setFilters, submit } = renderSearch();
+
+      submit();
+
+      expect(setFilters).not.toHaveBeenCalled();
+    });
+
+    it("clears the search as soon as the box is emptied, without a submit", () => {
+      const { result, setFilters, type } = renderSearch("Waterloo");
+
+      type("");
+
+      expect(setFilters).toHaveBeenCalledTimes(1);
+      expect(setFilters).toHaveBeenCalledWith({ location: null }, { history: "push" });
+      expect(result.current.searchInputProps.value).toBe("");
+    });
+
+    it("leaves the URL alone when the box is emptied with no search set", () => {
+      const { setFilters, type } = renderSearch();
+
+      type("Wat");
+      type("");
+
+      expect(setFilters).not.toHaveBeenCalled();
+    });
+
     it("follows the URL when its location changes, as on back/forward or a link", () => {
       const { result, type, urlChangesTo } = renderSearch("Waterloo");
 
