@@ -1,6 +1,6 @@
 import { listingSearchParamsParsers } from "@/app/listings/searchParams";
 import { useQueryStates } from "nuqs";
-import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FilterButtonProps } from "@/components/filter-button/FilterButton";
 
 const LISTING_LOCATION_PLACEHOLDER = "Search city, address, or building";
@@ -14,8 +14,10 @@ function normalizeLocationFilter(value: string) {
 export function useListingFilters() {
   const [filters, setFilters] = useQueryStates(listingSearchParamsParsers);
   const [locationInputValue, setLocationInputValue] = useState(filters.location ?? "");
-  const [, startTransition] = useTransition();
 
+  // Typing changes only the box. The URL's location changes on a submit, back/forward or a
+  // link, never mid-word, so the box can simply follow it. Writing the URL on every keystroke
+  // let late URL updates overwrite newer typing (#594).
   useEffect(() => {
     setLocationInputValue(filters.location ?? "");
   }, [filters.location]);
@@ -40,18 +42,42 @@ export function useListingFilters() {
       autoComplete: "off" as const,
       placeholder: LISTING_LOCATION_PLACEHOLDER,
       type: "search" as const,
+      enterKeyHint: "search" as const,
+      // Before hydration the form submits natively, as `GET /listings?location=…`.
+      name: "location",
       value: locationInputValue,
       onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-        const nextLocation = e.target.value;
+        const nextValue = e.target.value;
 
-        setLocationInputValue(nextLocation);
-
-        startTransition(() => {
-          void setFilters({ location: normalizeLocationFilter(nextLocation) });
-        });
+        setLocationInputValue(nextValue);
+        // Emptying the box (including the browser's clear button) clears the search right away.
+        // An empty box can't pass through partial matches, so it needn't wait for a submit.
+        // Push, as on a submit, so Back restores the previous search.
+        if (nextValue === "" && (filters.location ?? null) !== null) {
+          void setFilters({ location: null }, { history: "push" });
+        }
       },
     }),
-    [locationInputValue, setFilters, startTransition],
+    [filters.location, locationInputValue, setFilters],
+  );
+
+  const searchFormProps = useMemo(
+    () => ({
+      role: "search" as const,
+      action: "/listings",
+      onSubmit: (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const location = normalizeLocationFilter(locationInputValue);
+
+        setLocationInputValue(location ?? "");
+        // nuqs pushes even when the URL wouldn't change, so the same search again would stack
+        // identical history entries and Back would seem stuck.
+        if (location === (filters.location ?? null)) return;
+        // Push, so Back returns to the previous search.
+        void setFilters({ location }, { history: "push" });
+      },
+    }),
+    [filters.location, locationInputValue, setFilters],
   );
 
   const priceRangeProps = useMemo(
@@ -196,6 +222,7 @@ export function useListingFilters() {
     activeFilterCount,
     sortOptionProps,
     searchInputProps,
+    searchFormProps,
     priceRangeProps,
     bedroomToggleProps,
     bathroomToggleProps,

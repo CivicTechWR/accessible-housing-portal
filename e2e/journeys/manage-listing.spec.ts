@@ -27,6 +27,7 @@ test("a partner edits, duplicates, archives and restores a listing", async ({ op
     const search = searcher.getByRole("searchbox", { name: "Search city, address, or building" });
     await waitForHydration(search);
     await search.fill(title);
+    await search.press("Enter");
     await expect(
       searcher.getByText(count === 1 ? "1 listing found" : "0 listings found"),
     ).toBeVisible();
