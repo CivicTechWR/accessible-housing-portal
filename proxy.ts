@@ -41,7 +41,7 @@ function contentSecurityPolicy(nonce: string) {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${devEval}`,
     // React server-renders style attributes, which a nonce cannot cover.
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: https://civictechwr.org ${listingImageHosts}`,
+    `img-src 'self' data: blob: ${listingImageHosts}`,
     "font-src 'self'",
     `connect-src 'self' ${mapTiles}`,
     "worker-src 'self'",

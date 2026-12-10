@@ -6,7 +6,7 @@ import { createAccount } from "./accounts.ts";
 import { E2E_BASE_URL, type Role } from "./settings.ts";
 
 // Replaces every request that leaves the app with local stand-ins, so screenshots are the same
-// on every run and need no network: listing photos, the footer logo, and the OpenFreeMap map.
+// on every run and need no network: listing photos and the OpenFreeMap map.
 
 const PLACEHOLDER_IMAGE = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
   <rect width="800" height="600" fill="#dfe4ea"/>
@@ -21,11 +21,6 @@ const BLANK_MAP_STYLE = JSON.stringify({
   sources: {},
   layers: [{ id: "background", type: "background", paint: { "background-color": "#eef1f4" } }],
 });
-
-// The Civic Tech WR footer logo renders as nothing rather than a gray box.
-// Every other outside image is a listing photo and gets the placeholder.
-const TRANSPARENT_IMAGE = `<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>`;
-const DECORATIVE_IMAGE_HOSTS = new Set(["civictechwr.org"]);
 
 function isLocal(url: URL) {
   return url.hostname === "localhost" || url.hostname === "127.0.0.1";
@@ -45,9 +40,7 @@ async function mockExternalRequests(context: BrowserContext) {
         return route.fulfill({ contentType: "application/json", body: BLANK_MAP_STYLE });
       }
       if (request.resourceType() !== "image") return route.abort("blockedbyclient");
-      if (DECORATIVE_IMAGE_HOSTS.has(url.hostname)) {
-        return route.fulfill({ contentType: "image/svg+xml", body: TRANSPARENT_IMAGE });
-      }
+      // Every image from outside the app is a listing photo.
       return fulfillPlaceholderImage(route);
     },
   );

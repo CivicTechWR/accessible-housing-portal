@@ -60,7 +60,6 @@ export type Site = {
     feedbackFormUrl: string;
     bookingUrl: string;
     mapCenter: { longitude: number; latitude: number };
-    repositoryUrl: string;
   };
 
   /** `community-agreement.ts`. The terms a person accepts when they activate their account. */
