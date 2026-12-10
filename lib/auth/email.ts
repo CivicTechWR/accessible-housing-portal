@@ -6,6 +6,7 @@ import { emailDeliveries, emailDeliveryAttempts, users, userInvites } from "@/db
 import { invitationEmailContext } from "@/lib/auth/invite-context";
 import { resetEmailContext } from "@/lib/auth/reset-email-context";
 import { hashOpaqueToken } from "@/lib/auth/token";
+import { findWelcomeLetter } from "@/lib/auth/welcome-email-template";
 import {
   getOrStartWelcomeEmailAttempt,
   startEmailDeliveryAttempt,
@@ -53,10 +54,9 @@ export async function queueAuthEmail({ user, token }: { user: { id: string }; to
             inviteId: invite.id,
             inviteUrl,
             attempt,
-            welcomeAttempt:
-              target.role === "admin"
-                ? undefined
-                : await getOrStartWelcomeEmailAttempt(tx, target.id),
+            welcomeAttempt: findWelcomeLetter(target.role)
+              ? await getOrStartWelcomeEmailAttempt(tx, target.id)
+              : undefined,
           }),
         );
       }

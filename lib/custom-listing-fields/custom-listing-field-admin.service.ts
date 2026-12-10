@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq, type SQL } from "drizzle-orm";
 
 import { customListingFields } from "@/db/schema";
-import { getOptionalSession } from "@/lib/auth/session";
+import { requireAdminActor } from "@/lib/auth/admin-actor";
 import { fail, succeed, type DomainResult } from "@/lib/http/domain-result";
 import {
   createCustomListingField,
@@ -14,7 +14,6 @@ import {
   reorderCustomListingFields,
   updateCustomListingFieldById,
 } from "@/lib/custom-listing-fields/custom-listing-field-admin.repository";
-import { canManageAccounts, type AccountActor } from "@/lib/policies/account-policy";
 import type {
   AdminCustomListingField,
   AdminCustomListingFieldListResponse,
@@ -74,7 +73,7 @@ function normalizeCategory(category: string) {
 export async function getAdminCustomListingFieldsService(
   query: AdminCustomListingFieldQuery,
 ): Promise<DomainResult<AdminCustomListingFieldListResponse>> {
-  const actorResult = await requireCustomListingFieldsAdminActor();
+  const actorResult = await requireAdminActor();
 
   if (!actorResult.ok) {
     return actorResult;
@@ -98,7 +97,7 @@ export async function getAdminCustomListingFieldsService(
     conditions.push(eq(customListingFields.fieldType, query.type));
   }
 
-  const rows = await findAdminCustomListingFields({
+  const rows = await findAdminCustomListingFields(actorResult.value, {
     where: conditions.length > 0 ? and(...conditions) : undefined,
   });
 
@@ -110,13 +109,13 @@ export async function getAdminCustomListingFieldsService(
 export async function getAdminCustomListingFieldByIdService(
   fieldId: string,
 ): Promise<DomainResult<CustomListingFieldByIdResponse>> {
-  const actorResult = await requireCustomListingFieldsAdminActor();
+  const actorResult = await requireAdminActor();
 
   if (!actorResult.ok) {
     return actorResult;
   }
 
-  const field = await findAdminCustomListingFieldById(fieldId);
+  const field = await findAdminCustomListingFieldById(actorResult.value, fieldId);
 
   if (!field) {
     return fail("not_found", "Custom listing field not found");
@@ -130,19 +129,19 @@ export async function getAdminCustomListingFieldByIdService(
 export async function createAdminCustomListingFieldService(
   input: CreateCustomListingFieldInput,
 ): Promise<DomainResult<CreateCustomListingFieldResponse>> {
-  const actorResult = await requireCustomListingFieldsAdminActor();
+  const actorResult = await requireAdminActor();
 
   if (!actorResult.ok) {
     return actorResult;
   }
 
-  const existingByKey = await findCustomListingFieldByKey(input.key);
+  const existingByKey = await findCustomListingFieldByKey(actorResult.value, input.key);
 
   if (existingByKey) {
     return fail("conflict", "A custom listing field with this key already exists.");
   }
 
-  const created = await createCustomListingField({
+  const created = await createCustomListingField(actorResult.value, {
     key: input.key,
     label: input.label,
     description: input.description,
@@ -156,14 +155,13 @@ export async function createAdminCustomListingFieldService(
     isRequired: input.required,
     sortOrder: input.sortOrder,
     options: input.options,
-    actorUserId: actorResult.value.actor.userId,
   });
 
   if (!created) {
     return fail("validation", "Unable to create custom listing field.");
   }
 
-  const field = await findAdminCustomListingFieldById(created.id);
+  const field = await findAdminCustomListingFieldById(actorResult.value, created.id);
 
   if (!field) {
     return fail("not_found", "Custom listing field not found");
@@ -179,27 +177,27 @@ export async function updateAdminCustomListingFieldByIdService(input: {
   fieldId: string;
   payload: UpdateCustomListingFieldInput;
 }): Promise<DomainResult<UpdateCustomListingFieldResponse>> {
-  const actorResult = await requireCustomListingFieldsAdminActor();
+  const actorResult = await requireAdminActor();
 
   if (!actorResult.ok) {
     return actorResult;
   }
 
-  const existingField = await findAdminCustomListingFieldById(input.fieldId);
+  const existingField = await findAdminCustomListingFieldById(actorResult.value, input.fieldId);
 
   if (!existingField) {
     return fail("not_found", "Custom listing field not found");
   }
 
   if (input.payload.key && input.payload.key !== existingField.key) {
-    const existingByKey = await findCustomListingFieldByKey(input.payload.key);
+    const existingByKey = await findCustomListingFieldByKey(actorResult.value, input.payload.key);
 
     if (existingByKey && existingByKey.id !== input.fieldId) {
       return fail("conflict", "A custom listing field with this key already exists.");
     }
   }
 
-  const updated = await updateCustomListingFieldById({
+  const updated = await updateCustomListingFieldById(actorResult.value, {
     fieldId: input.fieldId,
     key: input.payload.key,
     label: input.payload.label,
@@ -214,14 +212,13 @@ export async function updateAdminCustomListingFieldByIdService(input: {
     isRequired: input.payload.required,
     sortOrder: input.payload.sortOrder,
     options: input.payload.options,
-    actorUserId: actorResult.value.actor.userId,
   });
 
   if (!updated) {
     return fail("not_found", "Custom listing field not found");
   }
 
-  const field = await findAdminCustomListingFieldById(input.fieldId);
+  const field = await findAdminCustomListingFieldById(actorResult.value, input.fieldId);
 
   if (!field) {
     return fail("not_found", "Custom listing field not found");
@@ -236,16 +233,15 @@ export async function updateAdminCustomListingFieldByIdService(input: {
 export async function reorderAdminCustomListingFieldsService(
   input: ReorderCustomListingFieldsInput,
 ): Promise<DomainResult<ReorderCustomListingFieldsResponse>> {
-  const actorResult = await requireCustomListingFieldsAdminActor();
+  const actorResult = await requireAdminActor();
 
   if (!actorResult.ok) {
     return actorResult;
   }
 
-  const reorderedFields = await reorderCustomListingFields({
+  const reorderedFields = await reorderCustomListingFields(actorResult.value, {
     category: normalizeCategory(input.category),
     fields: input.fields,
-    actorUserId: actorResult.value.actor.userId,
   });
 
   if (!reorderedFields) {
@@ -261,13 +257,13 @@ export async function reorderAdminCustomListingFieldsService(
 export async function deleteAdminCustomListingFieldByIdService(
   fieldId: string,
 ): Promise<DomainResult<DeleteCustomListingFieldResponse>> {
-  const actorResult = await requireCustomListingFieldsAdminActor();
+  const actorResult = await requireAdminActor();
 
   if (!actorResult.ok) {
     return actorResult;
   }
 
-  const deleted = await deleteCustomListingFieldById(fieldId);
+  const deleted = await deleteCustomListingFieldById(actorResult.value, fieldId);
 
   if (!deleted) {
     return fail("not_found", "Custom listing field not found");
@@ -278,30 +274,5 @@ export async function deleteAdminCustomListingFieldByIdService(
     data: {
       id: deleted.id,
     },
-  });
-}
-
-async function requireCustomListingFieldsAdminActor(): Promise<
-  DomainResult<{
-    actor: AccountActor;
-  }>
-> {
-  const optionalSession = await getOptionalSession();
-
-  if (!optionalSession.session || !optionalSession.authzUser) {
-    return fail("unauthorized", "Unauthorized");
-  }
-
-  const actor: AccountActor = {
-    userId: optionalSession.session.user.id,
-    role: optionalSession.authzUser.role,
-  };
-
-  if (!canManageAccounts(actor)) {
-    return fail("forbidden", "Forbidden");
-  }
-
-  return succeed({
-    actor,
   });
 }

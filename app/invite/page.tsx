@@ -4,7 +4,8 @@ import { AccountActivationFlow } from "@/components/auth/AccountActivationFlow";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { Button } from "@/components/ui/button";
-import { getPendingInviteByToken } from "@/lib/auth/invite-store";
+import { currentAgreementVersions } from "@/lib/auth/agreement-versions";
+import { getPendingInviteByToken } from "@/lib/auth/invite-service";
 
 type InvitePageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -27,7 +28,11 @@ export default async function InvitePage({ searchParams }: InvitePageProps) {
 
   return (
     <AuthPageShell>
-      <AccountActivationFlow token={token} email={invite.user.email} />
+      <AccountActivationFlow
+        token={token}
+        email={invite.user.email}
+        agreementVersions={currentAgreementVersions}
+      />
     </AuthPageShell>
   );
 }

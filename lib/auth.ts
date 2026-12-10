@@ -7,11 +7,26 @@ import { twoFactor } from "better-auth/plugins";
 import { passkey } from "@better-auth/passkey";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { userInvites, users, verifications } from "@/db/schema";
+import {
+  agreementDocumentEnum,
+  userAgreementAcceptances,
+  userInvites,
+  users,
+  verifications,
+} from "@/db/schema";
+import {
+  acceptedAgreementVersionsSchema,
+  currentAgreementVersions,
+} from "@/lib/auth/agreement-versions";
+import {
+  deleteRecordsBeforeUser,
+  findAccountDeletionBlocker,
+} from "@/lib/accounts/account-deletion";
 import { createAuthDatabaseAdapter } from "@/lib/auth/database-adapter";
 import { queueAuthEmail } from "@/lib/auth/email";
 import { invitationEmailContext } from "@/lib/auth/invite-context";
 import { hashOpaqueToken } from "@/lib/auth/token";
+import { siteConfig } from "@/sites/config";
 
 type AuthTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -29,7 +44,7 @@ export function createAuth(
   )
     throw new Error("BETTER_AUTH_URL must be the public HTTPS origin in production.");
   return betterAuth({
-    appName: "Home Hub",
+    appName: siteConfig.name,
     baseURL,
     secret,
     trustedOrigins: [new URL(baseURL).origin],
@@ -48,6 +63,18 @@ export function createAuth(
           type: ["invited", "active", "suspended", "deactivated"],
           defaultValue: "invited",
           input: false,
+        },
+      },
+      deleteUser: {
+        // Deletion spans several tables, so it is only available on the transaction-scoped
+        // instance that the route handler creates. The default instance answers 404.
+        enabled: database !== db,
+        // Better Auth has checked the password by now. Refuse before deleting anything, because
+        // the route handler commits refusals.
+        beforeDelete: async ({ id }) => {
+          const blocker = await findAccountDeletionBlocker(id, database);
+          if (blocker) throw new APIError("CONFLICT", { message: blocker });
+          await deleteRecordsBeforeUser(id, database);
         },
       },
     },
@@ -77,6 +104,8 @@ export function createAuth(
       storage: "database",
       customRules: {
         "/request-password-reset": { window: 60, max: 3 },
+        // Matches Better Auth's built-in limit for /change-password, which also checks a password.
+        "/delete-user": { window: 10, max: 3 },
       },
     },
     databaseHooks: {
@@ -139,6 +168,9 @@ export function createAuth(
               .for("update");
           }
         }
+        // Without a password, Better Auth would accept a recent sign-in as enough to delete.
+        if (ctx.path === "/delete-user" && !ctx.body?.password)
+          throw new APIError("BAD_REQUEST", { message: "Enter your current password." });
         if (ctx.path !== "/reset-password") return;
         const token = ctx.body?.token || ctx.query?.token;
         if (typeof token !== "string" || token.length === 0)
@@ -161,6 +193,16 @@ export function createAuth(
         ) {
           throw new APIError("BAD_REQUEST", {
             message: "This link is unavailable. Contact an administrator.",
+          });
+        }
+        // Only an invitation activates an account. Ordinary password resets have no invite row.
+        if (
+          invite &&
+          !acceptedAgreementVersionsSchema.safeParse(ctx.body?.agreementVersions).success
+        ) {
+          throw new APIError("BAD_REQUEST", {
+            message:
+              "The Community Agreement or Privacy Notice has changed. Reload this page to review and accept the current versions.",
           });
         }
       }),
@@ -231,14 +273,22 @@ export function createAuth(
             .update(userInvites)
             .set({ acceptedAt: new Date(), sealedUrl: null })
             .where(eq(userInvites.id, invite.id));
+          // The before hook rejected any request whose versions were not the current ones.
+          await tx.insert(userAgreementAcceptances).values(
+            agreementDocumentEnum.enumValues.map((document) => ({
+              userId: user.id,
+              document,
+              version: currentAgreementVersions[document],
+            })),
+          );
         });
       }),
     },
     plugins: [
-      twoFactor({ issuer: "Home Hub" }),
+      twoFactor({ issuer: siteConfig.name }),
       passkey({
         rpID: new URL(baseURL).hostname,
-        rpName: "Home Hub",
+        rpName: siteConfig.name,
         origin: new URL(baseURL).origin,
         authenticatorSelection: { residentKey: "required", userVerification: "required" },
         registration: {

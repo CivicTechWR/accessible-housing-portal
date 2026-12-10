@@ -1,6 +1,6 @@
 "use client";
 
-import verbiage from "@/content/verbiage.json";
+import verbiage from "@/components/admin-invite/verbiage.json";
 import { AdminInviteForm } from "@/components/admin-invite/AdminInviteForm";
 import { InviteResultBanner } from "@/components/admin-invite/InviteResultBanner";
 import { RecentInvitesList } from "@/components/admin-invite/RecentInvitesList";
@@ -9,9 +9,11 @@ import { useAdminInvite } from "@/components/admin-invite/useAdminInvite";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function AdminInvitePanel({
+  hasWelcomeEmail,
   initialInvites,
   shouldHydrateInvites,
 }: Readonly<{
+  hasWelcomeEmail: boolean;
   initialInvites?: InviteRecord[];
   shouldHydrateInvites?: boolean;
 }>) {
@@ -33,7 +35,7 @@ export function AdminInvitePanel({
           <CardTitle>{copy.formTitle}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <AdminInviteForm onResult={handleInviteResult} />
+          <AdminInviteForm hasWelcomeEmail={hasWelcomeEmail} onResult={handleInviteResult} />
           <InviteResultBanner result={lastResult} />
         </CardContent>
       </Card>

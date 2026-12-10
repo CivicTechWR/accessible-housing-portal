@@ -1,6 +1,6 @@
 {
   "adminInvite": {
-    "pageTitle": "Admin Invites | Home Hub",
+    "pageTitle": "Admin Invites",
     "pageDescription": "Invite housing searchers and housing listers by email.",
     "heading": "Admin invites",
     "subheading": "Invite housing searchers and housing listers by email.",
@@ -27,12 +27,6 @@
       "admin": "Admin",
       "partner": "Housing Lister",
       "user": "Housing Searcher"
-    },
-    "status": {
-      "notRequested": "No email requested",
-      "queued": "Email queued",
-      "failed": "Email failed",
-      "submitted": "Email submitted"
     }
   }
 }

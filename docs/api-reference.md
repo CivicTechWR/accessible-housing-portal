@@ -126,14 +126,14 @@ Reorder requires the request to include every field in the target category exact
 
 ## Admin Accounts
 
-| Method   | Path                         | Auth  | Purpose                                                          | Contract source                                               |
-| -------- | ---------------------------- | ----- | ---------------------------------------------------------------- | ------------------------------------------------------------- |
-| `GET`    | `/api/admin/accounts`        | Admin | List accounts with pagination and filters.                       | `accountQuerySchema`, `accountListResponseSchema`             |
-| `POST`   | `/api/admin/accounts`        | Admin | Invite/create an account.                                        | `createAccountInviteSchema`, `createAccountResponseSchema`    |
-| `GET`    | `/api/admin/accounts/:id`    | Admin | Get one account.                                                 | `accountByIdResponseSchema`                                   |
-| `PUT`    | `/api/admin/accounts/:id`    | Admin | Update account fields.                                           | `updateAccountSchema`, `updateAccountResponseSchema`          |
-| `DELETE` | `/api/admin/accounts/:id`    | Admin | Deactivate an account.                                           | `deactivateAccountResponseSchema`                             |
-| `GET`    | `/api/admin/account-invites` | Admin | List recent unaccepted, unexpired invites and submission status. | `accountInviteQuerySchema`, `accountInviteListResponseSchema` |
+| Method   | Path                         | Auth  | Purpose                                                     | Contract source                                               |
+| -------- | ---------------------------- | ----- | ----------------------------------------------------------- | ------------------------------------------------------------- |
+| `GET`    | `/api/admin/accounts`        | Admin | List accounts with pagination and filters.                  | `accountQuerySchema`, `accountListResponseSchema`             |
+| `POST`   | `/api/admin/accounts`        | Admin | Invite/create an account.                                   | `createAccountInviteSchema`, `createAccountResponseSchema`    |
+| `GET`    | `/api/admin/accounts/:id`    | Admin | Get one account.                                            | `accountByIdResponseSchema`                                   |
+| `PUT`    | `/api/admin/accounts/:id`    | Admin | Update account fields.                                      | `updateAccountSchema`, `updateAccountResponseSchema`          |
+| `DELETE` | `/api/admin/accounts/:id`    | Admin | Deactivate an account.                                      | `deactivateAccountResponseSchema`                             |
+| `GET`    | `/api/admin/account-invites` | Admin | List recent unaccepted, unexpired invites and email status. | `accountInviteQuerySchema`, `accountInviteListResponseSchema` |
 
 Account list query parameters:
 
@@ -145,7 +145,7 @@ Account list query parameters:
 
 Account safety conflicts return `409`, such as trying to remove your own admin access or deactivate yourself.
 
-Creating an account with `sendInviteEmail: true` returns success after the email job is queued, not after provider acceptance. Invite-list records expose `status` as `not_requested`, `queued`, `submitted`, or `failed`; queued, failed, and manually shared invites are no longer hidden from the list. `submitted` means Resend accepted the API request, not that the recipient's mail server confirmed delivery.
+Creating an account with `sendInviteEmail: true` returns success after the email job is queued, not after provider acceptance. Invite-list records expose `emailStatus`, an object whose `state` is `not_requested`, `queued`, `submitted`, `delayed`, `delivered`, `retrying`, `failed`, or `complained` (`inviteEmailStatusSchema`). `submitted` and `retrying` carry an `attemptNumber`, `delivered` carries `bounceReported`, and `failed` carries a `reason`. `submitted` means Resend accepted the API request, and `delivered` means the recipient's mail server confirmed delivery. `emailStatus` is `null` for an invitation whose account is no longer `invited`. [Invitation email status](auth-and-admin.md#invitation-email-status) explains each state.
 
 ## Auth
 
@@ -162,6 +162,8 @@ Interactive sign-in and invite acceptance use the Better Auth client in `lib/aut
 | `POST` | `/api/webhooks/resend` | Resend Svix signature headers | Record verified operational delivery events. |
 
 The handler verifies the signature against the raw request body and `RESEND_WEBHOOK_SECRET`. It records `email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.failed`, `email.suppressed`, and `email.complained` for outcome processing. Every other verified event, including opens, clicks, and non-email events, is acknowledged with `200` and not stored; the handler logs only its type so a subscription change is noticed. A signed payload with no string `type` or no non-empty `data.email_id` cannot be stored. It is acknowledged with `200` and `status: "ignored"`, because a retry would fail the same way. `created_at` may be in any format `Date.parse` reads; when it is missing or unreadable, the signed `svix-timestamp` is used. Tags and bounce, failure, and suppression details are optional and stored as null when missing or malformed. Repeated `svix-id` values are idempotently acknowledged.
+
+A newly stored event is applied to its delivery attempt before the handler responds. A failure at that step does not change the response, because the event is stored and the email worker retries it.
 
 The handler returns `400` only for missing signature headers or a failed signature check, `503` when `RESEND_WEBHOOK_SECRET` is unset, and `500` when storage fails so Resend retries.
 

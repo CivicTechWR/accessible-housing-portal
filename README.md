@@ -1,6 +1,6 @@
-# Home Hub
+# Accessible Housing Portal
 
-Home Hub is [Civic Tech Waterloo Region](https://github.com/CivicTechWR)'s affordable housing platform. It helps housing seekers find affordable housing listings and gives housing providers a place to publish richer, more accessible listing information.
+Accessible Housing Portal is [Civic Tech Waterloo Region](https://github.com/CivicTechWR)'s open source platform for affordable, accessible housing listings. It helps housing seekers find affordable housing listings and gives housing providers a place to publish richer, more accessible listing information. Union Community Housing runs a deployment of it called [Home Hub](https://homehub.unioncommunityhousing.org).
 
 The app is a Next.js 16 App Router application using React 19, TypeScript, Tailwind CSS 4, shadcn/ui primitives, Better Auth, Drizzle ORM, Postgres, and Zod-based API contracts.
 
@@ -81,7 +81,7 @@ npm run docker:up
 
 ## Transactional Email Queue
 
-Transactional emails, currently admin invites, are queued durably in Postgres with pg-boss instead of being sent inline. Invite creation and job enqueueing happen in the same transaction, and the worker started from `instrumentation.ts` records whether the provider accepted the request or the job permanently failed. Provider acceptance does not confirm delivery to the recipient's mail server; delivered, bounced, failed, and suppressed webhook outcomes are not currently reconciled.
+Account invitations, welcome emails, and password resets are queued durably in Postgres with pg-boss instead of being sent inline. Invite creation and job enqueueing happen in the same transaction, and the worker started from `instrumentation.ts` records whether the provider accepted the request or the job permanently failed. Provider acceptance does not confirm delivery to the recipient's mail server. Resend's webhook events report what happened next, and the app records each delivered, bounced, failed, or suppressed outcome on its delivery attempt.
 
 Set `EMAIL_WORKER_ENABLED=true` on the long-lived app server that should process jobs. Docker Compose enables it by default. See [Auth and Admin](docs/auth-and-admin.md) for submission behaviour and [Deployment and Operations](docs/deployment.md) for worker, retry, dead-letter, and secret-rotation guidance.
 
@@ -103,13 +103,13 @@ Use `npm run format` and `npm run lint:fix` for mechanical fixes.
 ```text
 app/                  Pages, layouts, server actions, route handlers, and route-local UI
 components/           Shared React components and shadcn/ui primitives
-content/              Static content such as product verbiage
 db/                   Drizzle schema, lazy database client, and seed scripts
 drizzle/              Generated SQL migrations and Drizzle snapshots
 docs/                 Developer documentation and ADRs
 lib/                  Server-side domain services, repositories, auth, policies, and utilities
 public/               Static assets served by Next.js
 shared/schemas/       Zod schemas and inferred TypeScript contracts shared across layers
+sites/                One directory per deployment with its config, copy and images; the SITE variable picks one at build time
 test/                 Test-only mocks and helpers
 ```
 
@@ -180,3 +180,7 @@ Pull requests are opened to the `main` branch. The CI workflow currently runs:
 - `npm run build`
 
 Before opening a PR, run the relevant checks and include testing notes. The pre-commit hook runs secret scanning, `lint-staged`, and `npm run typecheck`; the pre-push hook runs `npm run build`.
+
+### License
+
+Accessible Housing Portal is released under the [MIT License](LICENSE). By contributing, you agree to license your contribution under the same MIT License. You keep the copyright in your own contributions.

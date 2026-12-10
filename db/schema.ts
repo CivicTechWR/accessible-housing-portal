@@ -18,6 +18,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import type { ResendOperationalEventType } from "../lib/email-delivery/outcome.ts";
 
 export const userRoleEnum = pgEnum("user_role", ["admin", "partner", "user"]);
 export const userStatusEnum = pgEnum("user_status", [
@@ -25,6 +26,10 @@ export const userStatusEnum = pgEnum("user_status", [
   "active",
   "suspended",
   "deactivated",
+]);
+export const agreementDocumentEnum = pgEnum("agreement_document", [
+  "community_agreement",
+  "privacy_notice",
 ]);
 export const listingStatusEnum = pgEnum("listing_status", ["draft", "published", "archived"]);
 export const listingBuildingTypeEnum = pgEnum("listing_building_type", [
@@ -103,6 +108,7 @@ export type ListingCustomFieldValue =
 export type ListingCustomFields = Record<string, ListingCustomFieldValue>;
 export type UserRole = (typeof userRoleEnum.enumValues)[number];
 export type UserStatus = (typeof userStatusEnum.enumValues)[number];
+export type AgreementDocument = (typeof agreementDocumentEnum.enumValues)[number];
 export type ListingStatus = (typeof listingStatusEnum.enumValues)[number];
 export type ListingBuildingType = (typeof listingBuildingTypeEnum.enumValues)[number];
 export type UtilityIncluded = (typeof utilityIncludedEnum.enumValues)[number];
@@ -287,6 +293,25 @@ export const userInvites = pgTable(
   ],
 );
 
+// Append-only. Accepting a new version of a document adds a row and leaves the old one in place.
+export const userAgreementAcceptances = pgTable(
+  "user_agreement_acceptances",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    document: agreementDocumentEnum("document").notNull(),
+    version: text("version").notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.userId, table.document, table.version],
+      name: "user_agreement_acceptances_pk",
+    }),
+  ],
+);
+
 export const emailDeliveries = pgTable(
   "email_deliveries",
   {
@@ -334,14 +359,15 @@ export const emailDeliveryAttempts = pgTable(
 
 /**
  * Privacy-minimized receipt ledger for verified Resend webhooks.
- * The raw provider payload is deliberately not retained; #347 projects these
- * normalized fields into emailDeliveryAttempts and records processing state.
+ * The raw provider payload is deliberately not retained. Reconciliation applies each row
+ * to its emailDeliveryAttempts row and records the result in processingStatus,
+ * deliveryAttemptId and processedAt.
  */
 export const resendWebhookEvents = pgTable(
   "resend_webhook_events",
   {
     svixId: text("svix_id").primaryKey(),
-    eventType: text("event_type").notNull(),
+    eventType: text("event_type").$type<ResendOperationalEventType>().notNull(),
     providerEmailId: text("provider_email_id").notNull(),
     eventCreatedAt: timestamp("event_created_at", { withTimezone: true }).notNull(),
     webhookReceivedAt: timestamp("webhook_received_at", { withTimezone: true })

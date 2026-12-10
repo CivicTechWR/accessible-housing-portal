@@ -1,7 +1,7 @@
 import { useActionState, useEffect, useState } from "react";
 
 import { sendAdminInviteAction, type SendAdminInviteActionState } from "@/app/admin/invite/actions";
-import verbiage from "@/content/verbiage.json";
+import verbiage from "@/components/admin-invite/verbiage.json";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -25,10 +25,12 @@ const initialState: SendAdminInviteActionState = {
 };
 
 type AdminInviteFormProps = {
+  /** Whether the site sends a welcome email before the invitation. */
+  hasWelcomeEmail: boolean;
   onResult: (result: InviteActionResult) => void;
 };
 
-export function AdminInviteForm({ onResult }: AdminInviteFormProps) {
+export function AdminInviteForm({ hasWelcomeEmail, onResult }: AdminInviteFormProps) {
   const copy = verbiage.adminInvite.fields;
   const [state, action, pending] = useActionState(sendAdminInviteAction, initialState);
   const [name, setName] = useState("");
@@ -118,11 +120,13 @@ export function AdminInviteForm({ onResult }: AdminInviteFormProps) {
       <div className="space-y-2">
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="sendInviteEmail" defaultChecked disabled={pending} />
-          Send onboarding emails
+          {hasWelcomeEmail ? "Send onboarding emails" : "Send invitation email"}
         </label>
-        <p className="text-xs text-muted-foreground">
-          Navigators and providers receive a welcome email followed by their account invitation.
-        </p>
+        {hasWelcomeEmail ? (
+          <p className="text-xs text-muted-foreground">
+            Everyone except admins receives a welcome email followed by their account invitation.
+          </p>
+        ) : null}
       </div>
       <div className="flex items-center gap-3">
         <Button type="submit" size="lg" disabled={pending}>

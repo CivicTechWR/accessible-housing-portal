@@ -98,10 +98,19 @@ export function AdminAccountActions({ account }: { account: AccountListResponse[
                   {(account.status === "invited" || !account.inviteAcceptedAt) && (
                     <option value="invited">Invited</option>
                   )}
-                  <option value="active">Active</option>
+                  {/** Only accepting the invitation makes an account active for the first
+                      time, because that is when the person's agreement is recorded. */}
+                  {(account.status === "active" || Boolean(account.inviteAcceptedAt)) && (
+                    <option value="active">Active</option>
+                  )}
                   <option value="suspended">Suspended</option>
                   <option value="deactivated">Deactivated</option>
                 </select>
+                {account.status !== "active" && !account.inviteAcceptedAt && (
+                  <p className="text-xs text-muted-foreground">
+                    This account becomes active when the person accepts their invitation.
+                  </p>
+                )}
                 {account.status !== "invited" && Boolean(account.inviteAcceptedAt) && (
                   <p className="text-xs text-muted-foreground">
                     This account already accepted its invitation and cannot return to invited.

@@ -6,6 +6,11 @@ COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 
 COPY . .
+
+# The build fixes which directory under sites/ the app uses. A platform that builds from this
+# file passes a variable to the build only when the file declares it.
+ARG SITE
+ENV SITE=${SITE}
 RUN npm run build
 
 # Next.js writes image and incremental caches into its build directory.

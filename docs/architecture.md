@@ -30,6 +30,8 @@ invite service transaction
 
 Enqueueing the job in the same Postgres transaction as the invite prevents a committed invite from losing its email job. The worker, rather than request-handling code, is the only provider-submission path.
 
+Resend reports what happened to a submitted message through `/api/webhooks/resend`. The route stores each verified event, and `lib/email-delivery/resend-webhook-reconciliation.ts` applies it to the delivery attempt. The worker runs the same reconciliation every five minutes for events that could not be settled when they arrived. In the same job, `lib/email-delivery/invite-retry.ts` schedules a delayed new attempt for an invitation email that bounced recoverably.
+
 | Layer                    | Owns                                                     | Examples                                                                           |
 | ------------------------ | -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | App Router pages/layouts | URL structure, server rendering, route-level access UI   | `app/listings/page.tsx`, `app/(admin)/admin/layout.tsx`                            |
@@ -141,7 +143,9 @@ Auth is deliberately layered:
 - `lib/auth.ts` configures Better Auth, database sessions, passkeys, authenticator-app 2FA, and invite-only password setup.
 - `proxy.ts` checks for a session cookie to redirect unauthenticated visitors; services verify the database session and application permissions.
 - Route-group layouts such as `app/(admin)/admin/layout.tsx` and `app/(listing-author)/layout.tsx` enforce route-level UI access.
-- API handlers and services call `requireAdminSession`, `requireListingWriteSession`, or `getOptionalSession` as needed.
+- Admin services call `requireAdminActor` from `lib/auth/admin-actor.ts`, which checks the role and returns a branded `AdminActor`. Admin-only repository and store functions, and `createInvite`, take that `AdminActor` as their first parameter, so a caller that skips the role check fails typecheck.
+- Other API handlers and services call `requireListingWriteSession` or `getOptionalSession` as needed.
+- An oxlint rule stops files in `app/` and `components/` from importing `*.repository` and `*store` modules. They call a service instead.
 - Policies in `lib/policies/*` make role and ownership decisions.
 
 The proxy is not the only authorization layer. Any page, server action, service, or API endpoint that exposes protected behaviour must enforce its own role-specific rules.
@@ -173,7 +177,7 @@ Use this workflow for most product changes:
 1. Identify the domain area and current owner files.
 2. Add or update Zod schemas in `shared/schemas` for any changed boundary contract.
 3. Update `db/schema.ts` and generate a migration if persistence changes.
-4. Add repository methods for new queries or transactions.
+4. Add repository methods for new queries or transactions. Admin-only methods take `AdminActor` as their first parameter.
 5. Add service methods for business rules and authorization.
 6. Add or update route handlers if the behaviour is exposed over HTTP.
 7. Add or update pages, components, hooks, or server actions.

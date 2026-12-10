@@ -4,19 +4,27 @@ import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { emailDeliveryAttempts, users, userInvites } from "@/db/schema";
 import { sendEmail } from "@/lib/email";
+import { siteConfig } from "@/sites/config";
 import { auth } from "@/lib/auth";
 
 import type { Job, PgBoss } from "pg-boss";
 
 import { sendInviteEmail } from "@/lib/auth/invite-email";
 import { sendWelcomeEmail } from "@/lib/auth/welcome-email";
+import { findWelcomeLetter } from "@/lib/auth/welcome-email-template";
 import {
   findInviteEmailJobTarget,
   markInviteEmailFailed,
   markInviteEmailSubmitted,
 } from "@/lib/auth/invite-store";
 import { EmailSendError } from "@/lib/email";
+import {
+  findInviteRetrySendBlocker,
+  scheduleInviteEmailRetries,
+} from "@/lib/email-delivery/invite-retry";
+import { reconcileStoredResendWebhookEvents } from "@/lib/email-delivery/resend-webhook-reconciliation";
 import { pruneExpiredResendWebhookEvents } from "@/lib/email-delivery/resend-webhook-store";
+import { recordUnsentEmailDeliveryAttempt } from "@/lib/email-delivery/store";
 import {
   EMAIL_JOB_PRIORITY,
   getEmailJobId,
@@ -31,6 +39,7 @@ import {
   EMAIL_QUEUE_SCHEMA,
   getEmailQueue,
   isEmailWorkerEnabled,
+  RESEND_WEBHOOK_RECONCILIATION_QUEUE,
   RESEND_WEBHOOK_RETENTION_QUEUE,
 } from "@/lib/email-queue/queue";
 
@@ -45,6 +54,7 @@ const DEFAULT_RATE_LIMIT_DEFER_SECONDS = 2;
  */
 export const MAX_EMAIL_JOB_DEFERRALS = 30;
 export const RESEND_WEBHOOK_RETENTION_CRON = "17 3 * * *";
+export const RESEND_WEBHOOK_RECONCILIATION_CRON = "*/5 * * * *";
 
 /** Stored as the completed job's output: the audit trail for the send. */
 export type EmailJobResult =
@@ -101,8 +111,21 @@ export async function startEmailWorker() {
       tz: "UTC",
     });
 
+    // Retries are scheduled from stored attempt state after every sweep, so one missed by a
+    // crash is scheduled by the next run without another webhook.
+    await boss.work(RESEND_WEBHOOK_RECONCILIATION_QUEUE, { batchSize: 1 }, async () => ({
+      events: await reconcileStoredResendWebhookEvents(),
+      inviteRetries: await scheduleInviteEmailRetries(),
+    }));
+    await boss.schedule(
+      RESEND_WEBHOOK_RECONCILIATION_QUEUE,
+      RESEND_WEBHOOK_RECONCILIATION_CRON,
+      null,
+      { tz: "UTC" },
+    );
+
     console.log(
-      `[email-queue] Worker started for queues "${EMAIL_QUEUE}", "${EMAIL_DEAD_LETTER_QUEUE}", and "${RESEND_WEBHOOK_RETENTION_QUEUE}".`,
+      `[email-queue] Worker started for queues "${EMAIL_QUEUE}", "${EMAIL_DEAD_LETTER_QUEUE}", "${RESEND_WEBHOOK_RETENTION_QUEUE}", and "${RESEND_WEBHOOK_RECONCILIATION_QUEUE}".`,
     );
   } catch (error) {
     globalForEmailWorker.__ahpEmailWorkerStarted = false;
@@ -146,12 +169,10 @@ export async function processDeadLetteredEmailJob(
 }
 
 async function recordEmailJobFailure(data: EmailJobData): Promise<EmailDeadLetterJobResult> {
+  await recordUnsentEmailDeliveryAttempt(data.attempt.id, { outcome: "failed" });
+
   switch (data.type) {
     case "password_reset":
-      await db
-        .update(emailDeliveryAttempts)
-        .set({ outcome: "failed" })
-        .where(eq(emailDeliveryAttempts.id, data.attempt.id));
       return { status: "failure_recorded" };
     case "account_invite":
       await markInviteEmailFailed(data.inviteId);
@@ -259,7 +280,7 @@ async function sendEmailForJob(data: EmailJobData, signal: AbortSignal): Promise
         return { status: "skipped", reason: "reset_unavailable" };
       const result = await sendEmail({
         to: user.email,
-        subject: "Reset your Home Hub password",
+        subject: `Reset your ${siteConfig.name} password`,
         text: `Use this link to reset your password. It expires in one hour.\n\n${url}\n\nIf you did not request this, ignore this email.`,
         html: `<p>Use this link to reset your password. It expires in one hour.</p><p><a href="${url.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}">Reset password</a></p><p>If you did not request this, ignore this email.</p>`,
         attempt: data.attempt,
@@ -274,7 +295,28 @@ async function sendAccountInviteEmailJob(
   data: AccountInviteEmailJobData,
   signal: AbortSignal,
 ): Promise<EmailJobResult> {
-  let target = await findInviteEmailJobTarget(data.inviteId);
+  const result = await submitAccountInviteEmail(data, signal);
+
+  if (result.status === "skipped") {
+    if (result.reason === "invite_already_submitted") {
+      // The attempt was submitted by a run that stopped before it marked the invitation.
+      await markInviteEmailSubmitted(data.inviteId);
+    } else {
+      await recordUnsentEmailDeliveryAttempt(data.attempt.id, {
+        outcome: "suppressed",
+        skipReason: result.reason,
+      });
+    }
+  }
+
+  return result;
+}
+
+async function submitAccountInviteEmail(
+  data: AccountInviteEmailJobData,
+  signal: AbortSignal,
+): Promise<EmailJobResult> {
+  let target = await findInviteEmailJobTarget(data.inviteId, data.attempt.id);
   if (!target) return { status: "skipped", reason: "invite_not_found" };
   const unavailableReason = getUnavailableInviteReason(target);
   if (unavailableReason) return { status: "skipped", reason: unavailableReason };
@@ -298,7 +340,10 @@ async function sendAccountInviteEmailJob(
       throw new Error(`Welcome email attempt ${data.welcomeAttempt.id} is unavailable.`);
 
     if (!welcome.submittedAt && welcome.outcome !== "suppressed") {
-      if (target.role === "admin") {
+      // The job was queued when this person had a letter. Their role or the site's welcome
+      // email may have changed since.
+      const letter = findWelcomeLetter(target.role);
+      if (!letter) {
         await db
           .update(emailDeliveryAttempts)
           .set({ outcome: "suppressed" })
@@ -307,7 +352,7 @@ async function sendAccountInviteEmailJob(
         await sendWelcomeEmail({
           email: target.email,
           fullName: target.fullName,
-          audience: target.role === "partner" ? "provider" : "navigator",
+          letter,
           platformUrl: inviteUrl,
           attempt: data.welcomeAttempt,
           signal,
@@ -316,10 +361,17 @@ async function sendAccountInviteEmailJob(
     }
 
     signal.throwIfAborted();
-    target = await findInviteEmailJobTarget(data.inviteId);
+    target = await findInviteEmailJobTarget(data.inviteId, data.attempt.id);
     if (!target) return { status: "skipped", reason: "invite_not_found" };
     const updatedUnavailableReason = getUnavailableInviteReason(target);
     if (updatedUnavailableReason) return { status: "skipped", reason: updatedUnavailableReason };
+  }
+
+  // Only automatic retries have an attempt number above 1. A manual resend replaces the
+  // invitation, which starts a new delivery at attempt 1.
+  if (data.attempt.attemptNumber > 1) {
+    const blocker = await findInviteRetrySendBlocker(data.attempt);
+    if (blocker) return { status: "skipped", reason: blocker };
   }
 
   const submission = await sendInviteEmail({
@@ -348,8 +400,10 @@ function getUnavailableInviteReason(
   if (target.userStatus !== "invited") return "account_not_invited";
   if (target.acceptedAt) return "invite_accepted";
   if (target.revokedAt) return "invite_revoked";
-  // Check before decrypting: a recovered send may have an already-redacted secret.
-  if (target.sentAt) return "invite_already_submitted";
+  // Check before decrypting: a recovered send may have an already-redacted secret. The
+  // check is per attempt, so an earlier attempt's submission does not stop a retry while a
+  // queue retry of this attempt still cannot send it twice.
+  if (target.attemptSubmittedAt) return "invite_already_submitted";
   // Also covers superseded invites: creating a new invite expires older ones.
   if (target.expiresAt.getTime() <= Date.now()) return "invite_expired";
   return null;

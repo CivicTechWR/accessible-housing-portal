@@ -6,7 +6,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { userInvites, users } from "@/db/schema";
 import { auth } from "@/lib/auth";
-import { requireAdminSession } from "@/lib/auth/session";
+import { requireAdminActor } from "@/lib/auth/admin-actor";
 import { resetEmailContext, type ResetEmailContext } from "@/lib/auth/reset-email-context";
 import { createInvite } from "@/lib/auth/invite-service";
 import { openEmailJobSecret } from "@/lib/email-queue/email-job";
@@ -33,20 +33,19 @@ export async function manageAccountAction(
   accountId: string,
   action: "invite" | "reset-password" | "revoke-sessions",
 ) {
-  const guard = await requireAdminSession();
-  if (guard.response) return { error: "Administrator access required." };
+  const actor = await requireAdminActor();
+  if (!actor.ok) return { error: "Administrator access required." };
   if (!z.uuid().safeParse(accountId).success) return { error: "Invalid account." };
   const [user] = await db.select().from(users).where(eq(users.id, accountId));
   if (!user) return { error: "Account not found." };
   if (action === "invite") {
     if (user.status !== "invited" || user.inviteAcceptedAt)
       return { error: "Only invited accounts can receive a new invitation." };
-    await createInvite({
+    await createInvite(actor.value, {
       email: user.email,
       fullName: user.fullName,
       organization: user.organization,
       role: user.role,
-      invitedByUserId: guard.authzUser.id,
       sendInviteEmail: true,
     });
   } else if (action === "reset-password") {
@@ -70,8 +69,8 @@ export async function manageAccountAction(
 }
 
 export async function manageInviteAction(inviteId: string, action: "copy" | "revoke" | "resend") {
-  const guard = await requireAdminSession();
-  if (guard.response) return { error: "Administrator access required." };
+  const actor = await requireAdminActor();
+  if (!actor.ok) return { error: "Administrator access required." };
   if (!z.uuid().safeParse(inviteId).success) return { error: "Invalid invitation." };
   const [target] = await db
     .select({ invite: userInvites, user: users })
@@ -81,12 +80,11 @@ export async function manageInviteAction(inviteId: string, action: "copy" | "rev
   if (!target || target.user.status !== "invited" || target.user.inviteAcceptedAt)
     return { error: "Invitation unavailable." };
   if (action === "resend") {
-    await createInvite({
+    await createInvite(actor.value, {
       email: target.user.email,
       fullName: target.user.fullName,
       organization: target.user.organization,
       role: target.user.role,
-      invitedByUserId: guard.authzUser.id,
       sendInviteEmail: true,
     });
   } else if (action === "revoke") {
