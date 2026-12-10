@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import type { AgreementVersions } from "@/lib/auth/agreement-versions";
 import { authClient } from "@/lib/auth-client";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { Button } from "@/components/ui/button";
@@ -10,9 +11,11 @@ import { Input } from "@/components/ui/input";
 type AcceptInviteFormProps = {
   token: string;
   email?: string;
+  /** The versions the person accepted. The server requires them to activate an invited account. */
+  agreementVersions?: AgreementVersions;
 };
 
-export function AcceptInviteForm({ token, email }: AcceptInviteFormProps) {
+export function AcceptInviteForm({ token, email, agreementVersions }: AcceptInviteFormProps) {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ password?: string; confirmPassword?: string }>(
     {},
@@ -40,7 +43,11 @@ export function AcceptInviteForm({ token, email }: AcceptInviteFormProps) {
     setPending(true);
     setError("");
     try {
-      const result = await authClient.resetPassword({ token, newPassword: password });
+      // Better Auth merges this body into the request. A password reset has no versions to send.
+      const result = await authClient.resetPassword(
+        { token, newPassword: password },
+        { body: { agreementVersions } },
+      );
       if (result.error) {
         if (["PASSWORD_TOO_SHORT", "PASSWORD_TOO_LONG"].includes(result.error.code ?? "")) {
           setFieldErrors({ password: "Use 12 to 128 characters." });

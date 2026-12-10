@@ -1,6 +1,6 @@
 import "server-only";
 
-import { sql, type SQL } from "drizzle-orm";
+import { DrizzleQueryError, sql, type SQL } from "drizzle-orm";
 import { fromDrizzle, PgBoss } from "pg-boss";
 
 import { db } from "@/db";
@@ -10,6 +10,7 @@ import { EMAIL_JOB_PRIORITY, getEmailJobId, type EmailJobData } from "@/lib/emai
 export const EMAIL_QUEUE = "email_send";
 export const EMAIL_DEAD_LETTER_QUEUE = "email_send_dead_letter";
 export const RESEND_WEBHOOK_RETENTION_QUEUE = "resend_webhook_retention";
+export const RESEND_WEBHOOK_RECONCILIATION_QUEUE = "resend_webhook_reconciliation";
 /** pg-boss installs its job tables in this dedicated Postgres schema. */
 export const EMAIL_QUEUE_SCHEMA = "pgboss";
 
@@ -48,6 +49,12 @@ const RESEND_WEBHOOK_RETENTION_QUEUE_OPTIONS = {
   retryLimit: 3,
   retryDelay: 60,
   retryBackoff: true,
+  expireInSeconds: 300,
+} as const;
+
+// The next scheduled sweep is the retry.
+const RESEND_WEBHOOK_RECONCILIATION_QUEUE_OPTIONS = {
+  retryLimit: 0,
   expireInSeconds: 300,
 } as const;
 
@@ -102,10 +109,18 @@ async function createEmailQueue() {
   await boss.createQueue(EMAIL_DEAD_LETTER_QUEUE, EMAIL_DEAD_LETTER_QUEUE_OPTIONS);
   await boss.createQueue(EMAIL_QUEUE, EMAIL_QUEUE_OPTIONS);
   await boss.createQueue(RESEND_WEBHOOK_RETENTION_QUEUE, RESEND_WEBHOOK_RETENTION_QUEUE_OPTIONS);
+  await boss.createQueue(
+    RESEND_WEBHOOK_RECONCILIATION_QUEUE,
+    RESEND_WEBHOOK_RECONCILIATION_QUEUE_OPTIONS,
+  );
   // createQueue is a no-op for existing queues, so apply option changes too.
   await boss.updateQueue(EMAIL_QUEUE, EMAIL_QUEUE_OPTIONS);
   await boss.updateQueue(EMAIL_DEAD_LETTER_QUEUE, EMAIL_DEAD_LETTER_QUEUE_OPTIONS);
   await boss.updateQueue(RESEND_WEBHOOK_RETENTION_QUEUE, RESEND_WEBHOOK_RETENTION_QUEUE_OPTIONS);
+  await boss.updateQueue(
+    RESEND_WEBHOOK_RECONCILIATION_QUEUE,
+    RESEND_WEBHOOK_RECONCILIATION_QUEUE_OPTIONS,
+  );
 
   return boss;
 }
@@ -118,11 +133,12 @@ export type EmailEnqueueTransaction = Parameters<Parameters<typeof db.transactio
  *
  * Successful enqueue means the email is queued, not sent. Returns the job id,
  * or null when the same logical email is already enqueued (deterministic-id
- * dedupe).
+ * dedupe). `startAfter` holds the job back until that time.
  */
 export async function enqueueEmail(
   tx: EmailEnqueueTransaction,
   data: EmailJobData,
+  options: { startAfter?: Date } = {},
 ): Promise<string | null> {
   const boss = await getEmailQueue();
   const jobId = getEmailJobId(data);
@@ -144,11 +160,20 @@ export async function enqueueEmail(
       {
         // drizzle's postgres-js driver returns rows as a bare array, while
         // pg-boss's adapter expects a node-postgres style { rows } result.
-        execute: async (query) => ({ rows: await tx.execute(query as SQL) }),
+        execute: async (query) => {
+          try {
+            return { rows: await tx.execute(query as SQL) };
+          } catch (error) {
+            // drizzle's message quotes the query parameters, here the whole job payload with
+            // its sealed secret. Callers log what this throws, so pass on the database error.
+            throw error instanceof DrizzleQueryError && error.cause ? error.cause : error;
+          }
+        },
       },
       sql,
     ),
     id: jobId,
     priority: EMAIL_JOB_PRIORITY[data.type],
+    ...options,
   });
 }

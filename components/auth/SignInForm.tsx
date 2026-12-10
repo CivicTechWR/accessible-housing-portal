@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 import { AuthCard } from "@/components/auth/AuthCard";
+import { AlertBanner } from "@/components/ui/alert-banner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
+type SignInFormProps = { callbackUrl: string; accountDeleted: boolean };
+
+export function SignInForm({ callbackUrl, accountDeleted }: SignInFormProps) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [secondFactor, setSecondFactor] = useState(false);
@@ -107,6 +110,9 @@ export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
           </>
         ) : (
           <>
+            {accountDeleted && (
+              <AlertBanner variant="success">Your account has been deleted.</AlertBanner>
+            )}
             <label htmlFor="email">Email</label>
             <Input id="email" name="email" type="email" autoComplete="username webauthn" required />
             <label htmlFor="password">Password</label>

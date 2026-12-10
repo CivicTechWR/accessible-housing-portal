@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "@jest/globals";
 
+import { siteConfig } from "@/sites/config";
+
 import { ListingApplyButton } from "./ListingApplyButton";
 
 describe("ListingApplyButton", () => {
@@ -9,11 +11,11 @@ describe("ListingApplyButton", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
 
-    screen.getByText("Leaving Home Hub");
+    screen.getByText(`Leaving ${siteConfig.name}`);
     screen.getByText("You're now leaving the site. This will take you to:");
     screen.getByText("https://example.org/apply");
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.queryByText("Leaving Home Hub")).toBeNull();
+    expect(screen.queryByText(`Leaving ${siteConfig.name}`)).toBeNull();
   });
 
   it("navigates to the application URL when the user confirms", () => {

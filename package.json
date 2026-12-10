@@ -1,7 +1,8 @@
 {
-  "name": "affordable-housing-platform-frontend",
+  "name": "accessible-housing-portal",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "dev": "node scripts/copy-maplibre-worker.mjs && next dev",
     "docker:up": "docker compose up --build",

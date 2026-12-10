@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { communityAgreement } from "@/sites/community-agreement";
+import { siteConfig } from "@/sites/config";
 
-import { WALK_SCORE_ATTRIBUTION_URL } from "@/components/listing-details/WalkScore";
+import { WALK_SCORE_ATTRIBUTION_URL } from "@/lib/walk-score/attribution";
 
 const siteMap = [
   { href: "/", label: "Home" },
   { href: "/listings", label: "Browse Listings" },
-  { href: "/community-agreement", label: "Community Agreement & Terms of Use" },
+  { href: "/community-agreement", label: communityAgreement.title },
+  { href: "/privacy-notice", label: "Privacy Notice" },
 ];
 
 export function SiteFooter({ className }: { className?: string }) {
@@ -15,6 +18,8 @@ export function SiteFooter({ className }: { className?: string }) {
       <div className="mx-auto flex max-w-7xl justify-center px-6 py-10">
         <div className="grid w-full max-w-5xl grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-3">
+            {/* The privacy notice discloses this request to civictechwr.org. Update the
+                "Footer logo" item in lib/privacy-notice.ts if the logo moves. */}
             <img
               src="https://civictechwr.org/images/logos/civictechwr_logo_black.webp"
               alt="Civic Tech WR Region"
@@ -55,7 +60,7 @@ export function SiteFooter({ className }: { className?: string }) {
               </li>
               <li>
                 <a
-                  href="https://github.com/CivicTechWR/accessible-housing-portal"
+                  href={siteConfig.repositoryUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-primary-foreground transition-colors"
@@ -69,7 +74,7 @@ export function SiteFooter({ className }: { className?: string }) {
       </div>
       <div className="border-t border-primary-foreground/20 px-6 py-4 text-xs text-primary-foreground/60">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-2 sm:flex-row sm:justify-between">
-          <p>Home Hub</p>
+          <p>{siteConfig.name}</p>
           <p className="text-[11px]">
             Location scores:{" "}
             <a

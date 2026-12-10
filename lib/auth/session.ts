@@ -78,24 +78,6 @@ export async function requireSession() {
   } satisfies SessionGuardResult;
 }
 
-export async function requireAdminSession() {
-  const result = await requireSession();
-
-  if (result.response) {
-    return result;
-  }
-
-  if (result.authzUser?.role !== "admin") {
-    return {
-      response: NextResponse.json<SessionErrorBody>({ message: "Forbidden" }, { status: 403 }),
-      session: null,
-      authzUser: null,
-    } satisfies SessionGuardResult;
-  }
-
-  return result;
-}
-
 export async function requireListingWriteSession() {
   const result = await requireSession();
 
