@@ -1,5 +1,5 @@
-import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures.ts";
+import { waitForHydration } from "./journeys/helpers.ts";
 import { storageStatePath } from "./settings.ts";
 
 // Every view on the listings page must keep every filter reachable. Phones open a bottom sheet
@@ -47,20 +47,13 @@ for (const view of ["List", "Map", "Split"] as const) {
   });
 }
 
-// Typing before hydration is lost when React takes over the input, so wait until React owns it.
-async function waitForSearchBox(page: Page) {
-  await page.waitForFunction(() => {
-    const input = document.querySelector('form[role="search"] input[name="location"]');
-    return !!input && Object.keys(input).some((key) => key.startsWith("__reactFiber"));
-  });
-}
-
 // Issue #594: typing updated `?location=` on every keystroke, and late URL updates overwrote the
 // box mid-word ("Waterloo" became "aterloo"). The search now runs only when it's submitted.
 test("the search box keeps every character and searches on Enter", async ({ page }) => {
   await page.goto("/listings");
-  await waitForSearchBox(page);
   const searchBox = page.getByRole("searchbox", { name: /Search city, address, or building/ });
+  // Typing before hydration is lost when React takes over the input.
+  await waitForHydration(searchBox);
 
   await searchBox.pressSequentially("Waterloo", { delay: 55 });
 
@@ -71,6 +64,8 @@ test("the search box keeps every character and searches on Enter", async ({ page
 
   await expect(page).toHaveURL(/location=Waterloo/);
   await expect(searchBox).toHaveValue("Waterloo");
+  // The new count is read out, so screen reader users know the search ran.
+  await expect(page.getByRole("status").filter({ hasText: /listings? found$/ })).toBeVisible();
 
   // Emptying the box, as the browser's clear button does, clears the search without a submit.
   await searchBox.fill("");
@@ -82,9 +77,9 @@ test("the Search button searches, and one Back returns to the previous search", 
   page,
 }) => {
   await page.goto("/listings?location=Kitchener");
-  await waitForSearchBox(page);
   const search = page.getByRole("search");
   const searchBox = search.getByRole("searchbox");
+  await waitForHydration(searchBox);
 
   await searchBox.fill("Guelph");
   await search.getByRole("button", { name: "Search" }).click();
