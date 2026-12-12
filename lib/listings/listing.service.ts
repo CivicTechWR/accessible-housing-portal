@@ -778,6 +778,7 @@ async function buildListingEditorData(listing: ListingRecord): Promise<ListingEd
     }
 
     customFeatures.set(definition.key, {
+      isAccessibilityFeature: definition.isAccessibilityFeature,
       category: definition.category,
       id: definition.key,
       name: definition.label,

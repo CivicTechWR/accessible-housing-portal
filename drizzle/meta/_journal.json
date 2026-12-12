@@ -162,6 +162,13 @@
       "when": 1796419536821,
       "tag": "20261204212536_add_user_agreement_acceptances",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797050349304,
+      "tag": "20261212043909_classify_accessibility_features",
+      "breakpoints": true
     }
   ]
 }

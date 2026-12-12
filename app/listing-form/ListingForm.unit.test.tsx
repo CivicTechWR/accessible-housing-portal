@@ -103,6 +103,7 @@ describe("ListingForm hydration", () => {
 
   it("selects, autosaves, reloads, and clears a public non-filterable feature", async () => {
     const feature = {
+      isAccessibilityFeature: true,
       id: "housing_provider_open_to_accessibility_modifications",
       name: "Housing Provider Open to Accessibility Modifications",
       description: "The housing provider is willing to discuss accessibility modifications.",
@@ -135,7 +136,14 @@ describe("ListingForm hydration", () => {
                   {
                     groupId: "other",
                     groupLabel: "Other",
-                    options: [{ id: feature.id, label: feature.name, type: "boolean" }],
+                    options: [
+                      {
+                        isAccessibilityFeature: true,
+                        id: feature.id,
+                        label: feature.name,
+                        type: "boolean",
+                      },
+                    ],
                   },
                 ],
         };

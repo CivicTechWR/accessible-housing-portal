@@ -7,6 +7,7 @@ type SeedCustomListingField = Pick<
   | "description"
   | "fieldType"
   | "helpText"
+  | "isAccessibilityFeature"
   | "isFilterable"
   | "isPublic"
   | "isRequired"
@@ -28,6 +29,7 @@ export const customListingFieldSeed = [
   // ── ENTRY & EXTERIOR ────────────────────────────────────────────────
   {
     key: "main_entrance_is_barrier_free",
+    isAccessibilityFeature: true,
     label: "Main Entrance is Barrier-Free",
     description:
       "The main building entrance has no steps or barriers and can be accessed without assistance.",
@@ -45,6 +47,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "accessible_tenant_parking_available",
+    isAccessibilityFeature: true,
     label: "Accessible Tenant Parking Available",
     description:
       "Designated accessible parking spaces are available for tenants with mobility needs.",
@@ -62,6 +65,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "on_site_parking",
+    isAccessibilityFeature: false,
     label: "On-Site Parking",
     description: "Parking is available on the property grounds.",
     fieldType: "boolean",
@@ -78,6 +82,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "accessible_guest_parking",
+    isAccessibilityFeature: true,
     label: "Accessible Guest Parking",
     description: "Designated accessible parking spaces are available for visitors.",
     fieldType: "boolean",
@@ -93,6 +98,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "close_to_bus_transit",
+    isAccessibilityFeature: false,
     label: "Close to Bus/Transit",
     description: "Public transit stops are within a short distance of the property.",
     fieldType: "boolean",
@@ -109,6 +115,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "good_pedestrian_access",
+    isAccessibilityFeature: true,
     label: "Good Pedestrian Access",
     description:
       "Sidewalks and pathways to and around the property are well-maintained and accessible.",
@@ -128,6 +135,7 @@ export const customListingFieldSeed = [
   // ── BUILDING AMENITIES ──────────────────────────────────────────────
   {
     key: "elevator_in_building",
+    isAccessibilityFeature: true,
     label: "Elevator in Building",
     description: "The building has at least one elevator for accessing upper floors.",
     fieldType: "boolean",
@@ -144,6 +152,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "cellphone_elevator_control",
+    isAccessibilityFeature: true,
     label: "Cellphone Elevator Control",
     description: "The elevator can be operated via a smartphone app for hands-free use.",
     fieldType: "boolean",
@@ -160,6 +169,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "accessible_shared_laundry",
+    isAccessibilityFeature: true,
     label: "Accessible Shared Laundry",
     description: "Shared laundry facilities are accessible to people with mobility aids.",
     fieldType: "boolean",
@@ -176,6 +186,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "braille_signage",
+    isAccessibilityFeature: true,
     label: "Braille Signage",
     description:
       "Signs in common areas include Braille for wayfinding by visually impaired residents.",
@@ -193,6 +204,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "tactile_cues_textures_domes",
+    isAccessibilityFeature: true,
     label: "Tactile Cues (Textures/Domes)",
     description:
       "Textured ground surfaces or truncated domes are used to guide visually impaired residents.",
@@ -210,6 +222,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "lowered_mailboxes",
+    isAccessibilityFeature: true,
     label: "Lowered Mailboxes",
     description: "Mailboxes are mounted at a height reachable from a seated position.",
     fieldType: "boolean",
@@ -226,6 +239,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "accessible_guest_intercom",
+    isAccessibilityFeature: true,
     label: "Accessible Guest Intercom",
     description:
       "The guest intercom is positioned and designed for use by people with various accessibility needs.",
@@ -243,6 +257,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "automated_building_doors",
+    isAccessibilityFeature: true,
     label: "Automated Building Doors",
     description: "Common-area doors open automatically via push button or sensor.",
     fieldType: "boolean",
@@ -261,6 +276,7 @@ export const customListingFieldSeed = [
   // ── UNIT INTERIOR ───────────────────────────────────────────────────
   {
     key: "unit_entrance_is_barrier_free",
+    isAccessibilityFeature: true,
     label: "Unit Entrance is Barrier-Free",
     description: "The entrance to the unit has no steps or raised thresholds.",
     fieldType: "boolean",
@@ -277,6 +293,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "ceiling_lift_ready",
+    isAccessibilityFeature: true,
     label: "Ceiling Lift Ready",
     description:
       "The unit has structural reinforcement to support the installation of a ceiling-mounted lift.",
@@ -294,6 +311,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "automated_unit_doors",
+    isAccessibilityFeature: true,
     label: "Automated Unit Doors",
     description: "Interior doors within the unit open automatically or with power-assist.",
     fieldType: "boolean",
@@ -310,6 +328,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "no_stairs_within_unit",
+    isAccessibilityFeature: true,
     label: "No Stairs Within Unit",
     description: "The entire unit is on a single level with no internal stairs.",
     fieldType: "boolean",
@@ -326,6 +345,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "wide_doorways",
+    isAccessibilityFeature: true,
     label: "Wide Doorways",
     description:
       "Interior doorways are wide enough to accommodate wheelchairs and mobility devices.",
@@ -343,6 +363,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "lever_door_handles",
+    isAccessibilityFeature: true,
     label: "Lever Door Handles",
     description: "Doors use lever-style handles that are easier to operate than round knobs.",
     fieldType: "boolean",
@@ -359,6 +380,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "lowered_light_switches",
+    isAccessibilityFeature: true,
     label: "Lowered Light Switches",
     description:
       "Light switches are positioned at a lower height, reachable from a seated position.",
@@ -376,6 +398,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "hard_flooring",
+    isAccessibilityFeature: true,
     label: "Hard Flooring",
     description: "The unit has hard-surface flooring such as hardwood, laminate, or tile.",
     fieldType: "boolean",
@@ -392,6 +415,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "carpeted_floors",
+    isAccessibilityFeature: false,
     label: "Carpeted Floors",
     description: "The unit has carpeted flooring.",
     fieldType: "boolean",
@@ -408,6 +432,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "air_conditioning",
+    isAccessibilityFeature: false,
     label: "Air Conditioning",
     description: "The unit is equipped with air conditioning for temperature control.",
     fieldType: "boolean",
@@ -425,6 +450,7 @@ export const customListingFieldSeed = [
   // ── KITCHEN & BATH ──────────────────────────────────────────────────
   {
     key: "lowered_kitchen_counters",
+    isAccessibilityFeature: true,
     label: "Lowered Kitchen Counters",
     description:
       "Kitchen countertops are set at a lower height to be usable from a seated position.",
@@ -442,6 +468,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "lowered_cabinets",
+    isAccessibilityFeature: true,
     label: "Lowered Cabinets",
     description: "Kitchen cabinets are mounted lower for easier reach from a seated position.",
     fieldType: "boolean",
@@ -458,6 +485,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "front_stove_controls",
+    isAccessibilityFeature: true,
     label: "Front Stove Controls",
     description:
       "Stove controls are located on the front panel, eliminating the need to reach over burners.",
@@ -475,6 +503,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "convection_cooktop",
+    isAccessibilityFeature: false,
     label: "Convection Cooktop",
     description:
       "The kitchen has an induction or convection cooktop, which is safer as surfaces stay cool to the touch.",
@@ -492,6 +521,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "front_dishwasher_controls",
+    isAccessibilityFeature: true,
     label: "Front Dishwasher Controls",
     description: "Dishwasher controls are on the front panel for easier access.",
     fieldType: "boolean",
@@ -508,6 +538,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "bottom_door_freezer",
+    isAccessibilityFeature: true,
     label: "Bottom-Door Freezer",
     description:
       "The refrigerator has the freezer compartment on the bottom, putting the fridge at a more accessible height.",
@@ -525,6 +556,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "non_digital_appliances",
+    isAccessibilityFeature: true,
     label: "Non-Digital Appliances",
     description: "Appliances use tactile dials or buttons rather than touchscreen controls.",
     fieldType: "boolean",
@@ -541,6 +573,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "barrier_free_bathroom",
+    isAccessibilityFeature: true,
     label: "Barrier-Free Bathroom",
     description:
       "The bathroom has no steps or raised thresholds and provides space for wheelchair manoeuvring.",
@@ -558,6 +591,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "lowered_bathroom_counters",
+    isAccessibilityFeature: true,
     label: "Lowered Bathroom Counters",
     description: "Bathroom countertops and sinks are set at a lower height for seated use.",
     fieldType: "boolean",
@@ -574,6 +608,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "accessible_height_toilet",
+    isAccessibilityFeature: true,
     label: "Accessible Height Toilet",
     description:
       "The toilet seat is set at a comfort height suitable for transfers from a wheelchair.",
@@ -590,6 +625,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "roll_in_shower",
+    isAccessibilityFeature: true,
     label: "Roll-In Shower",
     description: "The shower has no curb, allowing direct wheelchair entry.",
     fieldType: "boolean",
@@ -606,6 +642,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "walk_in_shower",
+    isAccessibilityFeature: true,
     label: "Walk-In Shower",
     description: "The shower has a low or no threshold for easy step-in access.",
     fieldType: "boolean",
@@ -622,6 +659,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "grab_bars_general",
+    isAccessibilityFeature: true,
     label: "Grab Bars (General)",
     description: "Grab bars are installed in the bathroom for support and fall prevention.",
     fieldType: "boolean",
@@ -640,6 +678,7 @@ export const customListingFieldSeed = [
   // ── SAFETY & SENSORY ────────────────────────────────────────────────
   {
     key: "smoke_co_detectors_w_strobe",
+    isAccessibilityFeature: true,
     label: "Smoke & CO Detectors w/ Strobe",
     description:
       "Smoke and carbon monoxide detectors in the unit include flashing strobe lights for hearing-impaired residents.",
@@ -657,6 +696,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "sprinkler_system",
+    isAccessibilityFeature: false,
     label: "Building Sprinkler System",
     description: "The building is equipped with an automatic fire sprinkler system.",
     fieldType: "boolean",
@@ -672,6 +712,7 @@ export const customListingFieldSeed = [
   },
   {
     key: "service_animals_allowed",
+    isAccessibilityFeature: true,
     label: "Service Animals Allowed",
     description: "Service animals are permitted in the unit and on the property.",
     fieldType: "boolean",
@@ -690,6 +731,7 @@ export const customListingFieldSeed = [
   // ── OTHER ──────────────────────────────────────────────────────────
   {
     key: "housing_provider_open_to_accessibility_modifications",
+    isAccessibilityFeature: true,
     label: "Housing Provider Open to Accessibility Modifications",
     description:
       "The housing provider is willing to discuss modifications to help meet a tenant's accessibility needs.",
@@ -709,6 +751,7 @@ export const customListingFieldSeed = [
   // Rental details
   {
     key: "rent_controlled",
+    isAccessibilityFeature: false,
     label: "Rent Controlled",
     description: "Rent increases for this unit are subject to rent control rules.",
     fieldType: "boolean",

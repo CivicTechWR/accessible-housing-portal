@@ -79,6 +79,7 @@ export const listingFeatureSchema = z.object({
 });
 
 const listingEditorFeatureSchema = z.object({
+  isAccessibilityFeature: z.boolean(),
   category: z.string(),
   id: nonEmptyString,
   name: nonEmptyString,
@@ -87,7 +88,7 @@ const listingEditorFeatureSchema = z.object({
 
 export const listingFeatureCategorySchema = z.object({
   categoryName: nonEmptyString,
-  features: z.array(listingFeatureSchema),
+  features: z.array(listingFeatureSchema.extend({ isAccessibilityFeature: z.boolean() })),
 });
 
 export const listingImageSchema = z.object({

@@ -61,6 +61,7 @@ export function buildListingFeatureCategories(
     };
 
     existingCategory.features.push({
+      isAccessibilityFeature: definition.isAccessibilityFeature,
       name: definition.label,
       description: definition.description ?? definition.label,
     });
@@ -75,11 +76,13 @@ export function getDisplayAccessibilityFeatures(
   customFields: ListingCustomFields,
   definitions: ListingFeatureDefinition[],
 ): StoredListingFeature[] {
-  return getResolvedListingFeatureDefinitions(customFields, definitions).map((definition) => ({
-    id: definition.key,
-    name: definition.label,
-    description: definition.description ?? definition.label,
-  }));
+  return getResolvedListingFeatureDefinitions(customFields, definitions)
+    .filter((definition) => definition.isAccessibilityFeature)
+    .map((definition) => ({
+      id: definition.key,
+      name: definition.label,
+      description: definition.description ?? definition.label,
+    }));
 }
 
 export function buildDuplicateListingTitle(title: string) {

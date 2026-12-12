@@ -82,6 +82,7 @@ export function ListingFormFeatures({ control }: ListingFormFeaturesProps) {
                               field.onChange([
                                 ...currentFeatures,
                                 {
+                                  isAccessibilityFeature: option.isAccessibilityFeature,
                                   category: group.groupLabel,
                                   id: option.id,
                                   name: option.label,

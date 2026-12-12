@@ -41,9 +41,10 @@ export function ListingFormPreview({
   const previewTitle = previewTitleValue || "Title Here";
   const previewStreet1 = previewStreet1Value || "Address Here";
   const previewCardAddress = formatListingAddress(previewStreet1, previewUnitNumberValue);
-  const previewCardFeatures = Array.from(
-    new Set((formData.customFeatures ?? []).map((feature) => feature.name)),
-  );
+  const features = formData.customFeatures ?? [];
+  const previewCardFeatures = features
+    .filter((feature) => feature.isAccessibilityFeature)
+    .map((feature) => feature.name);
   const previewAvailability = formData.availableOn || "Now";
   const previewPrice = Math.round((formData.monthlyRentCents ?? 0) / 100);
   const previewSquareFeet = listingSquareFeetSchema.safeParse(formData.squareFeet).data ?? null;
@@ -51,28 +52,17 @@ export function ListingFormPreview({
     (value) => value === formData.buildingType,
   );
 
-  const previewFeaturesByCategory = Object.values(
-    (formData.customFeatures ?? []).reduce<
-      Record<string, { categoryName: string; features: { name: string; description: string }[] }>
-    >((acc, feature) => {
-      const category = feature.category;
-      let categoryGroup = acc[category];
-
-      if (!categoryGroup) {
-        categoryGroup = { categoryName: category, features: [] };
-        acc[category] = categoryGroup;
-      }
-
-      categoryGroup.features.push({
-        name: feature.name,
-        description: feature.description,
-      });
-
-      return acc;
-    }, {}),
-  );
-
   if (mode === "details") {
+    const byCategory = new Map<string, typeof features>();
+    for (const feature of features) {
+      const group = byCategory.get(feature.category);
+      if (group) group.push(feature);
+      else byCategory.set(feature.category, [feature]);
+    }
+    const previewFeaturesByCategory = Array.from(byCategory, ([categoryName, features]) => ({
+      categoryName,
+      features,
+    }));
     return (
       <div className="space-y-4">
         <Button

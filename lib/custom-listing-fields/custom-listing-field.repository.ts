@@ -11,6 +11,7 @@ export async function findCustomListingFields(input: { where?: SQL<unknown> }) {
       key: customListingFields.key,
       label: customListingFields.label,
       description: customListingFields.description,
+      isAccessibilityFeature: customListingFields.isAccessibilityFeature,
       fieldType: customListingFields.fieldType,
       category: customListingFields.category,
       helpText: customListingFields.helpText,

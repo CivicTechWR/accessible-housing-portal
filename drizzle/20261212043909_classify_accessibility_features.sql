@@ -1,0 +1,41 @@
+ALTER TABLE "listing_field_definitions" ADD COLUMN "is_accessibility_feature" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+-- Only known accessibility fields opt in. Admin-defined keys keep the general classification.
+UPDATE "listing_field_definitions"
+SET "is_accessibility_feature" = true
+WHERE "field_type" = 'boolean' AND "key" IN (
+  'main_entrance_is_barrier_free',
+  'accessible_tenant_parking_available',
+  'accessible_guest_parking',
+  'good_pedestrian_access',
+  'elevator_in_building',
+  'cellphone_elevator_control',
+  'accessible_shared_laundry',
+  'braille_signage',
+  'tactile_cues_textures_domes',
+  'lowered_mailboxes',
+  'accessible_guest_intercom',
+  'automated_building_doors',
+  'unit_entrance_is_barrier_free',
+  'ceiling_lift_ready',
+  'automated_unit_doors',
+  'no_stairs_within_unit',
+  'wide_doorways',
+  'lever_door_handles',
+  'lowered_light_switches',
+  'hard_flooring',
+  'lowered_kitchen_counters',
+  'lowered_cabinets',
+  'front_stove_controls',
+  'front_dishwasher_controls',
+  'bottom_door_freezer',
+  'non_digital_appliances',
+  'barrier_free_bathroom',
+  'lowered_bathroom_counters',
+  'accessible_height_toilet',
+  'roll_in_shower',
+  'walk_in_shower',
+  'grab_bars_general',
+  'smoke_co_detectors_w_strobe',
+  'service_animals_allowed',
+  'housing_provider_open_to_accessibility_modifications'
+);

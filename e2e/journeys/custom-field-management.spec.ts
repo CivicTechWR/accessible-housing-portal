@@ -21,6 +21,7 @@ async function createField(
     helpText: null,
     placeholder: null,
     publicOnly: true,
+    isAccessibilityFeature: false,
     filterableOnly: true,
     required: false,
     sortOrder: field.sortOrder,
@@ -170,7 +171,8 @@ test("an admin bulk-edits fields to stop searchers filtering by them", async ({ 
     await allFilters.click();
     const filters = searcher.getByRole("complementary", { name: "Filters" });
     // A seeded category, so the groups have loaded before checking that one is missing.
-    await expect(filters.getByRole("button", { name: "Building Amenities" })).toBeVisible();
+    const access = filters.getByRole("region", { name: "Accessibility features" });
+    await expect(access.getByRole("button", { name: "Building Amenities" })).toBeVisible();
     await expect(filters.getByRole("button", { name: category })).toHaveCount(0);
   });
 });

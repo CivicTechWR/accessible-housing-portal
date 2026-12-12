@@ -11,6 +11,7 @@ import {
   UTILITY_INCLUDED_LABELS,
   UTILITY_INCLUDED_VALUES,
   type ListingBuildingType,
+  type ListingDetails as ListingDetailsData,
   type UtilityIncluded,
 } from "@/shared/schemas/listings";
 import { HEATING_TYPE_LABELS, type HeatingType } from "@/shared/heating-type";
@@ -18,20 +19,12 @@ import { format, parseISO } from "date-fns";
 import Link from "next/link";
 import { ListingApplyButton } from "./ListingApplyButton";
 
-type ListingFeature = {
-  name: string;
-  description: string;
-};
-
 type ListingImage = {
   url: string;
   caption: string;
 };
 
-type ListingFeatureCategory = {
-  categoryName: string;
-  features: ListingFeature[];
-};
+type ListingFeatureCategory = ListingDetailsData["features"][number];
 
 export interface ListingDetailProps {
   title?: string;
@@ -73,6 +66,58 @@ function formatAvailableDate(isoDate: string) {
   return Number.isNaN(parsed.getTime()) ? isoDate : format(parsed, "MMMM d, yyyy");
 }
 
+function featureCategories(categories: ListingFeatureCategory[], accessibility: boolean) {
+  return categories
+    .map(({ categoryName, features }) => ({
+      categoryName,
+      features: features.filter((feature) => feature.isAccessibilityFeature === accessibility),
+    }))
+    .filter((category) => category.features.length > 0);
+}
+
+function FeatureSection({
+  title,
+  features,
+}: {
+  title: string;
+  features: ListingFeatureCategory[];
+}) {
+  return (
+    <Card role="region" aria-label={title}>
+      <CardHeader>
+        <CardTitle>
+          <h2>{title}</h2>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {features.length === 0 && <p>No accessibility features listed.</p>}
+        {features.map((category) => (
+          <section key={category.categoryName} className="space-y-2">
+            <h3 className="text-sm text-foreground">{category.categoryName}</h3>
+            {/* Safari drops list semantics from a list without markers unless the role is set. */}
+            <ul role="list" className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+              {category.features.map((feature) => {
+                // The listings API sends a feature's name as its description when it has none.
+                const featureDescription = feature.description.trim();
+                const hasDescription =
+                  featureDescription !== "" && featureDescription !== feature.name;
+                return (
+                  <li key={feature.name} className="wrap-anywhere text-sm">
+                    <p className="font-medium text-foreground">{feature.name}</p>
+                    {hasDescription && (
+                      <p className="text-muted-foreground">{featureDescription}</p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
 export function ListingDetails({
   title,
   editUrl,
@@ -107,6 +152,8 @@ export function ListingDetails({
   walkScore,
 }: ListingDetailProps) {
   const address = buildAddress({ unitNumber, street1, street2, city, postalCode });
+  const accessibilityFeatures = featureCategories(features, true);
+  const otherFeatures = featureCategories(features, false);
   const rentalCost = `$${price.toLocaleString()}`;
   const WrapperElement = embedded ? "section" : "main";
 
@@ -264,36 +311,10 @@ export function ListingDetails({
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Rental Features</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {features.length === 0 && <p>No features listed</p>}
-            {features.map((category) => (
-              <section key={category.categoryName} className="space-y-2">
-                <h2 className="text-sm text-foreground">{category.categoryName}</h2>
-                {/* Safari drops list semantics from a list without markers unless the role is set. */}
-                <ul role="list" className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-                  {category.features.map((feature) => {
-                    // The listings API sends a feature's name as its description when it has none.
-                    const featureDescription = feature.description.trim();
-                    const hasDescription =
-                      featureDescription !== "" && featureDescription !== feature.name;
-                    return (
-                      <li key={feature.name} className="wrap-anywhere text-sm">
-                        <p className="font-medium text-foreground">{feature.name}</p>
-                        {hasDescription && (
-                          <p className="text-muted-foreground">{featureDescription}</p>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ))}
-          </CardContent>
-        </Card>
+        <FeatureSection title="Accessibility features" features={accessibilityFeatures} />
+        {otherFeatures.length > 0 && (
+          <FeatureSection title="Other features" features={otherFeatures} />
+        )}
 
         {walkScore}
 
