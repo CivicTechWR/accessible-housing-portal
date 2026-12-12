@@ -9,52 +9,43 @@ export const homeContent: Site["home"] = {
   },
   hero: {
     heading: "Affordable, accessible rentals in Waterloo Region",
-    lead: "Connecting affordable, accessible housing navigators with values-aligned providers.",
+    lead: "Listings for housing navigators, with the accessibility details that matter.",
+    alt: "A brick apartment building with a ramp and handrail leading to wide automatic doors",
+    exampleLocation: "King St W, Kitchener",
   },
-  about: {
-    // The section renders the site name in bold before this paragraph.
-    paragraph: [
-      "is a community-led rental listing platform connecting housing navigators from social service organizations with affordable and accessible units from values-aligned housing providers. Co-created by ",
-      { text: siteConfig.operator.name, href: siteConfig.operator.url },
-      " and ",
-      { text: "CivicTech", href: "https://civictechwr.org/" },
-      ", the platform offers transparent listings—including pricing, accessibility features, and forms of income landlords will accept.",
-    ],
-    aimsIntro: "The platform aims to:",
-    aims: [
-      "Streamline the search for affordable and accessible housing units.",
-      "Rent accessible and affordable units to tenants who most benefit from their features.",
-    ],
-  },
+  features: [
+    {
+      title: "Accessibility, item by item",
+      body: "Barrier-free entrances, lowered counters, elevators and more, listed by the provider and searchable as filters.",
+    },
+    {
+      title: "Rent and terms up front",
+      body: "Monthly rent, deposit, utilities, lease term and the forms of income a landlord accepts, before anyone picks up the phone.",
+    },
+    {
+      title: "On a map, with transit",
+      body: "See every unit on one map, with Walk Score® and transit ratings where they're available.",
+    },
+  ],
   audiences: [
     {
-      heading: "For housing navigators and case workers",
+      heading: "Housing navigators and case workers",
       body: [
-        `Finding a unit that works for a client often means informal calls, several listing sites, and checking accessibility details through site visits. ${siteConfig.name} puts listings from values-aligned providers in one place, on a map, with filters for accessibility and affordability features. Listings also show `,
+        "Find units from values-aligned providers in one place, on a map, with filters for accessibility and affordability. Listings show ",
         { text: "Walk Score®", href: WALK_SCORE_ATTRIBUTION_URL },
-        " and transit ratings where available. Saved filters and alerts are coming soon!",
+        " and transit ratings where available, and saved filters and alerts are coming soon.",
       ],
     },
     {
-      heading: "For housing providers and developers",
+      heading: "Housing providers and developers",
       body: [
-        `Accessible and affordable units do the most good when they go to tenants who need their features. ${siteConfig.name} puts your listings in front of housing navigators and case workers from trusted social agencies, ensuring you fill units efficiently and with supported tenants.`,
+        "Put accessible and affordable units in front of navigators and case workers from trusted social agencies, so they go to tenants who need their features.",
       ],
     },
   ],
   scope: {
-    is: [
-      "A listing website for affordable and accessible units in Waterloo Region—think Realtor.ca for specific types of units.",
-      "Free to join",
-      "For use by housing navigators, case workers, social support organizations",
-      "For use by understanding and flexible housing providers—who are often willing to collaborate with support organizations and tenants in a variety of ways to ensure a stable housing situation.",
-    ],
-    isNot: [
-      "Intended as an alternative to CHAC or the PATHS List.",
-      "Providing direct support, referrals, or guidance to find appropriate housing.",
-      "A mediator between organizations, individuals and housing providers.",
-      "Open to the public.",
-    ],
+    is: `${siteConfig.name} is a free listing site for affordable and accessible units in Waterloo Region, a bit like Realtor.ca for specific types of units. It's for housing navigators, case workers and social support organizations, and for understanding, flexible housing providers who work with support organizations and tenants to keep housing stable.`,
+    isNot: `It isn't an alternative to CHAC or the PATHS List, and it isn't open to the public. ${siteConfig.name} doesn't give direct support, referrals or guidance on finding housing, and it doesn't mediate between organizations, individuals and housing providers.`,
   },
   access: {
     heading: "Getting access",

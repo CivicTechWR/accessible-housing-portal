@@ -253,7 +253,7 @@ export function buildPrivacyNotice(
     },
     {
       title: "Interactive map tiles (OpenFreeMap)",
-      body: "When you view the map on the listings page, your browser loads map styles, vector tiles, sprites, and map glyphs directly from tiles.openfreemap.org. OpenFreeMap receives your IP address, standard browser request headers, and the map region you view. No account information is sent to OpenFreeMap, and listing markers are placed locally in your browser.",
+      body: "When you view the map on the listings page or on a listing's page, your browser loads map styles, vector tiles, sprites, and map glyphs directly from tiles.openfreemap.org. OpenFreeMap receives your IP address, standard browser request headers, and the map region you view. No account information is sent to OpenFreeMap, and listing markers are placed locally in your browser.",
     },
     ...(walkScoreEnabled
       ? [
@@ -263,10 +263,6 @@ export function buildPrivacyNotice(
           },
         ]
       : []),
-    {
-      title: "Footer logo (Civic Tech WR)",
-      body: "The footer on every page loads the Civic Tech WR logo directly from civictechwr.org. That site receives your IP address and standard browser request headers, including the address of this site (not the page you are on) as the referrer. No account information is sent.",
-    },
     {
       title: "Self-hosted fonts",
       body: "Application fonts are bundled and served from this site. Your browser does not contact external font CDNs at runtime.",
@@ -568,7 +564,7 @@ export function buildPrivacyNotice(
   }));
 
   return {
-    title: "Privacy Notice",
+    title: "Privacy notice",
     subtitle: `${site.name} Platform`,
     lastUpdated: deployment.lastUpdated,
     introduction: `This notice explains what personal information ${site.name} collects, stores, sends to external services, and retains, based on how the software operates and how ${effectiveOperatorName} runs this deployment.`,

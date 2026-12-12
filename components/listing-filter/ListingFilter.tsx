@@ -1,19 +1,17 @@
 "use client";
+import { AccessibilityMark } from "@/components/ui/accessibility-mark";
 import { Button } from "@/components/ui/button";
 import { DatePicker, DatePickerProps } from "../date-picker/DatePicker";
 import { PriceRangeInput, PriceRangeInputProps } from "../price-range-input/PriceRangeInput";
 import { ToggleField, ToggleFieldProps } from "../toggle-field/ToggleField";
-import {
-  FeatureAccordion,
-  DynamicFilterGroup,
-  filterFeatureGroups,
-} from "../feature-accordian/FeatureAccordian";
-import { ComponentProps } from "react";
+import { FeatureAccordion, DynamicFilterGroup } from "../feature-accordian/FeatureAccordian";
+import { useEffect, useRef, type ComponentProps } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
 export interface ListingFiltersProps {
-  dynamicGroups: DynamicFilterGroup[];
+  accessibilityGroups: DynamicFilterGroup[];
+  otherGroups: DynamicFilterGroup[];
   bedroomToggleProps: ToggleFieldProps;
   priceRangeProps: PriceRangeInputProps;
   bathroomToggleProps: ToggleFieldProps;
@@ -22,6 +20,8 @@ export interface ListingFiltersProps {
   clearFilters: () => Promise<void>;
   /** False when the container renders its own pinned actions, as the mobile sheet does. */
   showActions?: boolean;
+  /** Opens on this section, scrolled into view, with its groups expanded. */
+  initialSection?: "accessibility";
   className?: string;
 }
 
@@ -38,15 +38,22 @@ export function ListingFilters({
   getFeatureCheckboxProps,
   datePickerProps,
   clearFilters,
-  dynamicGroups,
+  accessibilityGroups,
+  otherGroups,
   showActions = true,
+  initialSection,
   className,
 }: ListingFiltersProps) {
-  const accessibilityGroups = filterFeatureGroups(dynamicGroups, true);
-  const otherGroups = filterFeatureGroups(dynamicGroups, false);
+  const accessibilityRef = useRef<HTMLElement>(null);
+  const opensOnAccessibility = initialSection === "accessibility";
+
+  useEffect(() => {
+    if (opensOnAccessibility) accessibilityRef.current?.scrollIntoView({ block: "start" });
+  }, [opensOnAccessibility]);
+
   return (
     <div className={cn("w-full max-w-sm border p-4 space-y-6", className)}>
-      <h2 className="text-lg">Filters</h2>
+      <h2 className="text-xl font-bold">Filters</h2>
 
       <PriceRangeInput {...priceRangeProps} />
 
@@ -56,17 +63,25 @@ export function ListingFilters({
       <DatePicker {...datePickerProps} />
 
       {accessibilityGroups.length > 0 && (
-        <section aria-label="Accessibility features">
-          <h3 className="font-medium">Accessibility features</h3>
+        <section
+          aria-label="Accessibility features"
+          ref={accessibilityRef}
+          className="scroll-mt-4 space-y-1"
+        >
+          <h3 className="flex items-center gap-2 text-sm font-medium">
+            <AccessibilityMark size="sm" />
+            Accessibility features
+          </h3>
           <FeatureAccordion
             groups={accessibilityGroups}
             getCheckboxProps={getFeatureCheckboxProps}
+            defaultOpen={opensOnAccessibility}
           />
         </section>
       )}
       {otherGroups.length > 0 && (
-        <section aria-label="Other features">
-          <h3 className="font-medium">Other features</h3>
+        <section aria-label="Other features" className="space-y-1">
+          <h3 className="text-sm font-medium">Other features</h3>
           <FeatureAccordion groups={otherGroups} getCheckboxProps={getFeatureCheckboxProps} />
         </section>
       )}

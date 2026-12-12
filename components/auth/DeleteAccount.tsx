@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { SettingsSection } from "@/components/auth/AccountSecurity";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -25,19 +26,16 @@ type DeleteAccountProps = {
 
 export function DeleteAccount({ blocker, owned }: DeleteAccountProps) {
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-6">
-      <h2 className="text-xl font-semibold">Delete account</h2>
+    <SettingsSection
+      title="Delete account"
+      description="Permanently delete your account and its data."
+    >
       {blocker ? (
         <p className="text-sm text-muted-foreground">{blocker}</p>
       ) : (
-        <>
-          <p className="text-sm text-muted-foreground">
-            Permanently delete your account and its data.
-          </p>
-          <DeleteAccountDialog owned={owned} />
-        </>
+        <DeleteAccountDialog owned={owned} />
       )}
-    </section>
+    </SettingsSection>
   );
 }
 

@@ -42,7 +42,7 @@ async function openDashboard(admin: Page, search: string) {
 /** Opens the searcher's filters and the group for one category. */
 async function openFilterCategory(searcher: Page, category: string) {
   await searcher.goto("/listings");
-  const allFilters = searcher.getByRole("button", { name: /All Filters/ });
+  const allFilters = searcher.getByRole("button", { name: "Filters", exact: true });
   await waitForHydration(allFilters);
   await allFilters.click();
   const filters = searcher.getByRole("complementary", { name: "Filters" });
@@ -70,13 +70,13 @@ test("an admin renames, reorders and deletes fields, and partners and searchers 
   const dragHandle = (label: string) =>
     admin.getByRole("button", { name: `Select or drag ${label} to reorder` });
 
-  await test.step("Rename the first field in place", async () => {
-    await admin.getByRole("button", { name: first, exact: true }).click();
-    const label = admin.getByLabel(`Edit label for ${first}`);
-    await label.fill(renamed);
-    await label.press("Enter");
-    // Inline edits show no message. The label changes once the server has saved it.
-    await expect(admin.getByRole("button", { name: renamed, exact: true })).toBeVisible();
+  await test.step("Rename the first field", async () => {
+    await admin.getByRole("button", { name: `Edit ${first}`, exact: true }).click();
+    const sheet = admin.getByRole("dialog", { name: first });
+    await sheet.getByLabel("Label", { exact: true }).fill(renamed);
+    await sheet.getByRole("button", { name: "Save changes" }).click();
+    await expect(feedback).toHaveText("Custom field updated.");
+    await expect(admin.getByRole("button", { name: `Edit ${renamed}`, exact: true })).toBeVisible();
   });
 
   await test.step("Drag the third field above the renamed one", async () => {
@@ -88,10 +88,11 @@ test("an admin renames, reorders and deletes fields, and partners and searchers 
   });
 
   await test.step("Delete the second field", async () => {
-    await admin.getByRole("button", { name: `Delete ${second}` }).click();
+    await admin.getByRole("button", { name: `More actions for ${second}` }).click();
+    await admin.getByRole("menuitem", { name: "Delete field" }).click();
     await admin
-      .getByRole("dialog", { name: "Delete Custom Field" })
-      .getByRole("button", { name: "Delete Field" })
+      .getByRole("dialog", { name: "Delete custom field" })
+      .getByRole("button", { name: "Delete field" })
       .click();
     await expect(feedback).toHaveText("Custom field deleted.");
   });
@@ -109,10 +110,13 @@ test("an admin renames, reorders and deletes fields, and partners and searchers 
 
   await test.step("The partner's listing form shows the new names and order", async () => {
     await partner.goto("/listing-form");
-    // A field's Yes/No group has no name of its own (#650), but its text starts with the label.
-    const fields = partner.getByRole("group").filter({ hasText: id });
     await waitForHydration(partner.getByLabel("Title *", { exact: true }));
-    await expect(fields).toHaveText([new RegExp(`^${third}`), new RegExp(`^${renamed}`)]);
+    // Only the first category starts open.
+    await partner.getByRole("button", { name: new RegExp(`^${category}`) }).click();
+    const fields = partner.getByRole("switch", { name: new RegExp(id) });
+    await expect(fields).toHaveCount(2);
+    await expect(fields.nth(0)).toHaveAccessibleName(third);
+    await expect(fields.nth(1)).toHaveAccessibleName(renamed);
   });
 
   await test.step("The searcher can filter by the renamed field but not the deleted one", async () => {
@@ -146,33 +150,38 @@ test("an admin bulk-edits fields to stop searchers filtering by them", async ({ 
       await handle.click();
       await expect(handle).toHaveAttribute("aria-pressed", "true");
     }
-    await admin.getByRole("button", { name: "Bulk Edit" }).click();
+    await admin.getByRole("button", { name: "Bulk edit" }).click();
 
-    const dialog = admin.getByRole("dialog", { name: "Bulk Edit Fields" });
+    const dialog = admin.getByRole("dialog", { name: "Bulk edit fields" });
     await dialog.getByRole("checkbox", { name: "Set filterable" }).check();
-    // The bulk edit selects have no labels, so find this one by its options.
+    // The bulk edit selects have no labels, so find this one by the value it shows.
     await dialog
       .getByRole("combobox")
-      .filter({ hasText: "Not filterable" })
-      .selectOption("Not filterable");
-    await dialog.getByRole("button", { name: "Apply Bulk Edit" }).click();
-    await expect(admin.getByRole("status")).toHaveText("2 custom fields updated.");
+      .filter({ hasText: /^Filterable$/ })
+      .click();
+    await admin.getByRole("option", { name: "Not filterable" }).click();
+    await dialog.getByRole("button", { name: "Apply bulk edit" }).click();
+    await expect(
+      admin.getByRole("status").filter({ hasText: "2 custom fields updated." }),
+    ).toBeVisible();
+    // Rows only mark the exceptions, such as a field searchers can't filter by.
     for (const label of labels) {
-      await expect(
-        admin.getByRole("checkbox", { name: `Toggle filterable for ${label}` }),
-      ).not.toBeChecked();
+      const row = admin
+        .getByRole("button", { name: `Select or drag ${label} to reorder` })
+        .locator("xpath=../..");
+      await expect(row.getByText("Not filterable", { exact: true })).toBeVisible();
     }
   });
 
   await test.step("The fields are gone from the searcher's filters", async () => {
     await searcher.goto("/listings");
-    const allFilters = searcher.getByRole("button", { name: /All Filters/ });
+    const allFilters = searcher.getByRole("button", { name: "Filters", exact: true });
     await waitForHydration(allFilters);
     await allFilters.click();
     const filters = searcher.getByRole("complementary", { name: "Filters" });
     // A seeded category, so the groups have loaded before checking that one is missing.
     const access = filters.getByRole("region", { name: "Accessibility features" });
-    await expect(access.getByRole("button", { name: "Building Amenities" })).toBeVisible();
+    await expect(access.getByRole("button", { name: "Building amenities" })).toBeVisible();
     await expect(filters.getByRole("button", { name: category })).toHaveCount(0);
   });
 });

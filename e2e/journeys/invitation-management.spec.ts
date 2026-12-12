@@ -18,19 +18,36 @@ async function invite(admin: Page, invitee: Invitee) {
   const name = admin.getByLabel("Name", { exact: true });
   await waitForHydration(name);
   await name.fill(invitee.fullName);
-  await admin.getByLabel("Invite email").fill(invitee.email);
+  await admin.getByLabel("Email", { exact: true }).fill(invitee.email);
   await admin.getByRole("button", { name: "Create invitation" }).click();
   await expect(
     admin.getByText("Account invited. The invite email is queued for delivery."),
   ).toBeVisible();
 }
 
+type InvitationStatus = "Invited" | "Expired" | "Revoked";
+
 /** The invitee's row in the Invitations table, by the invitation's status. */
-function invitationRow(admin: Page, email: string, status: "Pending" | "Expired" | "Revoked") {
+function invitationRow(admin: Page, email: string, status: InvitationStatus) {
   return admin
     .getByRole("row")
     .filter({ hasText: email })
     .filter({ has: admin.getByText(status, { exact: true }) });
+}
+
+/** Picks an action from the "…" menu on the invitee's row, and returns the row. */
+async function chooseInvitationAction(
+  admin: Page,
+  email: string,
+  status: InvitationStatus,
+  action: "Copy link" | "Send new invite" | "Revoke",
+) {
+  const row = invitationRow(admin, email, status);
+  const menu = row.getByRole("button", { name: /^Actions for the invitation to / });
+  await waitForHydration(menu);
+  await menu.click();
+  await admin.getByRole("menuitem", { name: action }).click();
+  return row;
 }
 
 /** Copies the pending invitation's link from the users page and returns it. */
@@ -38,10 +55,7 @@ async function copyInvitationLink(admin: Page, email: string) {
   // Lets Copy link write to the clipboard and the test read it back.
   await admin.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await admin.goto("/admin/users");
-  const row = invitationRow(admin, email, "Pending");
-  const copy = row.getByRole("button", { name: "Copy link" });
-  await waitForHydration(copy);
-  await copy.click();
+  const row = await chooseInvitationAction(admin, email, "Invited", "Copy link");
   await expect(row.getByRole("status")).toHaveText("Link copied.");
   return admin.evaluate(() => navigator.clipboard.readText());
 }
@@ -76,9 +90,7 @@ test("an admin copies an invitation link, then revokes it", async ({ openPageAs 
   });
 
   await test.step("Once revoked, the link no longer works", async () => {
-    await invitationRow(admin, invitee.email, "Pending")
-      .getByRole("button", { name: "Revoke" })
-      .click();
+    await chooseInvitationAction(admin, invitee.email, "Invited", "Revoke");
     await expect(invitationRow(admin, invitee.email, "Revoked")).toBeVisible();
     await expectInvitationUnavailable(inviteePage, link);
   });
@@ -95,11 +107,7 @@ test("after an admin sends a new invitation, only the newest link works", async 
 
   await test.step("The admin sends a new invitation", async () => {
     await admin.goto("/admin/users");
-    const resend = invitationRow(admin, invitee.email, "Pending").getByRole("button", {
-      name: "Send new invite",
-    });
-    await waitForHydration(resend);
-    await resend.click();
+    await chooseInvitationAction(admin, invitee.email, "Invited", "Send new invite");
     await expect(
       admin.getByText("New invitation queued. The previous link no longer works."),
     ).toBeVisible();
@@ -127,11 +135,7 @@ test("an expired invitation link says so, and the admin sends a new one", async 
 
   await test.step("The admin sees it expired and sends a new one that works", async () => {
     await admin.goto("/admin/users");
-    const resend = invitationRow(admin, invitee.email, "Expired").getByRole("button", {
-      name: "Send new invite",
-    });
-    await waitForHydration(resend);
-    await resend.click();
+    await chooseInvitationAction(admin, invitee.email, "Expired", "Send new invite");
     await expect(
       admin.getByText("New invitation queued. The previous link no longer works."),
     ).toBeVisible();

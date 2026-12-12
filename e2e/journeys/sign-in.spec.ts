@@ -40,7 +40,7 @@ test("a searcher signs in, is kept out of other roles' pages, and signs out", as
     await waitForHydration(accountMenu);
     await accountMenu.click();
     await page.getByRole("button", { name: "Sign out" }).click();
-    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
     await page.goto("/listings");
     await expect(page).toHaveURL("/sign-in?callbackUrl=%2Flistings");
   });

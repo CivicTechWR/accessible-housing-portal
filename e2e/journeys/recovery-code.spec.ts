@@ -46,10 +46,12 @@ test("a user signs in with a recovery code, then turns the authenticator off", a
     // Reload so the page knows the authenticator is on and offers to turn it off.
     await page.reload();
     const section = manageAccountSection(page, "Authenticator app");
-    const password = section.getByLabel("Current password");
-    await waitForHydration(password);
-    await password.fill(account.password);
-    await section.getByRole("button", { name: "Disable authenticator" }).click();
+    // The first Disable authenticator asks for the password, and the second confirms.
+    const disable = section.getByRole("button", { name: "Disable authenticator" });
+    await waitForHydration(disable);
+    await disable.click();
+    await section.getByLabel("Current password", { exact: true }).fill(account.password);
+    await disable.click();
     await expect(page.getByText("Authenticator verification disabled.")).toBeVisible();
 
     await signInToManageAccount(await openPageAs("anonymous"), account);

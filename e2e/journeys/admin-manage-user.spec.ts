@@ -12,12 +12,16 @@ const SIGNED_OUT_OF_MANAGE_ACCOUNT = /\/sign-in\?callbackUrl=(%2F|\/)manage-acco
 /** Opens the Manage user dialog for an account from the user directory. */
 async function openManageUser(admin: Page, email: string) {
   await admin.goto("/admin/users");
-  const manage = admin
+  // The directory is paged, so search for the account rather than hoping it's on the first page.
+  const search = admin.getByLabel("Search users");
+  await waitForHydration(search);
+  await search.fill(email);
+  // The account's name is a button that opens the dialog.
+  await admin
     .getByRole("row")
     .filter({ hasText: email })
-    .getByRole("button", { name: "Manage" });
-  await waitForHydration(manage);
-  await manage.click();
+    .getByRole("button", { name: /^Manage / })
+    .click();
   const dialog = admin.getByRole("dialog", { name: "Manage user" });
   await expect(dialog).toContainText(email);
   return dialog;
@@ -43,7 +47,8 @@ test("an admin renames a searcher, makes them a lister, then suspends them", asy
 
   await test.step("The admin changes the name and role", async () => {
     await dialog.getByLabel("Name").fill(newName);
-    await dialog.getByLabel("Role").selectOption({ label: "Housing Lister" });
+    await dialog.getByRole("combobox", { name: "Role" }).click();
+    await admin.getByRole("option", { name: "Housing provider" }).click();
     await dialog.getByRole("button", { name: "Save changes" }).click();
     await expect(dialog.getByRole("status")).toHaveText("Account updated.");
   });
@@ -57,7 +62,8 @@ test("an admin renames a searcher, makes them a lister, then suspends them", asy
   });
 
   await test.step("Suspending the account signs the person out and keeps them out", async () => {
-    await dialog.getByLabel("Status").selectOption({ label: "Suspended" });
+    await dialog.getByRole("combobox", { name: "Status" }).click();
+    await admin.getByRole("option", { name: "Suspended" }).click();
     await dialog.getByRole("button", { name: "Save changes" }).click();
     await expect(dialog.getByRole("status")).toHaveText("Account updated.");
 
