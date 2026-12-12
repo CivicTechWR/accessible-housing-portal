@@ -313,6 +313,13 @@ export function FieldEditorDialog({
             <div className="flex flex-wrap gap-6 md:col-span-2">
               <CheckboxFieldControl
                 control={form.control}
+                name="isAccessibilityFeature"
+                label="Accessibility feature"
+                helpText={FIELD_HELP_TEXT.accessibility}
+                disabled={isSaving}
+              />
+              <CheckboxFieldControl
+                control={form.control}
                 name="filterableOnly"
                 label="Filterable"
                 helpText={FIELD_HELP_TEXT.filterable}
@@ -421,7 +428,7 @@ function CheckboxFieldControl({
   disabled,
 }: {
   control: Control<CreateFieldDialogInput, unknown, CreateFieldDialogValues>;
-  name: "filterableOnly" | "required";
+  name: "isAccessibilityFeature" | "filterableOnly" | "required";
   label: string;
   helpText: string;
   disabled?: boolean;

@@ -39,6 +39,7 @@ function toAdminCustomListingField(row: {
   helpText: string | null;
   placeholder: string | null;
   isPublic: boolean;
+  isAccessibilityFeature: boolean;
   isFilterable: boolean;
   isRequired: boolean;
   sortOrder: number;
@@ -57,6 +58,7 @@ function toAdminCustomListingField(row: {
     helpText: row.helpText,
     placeholder: row.placeholder,
     publicOnly: row.isPublic,
+    isAccessibilityFeature: row.isAccessibilityFeature,
     filterableOnly: row.isFilterable,
     required: row.isRequired,
     sortOrder: row.sortOrder,
@@ -151,6 +153,7 @@ export async function createAdminCustomListingFieldService(
     helpText: input.helpText,
     placeholder: input.placeholder,
     isPublic: input.publicOnly,
+    isAccessibilityFeature: input.isAccessibilityFeature,
     isFilterable: input.filterableOnly,
     isRequired: input.required,
     sortOrder: input.sortOrder,
@@ -208,6 +211,7 @@ export async function updateAdminCustomListingFieldByIdService(input: {
     helpText: input.payload.helpText,
     placeholder: input.payload.placeholder,
     isPublic: input.payload.publicOnly,
+    isAccessibilityFeature: input.payload.isAccessibilityFeature,
     isFilterable: input.payload.filterableOnly,
     isRequired: input.payload.required,
     sortOrder: input.payload.sortOrder,

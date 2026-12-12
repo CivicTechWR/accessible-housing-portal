@@ -41,6 +41,7 @@ const validFormData: ListingFormData = {
   ],
   customFeatures: [
     {
+      isAccessibilityFeature: true,
       category: "Accessibility",
       id: "ramp_entry",
       name: "Ramp entry",

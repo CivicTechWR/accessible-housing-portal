@@ -17,6 +17,7 @@ export const adminCustomListingFieldColumns = {
   helpText: customListingFields.helpText,
   placeholder: customListingFields.placeholder,
   isPublic: customListingFields.isPublic,
+  isAccessibilityFeature: customListingFields.isAccessibilityFeature,
   isFilterable: customListingFields.isFilterable,
   isRequired: customListingFields.isRequired,
   sortOrder: customListingFields.sortOrder,
@@ -75,6 +76,7 @@ export async function createCustomListingField(
     helpText?: string | null;
     placeholder?: string | null;
     isPublic: boolean;
+    isAccessibilityFeature: boolean;
     isFilterable: boolean;
     isRequired: boolean;
     sortOrder: number;
@@ -93,6 +95,7 @@ export async function createCustomListingField(
       helpText: input.helpText ?? null,
       placeholder: input.placeholder ?? null,
       isPublic: input.isPublic,
+      isAccessibilityFeature: input.isAccessibilityFeature,
       isFilterable: input.isFilterable,
       isRequired: input.isRequired,
       sortOrder: input.sortOrder,
@@ -118,6 +121,7 @@ export async function updateCustomListingFieldById(
     helpText?: string | null;
     placeholder?: string | null;
     isPublic?: boolean;
+    isAccessibilityFeature?: boolean;
     isFilterable?: boolean;
     isRequired?: boolean;
     sortOrder?: number;
@@ -136,6 +140,7 @@ export async function updateCustomListingFieldById(
       helpText: input.helpText,
       placeholder: input.placeholder,
       isPublic: input.isPublic,
+      isAccessibilityFeature: input.isAccessibilityFeature,
       isFilterable: input.isFilterable,
       isRequired: input.isRequired,
       sortOrder: input.sortOrder,

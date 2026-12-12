@@ -20,6 +20,7 @@ export const listingImageSchema = z.object({
 });
 
 export const listingCustomFeatureSchema = z.object({
+  isAccessibilityFeature: z.boolean(),
   category: requiredTrimmedString("Feature category is required"),
   id: requiredTrimmedString("Feature id is required"),
   name: requiredTrimmedString("Feature name is required"),

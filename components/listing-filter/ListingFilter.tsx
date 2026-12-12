@@ -3,7 +3,11 @@ import { Button } from "@/components/ui/button";
 import { DatePicker, DatePickerProps } from "../date-picker/DatePicker";
 import { PriceRangeInput, PriceRangeInputProps } from "../price-range-input/PriceRangeInput";
 import { ToggleField, ToggleFieldProps } from "../toggle-field/ToggleField";
-import { FeatureAccordion, DynamicFilterGroup } from "../feature-accordian/FeatureAccordian";
+import {
+  FeatureAccordion,
+  DynamicFilterGroup,
+  filterFeatureGroups,
+} from "../feature-accordian/FeatureAccordian";
 import { ComponentProps } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
@@ -38,6 +42,8 @@ export function ListingFilters({
   showActions = true,
   className,
 }: ListingFiltersProps) {
+  const accessibilityGroups = filterFeatureGroups(dynamicGroups, true);
+  const otherGroups = filterFeatureGroups(dynamicGroups, false);
   return (
     <div className={cn("w-full max-w-sm border p-4 space-y-6", className)}>
       <h2 className="text-lg">Filters</h2>
@@ -49,7 +55,21 @@ export function ListingFilters({
 
       <DatePicker {...datePickerProps} />
 
-      <FeatureAccordion groups={dynamicGroups} getCheckboxProps={getFeatureCheckboxProps} />
+      {accessibilityGroups.length > 0 && (
+        <section aria-label="Accessibility features">
+          <h3 className="font-medium">Accessibility features</h3>
+          <FeatureAccordion
+            groups={accessibilityGroups}
+            getCheckboxProps={getFeatureCheckboxProps}
+          />
+        </section>
+      )}
+      {otherGroups.length > 0 && (
+        <section aria-label="Other features">
+          <h3 className="font-medium">Other features</h3>
+          <FeatureAccordion groups={otherGroups} getCheckboxProps={getFeatureCheckboxProps} />
+        </section>
+      )}
 
       {showActions && (
         <div className="flex items-center gap-4 pt-4 border-t">

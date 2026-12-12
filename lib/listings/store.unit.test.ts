@@ -21,6 +21,7 @@ const ELEVATOR = {
   label: "Elevator in Building",
   description: "The building has at least one elevator.",
   category: "BUILDING AMENITIES",
+  isAccessibilityFeature: true,
   sortOrder: 1,
 };
 const AUTOMATED_DOORS = {
@@ -28,6 +29,7 @@ const AUTOMATED_DOORS = {
   label: "Automated Building Doors",
   description: "Common-area doors open automatically.",
   category: "BUILDING AMENITIES",
+  isAccessibilityFeature: true,
   sortOrder: 2,
 };
 
@@ -269,6 +271,7 @@ describe("buildListingFeatureCategories", () => {
           label: "Unit Beta",
           description: null,
           category: "UNIT INTERIOR",
+          isAccessibilityFeature: true,
           sortOrder: 2,
         },
         {
@@ -276,6 +279,7 @@ describe("buildListingFeatureCategories", () => {
           label: "Building Beta",
           description: null,
           category: "BUILDING AMENITIES",
+          isAccessibilityFeature: true,
           sortOrder: 2,
         },
         {
@@ -283,6 +287,7 @@ describe("buildListingFeatureCategories", () => {
           label: "Building Alpha",
           description: null,
           category: "BUILDING AMENITIES",
+          isAccessibilityFeature: true,
           sortOrder: 1,
         },
         {
@@ -290,6 +295,7 @@ describe("buildListingFeatureCategories", () => {
           label: "Unit Alpha",
           description: null,
           category: "UNIT INTERIOR",
+          isAccessibilityFeature: true,
           sortOrder: 2,
         },
       ],

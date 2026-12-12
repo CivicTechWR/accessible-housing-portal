@@ -568,6 +568,7 @@ export const customListingFields = pgTable(
     helpText: text("help_text"),
     placeholder: text("placeholder"),
     isPublic: boolean("is_public").notNull(),
+    isAccessibilityFeature: boolean("is_accessibility_feature").notNull().default(false),
     isFilterable: boolean("is_filterable").notNull(),
     isRequired: boolean("is_required").notNull(),
     sortOrder: integer("sort_order").notNull(),

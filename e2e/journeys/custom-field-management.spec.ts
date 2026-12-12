@@ -21,6 +21,7 @@ async function createField(
     helpText: null,
     placeholder: null,
     publicOnly: true,
+    isAccessibilityFeature: false,
     filterableOnly: true,
     required: false,
     sortOrder: field.sortOrder,
