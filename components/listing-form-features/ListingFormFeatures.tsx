@@ -32,6 +32,7 @@ function FeatureSwitch({
   helpText,
   publicText,
   checked,
+  isAccessibilityFeature,
   onCheckedChange,
 }: {
   label: string;
@@ -39,6 +40,7 @@ function FeatureSwitch({
   /** The description navigators read on the listing, when it says more than the label. */
   publicText?: string;
   checked: boolean;
+  isAccessibilityFeature: boolean;
   onCheckedChange: (checked: boolean) => void;
 }) {
   const id = useId();
@@ -64,9 +66,9 @@ function FeatureSwitch({
     >
       <span className="min-w-0 flex-1 space-y-0.5">
         <span id={labelId} className="flex items-start gap-2 text-base font-medium">
-          {/* The accessibility mark makes the few features that are on easy to find among the
-              many that are off. The switch stays blue because it's the control. */}
-          {checked ? <AccessibilityMark size="sm" className="mt-0.5" /> : null}
+          {checked && isAccessibilityFeature ? (
+            <AccessibilityMark size="sm" className="mt-0.5" />
+          ) : null}
           {label}
         </span>
         {definition || quotesPublicText ? (
@@ -188,6 +190,7 @@ export function ListingFormFeatures({ control }: ListingFormFeaturesProps) {
                   ...selected,
                   {
                     category: group.groupLabel,
+                    isAccessibilityFeature: option.isAccessibilityFeature,
                     id: option.id,
                     name: option.label,
                     description: option.description ?? option.label,
@@ -246,6 +249,7 @@ export function ListingFormFeatures({ control }: ListingFormFeaturesProps) {
                               label={toSentenceCase(option.label)}
                               helpText={option.helpText}
                               publicText={option.description}
+                              isAccessibilityFeature={option.isAccessibilityFeature}
                               checked={selectedIds.has(option.id)}
                               onCheckedChange={(isOn) => setFeature(group, option, isOn)}
                             />

@@ -23,7 +23,7 @@ test("a user changes their password, which signs out their other devices", async
     const current = section.getByLabel("Current password");
     await waitForHydration(current);
     await current.fill(currentPassword);
-    await section.getByLabel("New password, 12 to 128 characters").fill(newPassword);
+    await section.getByLabel("New password", { exact: true }).fill(newPassword);
     await section.getByLabel("Confirm new password").fill(newPassword);
     await section.getByRole("button", { name: "Change password" }).click();
   };

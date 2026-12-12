@@ -224,6 +224,13 @@ export function FieldEditSheet({
 
               <SheetCheckbox
                 control={form.control}
+                name="isAccessibilityFeature"
+                label="Accessibility feature"
+                helpText={FIELD_HELP_TEXT.accessibility}
+                disabled={isSaving}
+              />
+              <SheetCheckbox
+                control={form.control}
                 name="filterableOnly"
                 label="Filterable"
                 helpText={FIELD_HELP_TEXT.filterable}
@@ -298,7 +305,7 @@ function SheetCheckbox({
   disabled,
 }: {
   control: SheetControl;
-  name: "filterableOnly" | "required";
+  name: "isAccessibilityFeature" | "filterableOnly" | "required";
   label: string;
   helpText: string;
   disabled: boolean;

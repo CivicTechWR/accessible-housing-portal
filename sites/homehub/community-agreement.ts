@@ -61,7 +61,7 @@ export const communityAgreement: Site["communityAgreement"] = {
           title: "Minimal data collection",
           body: "We respect your privacy and only collect the minimal personal information necessary to run the service.",
           link: {
-            text: "Read our Privacy Notice for details.",
+            text: "Read our privacy notice for details.",
             href: "/privacy-notice",
           },
         },

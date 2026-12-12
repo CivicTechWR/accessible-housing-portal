@@ -250,7 +250,7 @@ export function QuickFilterChips({
   "searchInputProps" | "filterButton" | "accessibilityFilter"
 > & {
   /** How many accessibility features are selected. */
-  accessibilityCount: number;
+  accessibilityCount?: number;
   onAccessibilityClick: () => void;
   /** Lets the filter sheet return focus to this chip when it closes. */
   accessibilityRef?: Ref<HTMLButtonElement>;
@@ -267,19 +267,21 @@ export function QuickFilterChips({
         className,
       )}
     >
-      <Button
-        ref={accessibilityRef}
-        variant="outline"
-        onClick={onAccessibilityClick}
-        aria-label={accessibilityLabel(accessibilityCount)}
-        className={cn(
-          "gap-1.5",
-          chipClassName,
-          accessibilityCount > 0 && accessibilityActiveClassName,
-        )}
-      >
-        <AccessibilityTriggerContent count={accessibilityCount} />
-      </Button>
+      {accessibilityCount !== undefined && (
+        <Button
+          ref={accessibilityRef}
+          variant="outline"
+          onClick={onAccessibilityClick}
+          aria-label={accessibilityLabel(accessibilityCount)}
+          className={cn(
+            "gap-1.5",
+            chipClassName,
+            accessibilityCount > 0 && accessibilityActiveClassName,
+          )}
+        >
+          <AccessibilityTriggerContent count={accessibilityCount} />
+        </Button>
+      )}
       <FilterPopover
         chip
         label="Price"

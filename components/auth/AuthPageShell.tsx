@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-import { siteConfig } from "@/lib/site-config";
+import { homeContent } from "@/sites/home";
 
 type AuthPageShellProps = {
   children: ReactNode;
@@ -52,7 +52,7 @@ function AuthSignPanel() {
       </div>
       <div className="px-10 pt-8 pb-10">
         <p className="text-[1.75rem] leading-[1.1] font-bold tracking-[-0.02em] text-balance">
-          Affordable, accessible rentals in {siteConfig.region}
+          {homeContent.hero.heading}
         </p>
         <p className="mt-3 text-base leading-relaxed text-white/90">
           For housing navigators and the providers who list with them. Invitation only.

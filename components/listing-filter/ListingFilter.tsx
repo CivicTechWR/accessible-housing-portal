@@ -10,7 +10,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
 export interface ListingFiltersProps {
-  dynamicGroups: DynamicFilterGroup[];
+  accessibilityGroups: DynamicFilterGroup[];
+  otherGroups: DynamicFilterGroup[];
   bedroomToggleProps: ToggleFieldProps;
   priceRangeProps: PriceRangeInputProps;
   bathroomToggleProps: ToggleFieldProps;
@@ -37,12 +38,13 @@ export function ListingFilters({
   getFeatureCheckboxProps,
   datePickerProps,
   clearFilters,
-  dynamicGroups,
+  accessibilityGroups,
+  otherGroups,
   showActions = true,
   initialSection,
   className,
 }: ListingFiltersProps) {
-  const accessibilityRef = useRef<HTMLDivElement>(null);
+  const accessibilityRef = useRef<HTMLElement>(null);
   const opensOnAccessibility = initialSection === "accessibility";
 
   useEffect(() => {
@@ -60,18 +62,28 @@ export function ListingFilters({
 
       <DatePicker {...datePickerProps} />
 
-      {dynamicGroups.length > 0 && (
-        <div ref={accessibilityRef} className="scroll-mt-4 space-y-1">
+      {accessibilityGroups.length > 0 && (
+        <section
+          aria-label="Accessibility features"
+          ref={accessibilityRef}
+          className="scroll-mt-4 space-y-1"
+        >
           <h3 className="flex items-center gap-2 text-sm font-medium">
             <AccessibilityMark size="sm" />
             Accessibility features
           </h3>
           <FeatureAccordion
-            groups={dynamicGroups}
+            groups={accessibilityGroups}
             getCheckboxProps={getFeatureCheckboxProps}
             defaultOpen={opensOnAccessibility}
           />
-        </div>
+        </section>
+      )}
+      {otherGroups.length > 0 && (
+        <section aria-label="Other features" className="space-y-1">
+          <h3 className="text-sm font-medium">Other features</h3>
+          <FeatureAccordion groups={otherGroups} getCheckboxProps={getFeatureCheckboxProps} />
+        </section>
       )}
 
       {showActions && (

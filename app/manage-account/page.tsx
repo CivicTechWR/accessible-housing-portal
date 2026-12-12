@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { countOwnedListings, findAccountDeletionBlocker } from "@/lib/accounts/account-deletion";
 import { getOptionalSession } from "@/lib/auth/session";
 import { AccountSecurity } from "@/components/auth/AccountSecurity";
+import { DeleteAccount } from "@/components/auth/DeleteAccount";
 import { AppPageShell, PageHeader, pageWidths } from "@/components/page-shell/AppPageShell";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +30,10 @@ export default async function ManageAccountPage() {
             </>
           }
         />
-        <AccountSecurity />
+        <div className="space-y-6 lg:space-y-10">
+          <AccountSecurity />
+          <DeleteAccount blocker={blocker} owned={owned} />
+        </div>
       </div>
     </AppPageShell>
   );

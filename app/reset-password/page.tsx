@@ -1,5 +1,5 @@
 import { Unlink01Icon } from "@hugeicons/core-free-icons";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
 import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AcceptInviteForm } from "@/components/auth/AcceptInviteForm";

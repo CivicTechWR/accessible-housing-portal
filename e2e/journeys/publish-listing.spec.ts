@@ -22,10 +22,10 @@ test("a partner publishes a listing with a photo and a searcher finds it", async
   });
 
   await test.step("The partner adds a photo with a caption", async () => {
-    await partner
-      .getByLabel("Images", { exact: true })
-      .setInputFiles("e2e/journeys/listing-photo.png");
-    await partner.getByRole("textbox", { name: "Write an image caption" }).fill(caption);
+    const fileChooser = partner.waitForEvent("filechooser");
+    await partner.getByRole("button", { name: "browse" }).click();
+    await (await fileChooser).setFiles("e2e/journeys/listing-photo.png");
+    await partner.getByRole("textbox", { name: "Caption for photo 1 of 1" }).fill(caption);
     await expect(partner.getByRole("img", { name: caption }).first()).toBeVisible();
   });
 
@@ -36,11 +36,11 @@ test("a partner publishes a listing with a photo and a searcher finds it", async
   await test.step("The searcher finds the listing on the listings page", async () => {
     await searcher.goto("/listings");
     const search = searcher.getByRole("searchbox", {
-      name: "Search city, address, or building",
+      name: "Search by city, address, or building",
     });
     await waitForHydration(search);
     await search.fill(listing.title);
-    await expect(searcher.getByText("1 listing found")).toBeVisible();
+    await expect(searcher.getByText("1 listing", { exact: true })).toBeVisible();
     // A photo that fails to load still takes up space, so check that the browser decoded it.
     await expect(
       searcher.getByRole("img", { name: `${listing.street}, Kitchener` }),
@@ -49,10 +49,14 @@ test("a partner publishes a listing with a photo and a searcher finds it", async
 
   await test.step("The searcher opens the listing and sees its details and photo", async () => {
     await searcher
-      .getByRole("link", { name: `View listing: ${listing.street}, Kitchener` })
+      .getByRole("link", { name: `View listing: ${listing.title} at ${listing.street}, Kitchener` })
       .click();
     await expect(searcher.getByRole("heading", { name: listing.title, exact: true })).toBeVisible();
-    await expect(searcher.getByRole("heading", { name: "$1,450/month" })).toBeVisible();
+    await expect(
+      searcher
+        .getByRole("complementary", { name: "Contact and applications" })
+        .getByText("$1,450/mo", { exact: true }),
+    ).toBeVisible();
     await expect(searcher.getByText(description)).toBeVisible();
 
     // The width of listing-photo.png, so this is the uploaded photo and not a placeholder.

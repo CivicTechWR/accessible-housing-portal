@@ -11,7 +11,7 @@ test("a user adds a passkey, signs in with it, and removes it", async ({ openPag
     await waitForHydration(accountMenu);
     await accountMenu.click();
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
-    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
 
     await page.goto("/sign-in?callbackUrl=/manage-account");
     const signIn = page.getByRole("button", { name: "Sign in with a passkey" });
@@ -21,10 +21,12 @@ test("a user adds a passkey, signs in with it, and removes it", async ({ openPag
 
   await test.step("The user adds a passkey from Manage account", async () => {
     await page.goto("/manage-account");
-    const name = passkeys.getByLabel("Passkey name");
-    await waitForHydration(name);
-    await name.fill("Work laptop");
-    await passkeys.getByRole("button", { name: "Add passkey" }).click();
+    // The first Add passkey asks for a name, and the second adds it.
+    const add = passkeys.getByRole("button", { name: "Add passkey" });
+    await waitForHydration(add);
+    await add.click();
+    await passkeys.getByLabel("Passkey name (optional)").fill("Work laptop");
+    await add.click();
     await expect(passkeys.getByText("Passkey added.")).toBeVisible();
     await expect(passkeys.getByRole("listitem").filter({ hasText: "Work laptop" })).toBeVisible();
   });
@@ -42,7 +44,7 @@ test("a user adds a passkey, signs in with it, and removes it", async ({ openPag
     await waitForHydration(remove);
     await remove.click();
     await expect(page.getByText("Passkey removed.")).toBeVisible();
-    await expect(passkeys.getByText("No passkeys added yet.")).toBeVisible();
+    await expect(passkeys.getByText("You haven't added a passkey yet.")).toBeVisible();
 
     // The device still holds the passkey, but the app no longer accepts it.
     await signOutAndUsePasskey();

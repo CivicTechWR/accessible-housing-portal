@@ -121,14 +121,18 @@ export function AdminInviteForm({ hasWelcomeEmail, onResult }: AdminInviteFormPr
           name="sendInviteEmail"
           defaultChecked
           disabled={pending}
-          aria-describedby="invite-send-email-hint"
+          aria-describedby={hasWelcomeEmail ? "invite-send-email-hint" : undefined}
           className="mt-0.5"
         />
         <div className="space-y-1">
-          <Label htmlFor="invite-send-email">Send onboarding emails</Label>
-          <p id="invite-send-email-hint" className="text-sm text-muted-foreground">
-            Navigators and providers receive a welcome email followed by their account invitation.
-          </p>
+          <Label htmlFor="invite-send-email">
+            {hasWelcomeEmail ? "Send onboarding emails" : "Send invitation email"}
+          </Label>
+          {hasWelcomeEmail && (
+            <p id="invite-send-email-hint" className="text-sm text-muted-foreground">
+              Everyone except admins receives a welcome email followed by their account invitation.
+            </p>
+          )}
         </div>
       </div>
       <Button type="submit" disabled={pending}>

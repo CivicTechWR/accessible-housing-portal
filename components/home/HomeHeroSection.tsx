@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { HomeExampleListing } from "@/components/home/HomeExampleListing";
 import { Button } from "@/components/ui/button";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
+import { homeContent } from "@/sites/home";
 
 /**
  * A full-width signage-blue band, like a wayfinding sign, with an example of what a listing looks
@@ -20,10 +21,10 @@ export function HomeHeroSection() {
             id="home-title"
             className="text-[1.875rem] leading-[1.1] font-bold tracking-[-0.03em] sm:text-[3.25rem] sm:leading-[1.05]"
           >
-            Affordable, accessible rentals in {siteConfig.region}
+            {homeContent.hero.heading}
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-white sm:mt-5 sm:text-xl">
-            Listings for housing navigators, with the accessibility details that matter.
+            {homeContent.hero.lead}
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row">
             <Button

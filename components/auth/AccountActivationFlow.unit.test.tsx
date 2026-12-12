@@ -34,21 +34,44 @@ it("requires both acknowledgements, then sends the accepted versions with the pa
   );
 
   expect(screen.getByText("Step 1 of 2: Community agreement")).toBeVisible();
-  expect(
-    screen.getByRole("heading", { name: "Community agreement and terms of use" }),
-  ).toBeVisible();
+  expect(screen.getByRole("heading", { name: communityAgreement.title })).toBeVisible();
   expect(screen.queryByLabelText("New password")).not.toBeInTheDocument();
 
-  const continueButton = screen.getByRole("button", { name: "Continue" });
-  const checkbox = screen.getByRole("checkbox", { name: "I agree to the community agreement" });
+  const privacyNoticeLinks = screen.getAllByRole("link", { name: /privacy notice/i });
+  expect(privacyNoticeLinks.length).toBeGreaterThan(0);
+  for (const link of privacyNoticeLinks) {
+    expect(link).toHaveAttribute("href", "/privacy-notice");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
 
-  // Continuing before agreeing explains what's missing and stays on the agreement.
+  const continueButton = screen.getByRole("button", { name: "Agree and continue" });
+  const agreementCheckbox = screen.getByRole("checkbox", {
+    name: `I have read and agree to the ${communityAgreement.title}.`,
+  });
+  // jsdom puts a space between the link and the full stop that browsers do not.
+  const privacyCheckbox = screen.getByRole("checkbox", {
+    name: /^I have read the privacy notice ?\.$/,
+  });
+
+  // Continuing with a box unticked explains what's missing, stays on the agreement, and moves
+  // focus to the first unticked box.
   fireEvent.click(continueButton);
-  expect(screen.getByRole("alert")).toHaveTextContent("Tick the box to agree before continuing.");
-  expect(checkbox).toHaveFocus();
+  expect(screen.getByRole("alert")).toHaveTextContent("Tick both boxes before continuing.");
+  expect(agreementCheckbox).toHaveFocus();
   expect(screen.queryByLabelText("New password")).not.toBeInTheDocument();
 
-  fireEvent.click(checkbox);
+  // Opening the notice must not count as acknowledging it.
+  fireEvent.click(screen.getByRole("link", { name: "privacy notice" }));
+  expect(privacyCheckbox).not.toBeChecked();
+
+  fireEvent.click(agreementCheckbox);
+  fireEvent.click(continueButton);
+  expect(screen.getByRole("alert")).toBeVisible();
+  expect(privacyCheckbox).toHaveFocus();
+  expect(screen.queryByLabelText("New password")).not.toBeInTheDocument();
+
+  fireEvent.click(privacyCheckbox);
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   fireEvent.click(continueButton);
 
@@ -56,7 +79,7 @@ it("requires both acknowledgements, then sends the accepted versions with the pa
   expect(screen.queryByText("Step 1 of 2: Community agreement")).not.toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Activate your account" })).toBeVisible();
   expect(screen.getByLabelText("New password")).toBeVisible();
-  expect(screen.queryByText("Community agreement and terms of use")).not.toBeInTheDocument();
+  expect(screen.queryByText(communityAgreement.title)).not.toBeInTheDocument();
   expect(authClient.resetPassword).not.toHaveBeenCalled();
 
   fireEvent.change(screen.getByLabelText("New password"), {
@@ -79,5 +102,5 @@ it("keeps password reset independent from the account activation steps", () => {
   render(<AcceptInviteForm token="reset-token" />);
 
   expect(screen.getByRole("heading", { name: "Reset your password" })).toBeVisible();
-  expect(screen.queryByText("Community agreement and terms of use")).not.toBeInTheDocument();
+  expect(screen.queryByText(communityAgreement.title)).not.toBeInTheDocument();
 });

@@ -108,7 +108,36 @@ function Price({ price, className }: { price: number; className?: string }) {
   );
 }
 
-function FeatureItem({ feature }: { feature: ListingFeature }) {
+function featureCategories(categories: ListingFeatureCategory[], accessibility: boolean) {
+  return categories
+    .map(({ categoryName, features }) => ({
+      categoryName,
+      features: features.filter((feature) => feature.isAccessibilityFeature === accessibility),
+    }))
+    .filter((category) => category.features.length > 0);
+}
+
+function FeatureList({ categories }: { categories: ListingFeatureCategory[] }) {
+  return (
+    <div className="space-y-6">
+      {categories.map((category) => (
+        <div key={category.categoryName}>
+          <h3 className="mb-3 text-[15px] font-semibold tracking-normal text-foreground">
+            {toSentenceCase(category.categoryName)}
+          </h3>
+          {/* Safari drops list semantics from a list without markers unless the role is set. */}
+          <ul role="list" className="divide-y">
+            {category.features.map((feature) => (
+              <FeatureItem key={feature.name} feature={feature} />
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FeatureItem({ feature }: { feature: ListingFeatureCategory["features"][number] }) {
   // The listings API sends a feature's name as its description when it has none.
   const featureDescription = feature.description.trim();
   const hasDescription = featureDescription !== "" && featureDescription !== feature.name;
@@ -160,23 +189,7 @@ function AccessibilityFeatures({ categories }: { categories: ListingFeatureCateg
       {count === 0 ? (
         <p className="text-base text-foreground">No accessibility features listed.</p>
       ) : (
-        <div className="space-y-6">
-          {categories
-            .filter((category) => category.features.length > 0)
-            .map((category) => (
-              <div key={category.categoryName}>
-                <h3 className="mb-3 text-[15px] font-semibold tracking-normal text-foreground">
-                  {toSentenceCase(category.categoryName)}
-                </h3>
-                {/* Safari drops list semantics from a list without markers unless the role is set. */}
-                <ul role="list" className="divide-y">
-                  {category.features.map((feature) => (
-                    <FeatureItem key={feature.name} feature={feature} />
-                  ))}
-                </ul>
-              </div>
-            ))}
-        </div>
+        <FeatureList categories={categories} />
       )}
     </section>
   );
@@ -285,6 +298,8 @@ export function ListingDetails({
 }: ListingDetailProps) {
   const address = buildAddress({ unitNumber, street1, street2, city, postalCode });
   const heading = title || address;
+  const accessibilityFeatures = featureCategories(features, true);
+  const otherFeatures = featureCategories(features, false);
   const trimmedDescription = description?.trim();
 
   const keyFacts = [
@@ -527,8 +542,14 @@ export function ListingDetails({
   const mainColumn = (
     <div className={cn("contents", twoColumns && "lg:flex lg:min-w-0 lg:flex-col")}>
       <div className="order-1">
-        <AccessibilityFeatures categories={features} />
+        <AccessibilityFeatures categories={accessibilityFeatures} />
       </div>
+
+      {otherFeatures.length > 0 && (
+        <Section id="listing-other-features" title="Other features" className="order-3">
+          <FeatureList categories={otherFeatures} />
+        </Section>
+      )}
 
       {trimmedDescription && (
         <Section id="listing-description" title="Description" className="order-3">

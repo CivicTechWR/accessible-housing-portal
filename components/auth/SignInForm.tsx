@@ -6,7 +6,8 @@ import { authClient } from "@/lib/auth-client";
 import { FingerPrintIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { AuthCard, AuthField } from "@/components/auth/AuthCard";
-import { siteConfig } from "@/lib/site-config";
+import { AlertBanner } from "@/components/ui/alert-banner";
+import { siteConfig } from "@/sites/config";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -133,6 +134,9 @@ export function SignInForm({ callbackUrl, accountDeleted }: SignInFormProps) {
           </>
         ) : (
           <>
+            {accountDeleted && (
+              <AlertBanner variant="success">Your account has been deleted.</AlertBanner>
+            )}
             <AuthField>
               <label htmlFor="email">Email</label>
               <Input

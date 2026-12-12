@@ -19,25 +19,29 @@ test("an admin invites a partner, who sets up the account and signs in", async (
     const name = adminPage.getByLabel("Name", { exact: true });
     await waitForHydration(name);
     await name.fill(invitee.fullName);
-    await adminPage.getByLabel("Invite email").fill(invitee.email);
+    await adminPage.getByLabel("Email", { exact: true }).fill(invitee.email);
     await adminPage.getByRole("combobox", { name: "Invite as" }).click();
-    await adminPage.getByRole("option", { name: "Housing Lister" }).click();
+    await adminPage.getByRole("option", { name: "Housing provider" }).click();
     await adminPage.getByRole("button", { name: "Create invitation" }).click();
     await expect(
       adminPage.getByText("Account invited. The invite email is queued for delivery."),
     ).toBeVisible();
   });
 
-  await test.step("The admin cannot make the account active before the invitee accepts", async () => {
+  await test.step("Until the invitee accepts, the admin sees an invitation and no user to manage", async () => {
     await adminPage.goto("/admin/users");
-    const manage = adminPage
-      .getByRole("row")
-      .filter({ hasText: invitee.email })
-      .getByRole("button", { name: "Manage" });
-    await waitForHydration(manage);
-    await manage.click();
-    const status = adminPage.getByRole("dialog", { name: "Manage user" }).getByLabel("Status");
-    await expect(status.locator("option")).toHaveText(["Invited", "Suspended", "Deactivated"]);
+    await expect(
+      adminPage
+        .getByRole("table", { name: "Invitations" })
+        .getByRole("row")
+        .filter({ hasText: invitee.email })
+        .getByText("Invited", { exact: true }),
+    ).toBeVisible();
+    // The account is managed, and made active, only from All users.
+    const search = adminPage.getByRole("searchbox", { name: "Search users" });
+    await waitForHydration(search);
+    await search.fill(invitee.email);
+    await expect(adminPage.getByText("No users match these filters.")).toBeVisible();
   });
 
   await test.step("The invitee opens the link in the email", async () => {
@@ -52,7 +56,7 @@ test("an admin invites a partner, who sets up the account and signs in", async (
     const agree = inviteePage.getByRole("checkbox", { name: /I have read and agree/ });
     await waitForHydration(agree);
     await agree.check();
-    await inviteePage.getByRole("checkbox", { name: /I have read the Privacy Notice/ }).check();
+    await inviteePage.getByRole("checkbox", { name: /I have read the privacy notice/ }).check();
     await inviteePage.getByRole("button", { name: "Agree and continue" }).click();
     await expect(inviteePage.getByText("Step 2 of 2: Account setup")).toBeVisible();
   });
@@ -65,7 +69,7 @@ test("an admin invites a partner, who sets up the account and signs in", async (
     );
     // Partners get My Listings but not the admin links, so the invitation's role was applied.
     await expect(inviteePage.getByRole("link", { name: "My Listings" })).toBeVisible();
-    await expect(inviteePage.getByRole("link", { name: "Manage Users" })).toHaveCount(0);
+    await expect(inviteePage.getByRole("link", { name: "Users", exact: true })).toHaveCount(0);
   });
 
   await test.step("The admin sees that the invitation was accepted", async () => {

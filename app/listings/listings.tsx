@@ -1,6 +1,9 @@
 "use client";
 
-import { DynamicFilterGroup } from "@/components/feature-accordian/FeatureAccordian";
+import {
+  type DynamicFilterGroup,
+  filterFeatureGroups,
+} from "@/components/feature-accordian/FeatureAccordian";
 import type { ListingFiltersProps } from "@/components/listing-filter/ListingFilter";
 import { useListingFilters } from "@/components/listing-filter/useListingFilter";
 import {
@@ -102,6 +105,11 @@ export default function ListingsDashboard({
     getFilterButtonProps,
     filters,
   } = useListingFilters();
+  const accessibilityGroups = filterFeatureGroups(dynamicGroups, true);
+  const otherGroups = filterFeatureGroups(dynamicGroups, false);
+  const accessibilityCount = accessibilityGroups
+    .flatMap((group) => group.options)
+    .filter((option) => filters.features.includes(option.id)).length;
   const filterButtonProps = {
     ...getFilterButtonProps(isFilterOpen, () => {
       setFilterSection(undefined);
@@ -148,9 +156,9 @@ export default function ListingsDashboard({
             bathroomToggleProps={bathroomToggleProps}
             filterButton={<FilterButton {...filterButtonProps} />}
             accessibilityFilter={{
-              groups: dynamicGroups,
+              groups: accessibilityGroups,
               getCheckboxProps: getFeatureCheckboxProps,
-              count: filters.features.length,
+              count: accessibilityCount,
             }}
           />
           <div className="ml-auto shrink-0 max-md:hidden">
@@ -165,7 +173,7 @@ export default function ListingsDashboard({
           priceRangeProps={priceRangeProps}
           bedroomToggleProps={bedroomToggleProps}
           bathroomToggleProps={bathroomToggleProps}
-          accessibilityCount={filters.features.length}
+          accessibilityCount={accessibilityGroups.length ? accessibilityCount : undefined}
           accessibilityRef={accessibilityChipRef}
           onAccessibilityClick={() => {
             setFilterSection("accessibility");
@@ -220,7 +228,7 @@ export default function ListingsDashboard({
               <LazyMapView
                 listings={listings}
                 highlightedId={highlightedId}
-                matchesAccessibilityFilter={filters.features.length > 0}
+                matchesAccessibilityFilter={accessibilityCount > 0}
               />
             )}
           </div>
@@ -269,7 +277,8 @@ export default function ListingsDashboard({
                   getFeatureCheckboxProps={getFeatureCheckboxProps}
                   datePickerProps={datePickerProps}
                   clearFilters={clearFilters}
-                  dynamicGroups={dynamicGroups}
+                  accessibilityGroups={accessibilityGroups}
+                  otherGroups={otherGroups}
                   showActions={false}
                   initialSection={filterSection}
                   className="max-w-none border-0"
@@ -309,7 +318,8 @@ export default function ListingsDashboard({
               getFeatureCheckboxProps={getFeatureCheckboxProps}
               datePickerProps={datePickerProps}
               clearFilters={clearFilters}
-              dynamicGroups={dynamicGroups}
+              accessibilityGroups={accessibilityGroups}
+              otherGroups={otherGroups}
               className="h-full max-w-none overflow-y-auto border-0 bg-background"
             />
           </aside>

@@ -33,7 +33,7 @@ export function AdminInvitePanel({
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
-          <AdminInviteForm onResult={handleInviteResult} />
+          <AdminInviteForm hasWelcomeEmail={hasWelcomeEmail} onResult={handleInviteResult} />
           <InviteResultBanner result={lastResult} />
         </CardContent>
       </Card>

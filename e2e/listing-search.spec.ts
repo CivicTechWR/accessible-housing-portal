@@ -11,19 +11,17 @@ const listingCount = (count: number) => `${count} listing${count === 1 ? "" : "s
 
 test("filters narrow the listings and Clear brings them all back", async ({ page, isMobile }) => {
   await page.goto("/listings");
-  await expect(page.getByText(`${listingCount(5)} found`)).toBeVisible();
+  await expect(page.getByText(listingCount(5), { exact: true })).toBeVisible();
 
   // Phones open a bottom sheet with its own Clear and a button that shows the live count.
-  const open = isMobile
-    ? page.getByRole("button", { name: "Filters", exact: true })
-    : page.getByRole("button", { name: /All Filters/ });
+  const open = page.getByRole("button", { name: "Filters", exact: true });
   const filters = isMobile
     ? page.getByRole("dialog", { name: "Filters" })
     : page.getByRole("complementary", { name: "Filters" });
   const expectCount = (count: number) =>
     isMobile
       ? expect(filters.getByRole("button", { name: `Show ${listingCount(count)}` })).toBeVisible()
-      : expect(page.getByText(`${listingCount(count)} found`)).toBeVisible();
+      : expect(page.getByText(listingCount(count), { exact: true })).toBeVisible();
   await waitForHydration(open);
   await open.click();
 
@@ -46,28 +44,45 @@ test("filters narrow the listings and Clear brings them all back", async ({ page
   await test.step("An accessibility feature narrows them again", async () => {
     await filters
       .getByRole("region", { name: "Accessibility features" })
-      .getByRole("button", { name: "Entry & Exterior" })
+      .getByRole("button", { name: "Entry & exterior" })
       .click();
-    await filters.getByRole("checkbox", { name: "Main Entrance is Barrier-Free" }).check();
+    await filters.getByRole("checkbox", { name: "Main entrance is barrier-free" }).check();
     await expectCount(2);
     if (isMobile) await filters.getByRole("button", { name: `Show ${listingCount(2)}` }).click();
-    await expect(page.getByText(`${listingCount(2)} found`)).toBeVisible();
+    await expect(page.getByText(listingCount(2), { exact: true })).toBeVisible();
   });
 });
 
-test("a map pin opens the listing's card, which links to its page", async ({ page }) => {
+test("a map pin opens the listing's card, which links to its page", async ({ page, isMobile }) => {
   await page.goto("/listings");
-  const mapView = page.getByRole("radio", { name: "Map", exact: true });
-  // A click before hydration does nothing, so retry until the view actually switches.
-  await expect(async () => {
-    await mapView.click();
-    await expect(mapView).toBeChecked({ timeout: 1_000 });
-  }).toPass();
+  if (isMobile) {
+    // Phones swap the list for the map with one floating button.
+    const showMap = page.getByRole("button", { name: "Show map" });
+    await waitForHydration(showMap);
+    await showMap.click();
+    await expect(page.getByRole("button", { name: "Show list" })).toBeVisible();
+  } else {
+    const mapView = page.getByRole("radio", { name: "Map", exact: true });
+    // A click before hydration does nothing, so retry until the view actually switches.
+    await expect(async () => {
+      await mapView.click();
+      await expect(mapView).toBeChecked({ timeout: 1_000 });
+    }).toPass();
+  }
 
   // The seeded pins sit close together, so use the keyboard rather than a click that could land
   // on a neighbouring pin.
   const pin = page.getByRole("button", { name: /^\$1,710 per month, / });
   const card = page.getByRole("dialog", { name: /^Listing at / });
+  // At the zoom that fits every listing, this pin shares a cluster with its neighbours, and how
+  // many depends on the screen width. Pressing a cluster zooms in to its listings, which can
+  // still leave a smaller cluster, so keep pressing until the pin shows.
+  const cluster = page.getByRole("button", { name: /^\d+ listings here\./ });
+  await expect(pin.or(cluster).first()).toBeVisible();
+  await expect(async () => {
+    if (!(await pin.isVisible())) await cluster.first().press("Enter", { timeout: 2_000 });
+    await expect(pin).toBeVisible({ timeout: 2_000 });
+  }).toPass();
   await pin.press("Enter");
   await expect(card).toBeFocused();
 
@@ -99,9 +114,15 @@ test("Apply asks before sending the searcher to the application site", async ({ 
   await leaving;
 });
 
-test("the photo lightbox moves between photos and closes back to the listing", async ({ page }) => {
+test("the photo lightbox moves between photos and closes back to the listing", async ({
+  page,
+  isMobile,
+}) => {
   await page.goto(`/listings/${E2E_SEEDED_LISTING_ID}`);
-  const open = page.getByRole("button", { name: "View image 1 of 3 larger" });
+  // Phones show the photos in a carousel, and wider screens in a grid.
+  const open = page.getByRole("button", {
+    name: isMobile ? "View image 1 of 3 larger" : "Open photo 1 of 3",
+  });
   await waitForHydration(open);
   await open.click();
 

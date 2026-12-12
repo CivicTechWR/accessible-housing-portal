@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-/** "recommended" is an empty section that listings should still fill in: accessibility. */
+/** The features section stays recommended until an accessibility feature is selected. */
 export type ListingFormSectionStatus = "complete" | "incomplete" | "optional" | "recommended";
 
 export type ListingFormSectionLink = {
@@ -210,8 +210,8 @@ function SectionMenu({
 
 /**
  * The form's sections, pinned above the form: where you are, and what's left to fill in. From sm
- * a strip of numbered steps with their progress in words underneath; an empty accessibility
- * section adds the yellow accessibility mark after its label. On phones a menu button and a
+ * a strip of numbered steps with their progress in words underneath; a section with no selected
+ * accessibility features adds the yellow accessibility mark after its label. On phones a menu button and a
  * progress bar take its place.
  */
 export function ListingFormSectionNav({ sections }: { sections: ListingFormSectionLink[] }) {

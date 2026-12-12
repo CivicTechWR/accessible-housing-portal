@@ -76,6 +76,7 @@ export const editFieldSheetSchema = z.object({
   category: z.string().trim().min(1, "Category is required."),
   appliesTo: z.enum(["building", "unit"]),
   publicOnly: z.boolean(),
+  isAccessibilityFeature: z.boolean(),
   filterableOnly: z.boolean(),
   required: z.boolean(),
 });
@@ -91,6 +92,7 @@ export function getEditFieldSheetValues(field: AdminCustomListingField): EditFie
     category: field.category,
     appliesTo: field.appliesTo,
     publicOnly: field.publicOnly,
+    isAccessibilityFeature: field.isAccessibilityFeature,
     filterableOnly: field.filterableOnly,
     required: field.required,
   };
@@ -107,6 +109,7 @@ export function toUpdateFieldPayload(
     category: getCanonicalCategoryValue(values.category, categories),
     appliesTo: values.appliesTo,
     publicOnly: values.publicOnly,
+    isAccessibilityFeature: values.isAccessibilityFeature,
     filterableOnly: values.filterableOnly,
     required: values.required,
   };

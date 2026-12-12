@@ -82,20 +82,15 @@ export type Site = {
   home: {
     /** `title` is the whole browser title. The page adds no site name to it. */
     metadata: { title: string; description: string };
-    hero: { heading: string; lead: string };
-    about: {
-      /** The page renders the site name in bold before this paragraph. */
-      paragraph: TextWithLinks;
-      aimsIntro: string;
-      aims: string[];
-    };
+    hero: { heading: string; lead: string; alt: string; exampleLocation: string };
+    features: { title: string; body: string }[];
     /** One block for each group the site serves. Links in a block open in a new tab. */
     audiences: HomeAudience[];
-    scope: { is: string[]; isNot: string[] };
+    scope: { is: string; isNot: string };
     access: { heading: string; body: string };
   };
 
-  /** `home-hero.webp`. The photo behind the landing page heading. */
+  /** `home-hero.webp`. The example listing photo on the landing page. */
   homeHero: StaticImageData;
 
   /** `privacy-notice.ts`. Built with `buildPrivacyNotice` from the site's deployment details. */

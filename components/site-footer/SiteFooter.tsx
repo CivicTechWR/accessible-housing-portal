@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { communityAgreement } from "@/sites/community-agreement";
 import { siteConfig } from "@/sites/config";
+import { homeContent } from "@/sites/home";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { ThemeToggle } from "@/components/theme-toggle/ThemeToggle";
@@ -9,7 +10,8 @@ import { ThemeToggle } from "@/components/theme-toggle/ThemeToggle";
 const siteMap = [
   { href: "/", label: "Home" },
   { href: "/listings", label: "Browse listings" },
-  { href: "/community-agreement", label: "Community agreement and terms of use" },
+  { href: "/community-agreement", label: communityAgreement.title },
+  { href: "/privacy-notice", label: "Privacy notice" },
 ];
 
 const linkClass =
@@ -32,7 +34,7 @@ export function SiteFooter({ className }: { className?: string }) {
             {siteConfig.name}
           </p>
           <p className="max-w-sm leading-relaxed text-muted-foreground">
-            Affordable, accessible rentals in {siteConfig.region}. Run by{" "}
+            {homeContent.hero.heading}. Run by{" "}
             <a
               href={siteConfig.operator.url}
               target="_blank"
@@ -43,7 +45,7 @@ export function SiteFooter({ className }: { className?: string }) {
             </a>{" "}
             and built by volunteers at{" "}
             <a
-              href={siteConfig.builder.url}
+              href="https://civictechwr.org/"
               target="_blank"
               rel="noopener noreferrer"
               className={cn(linkClass, "underline")}

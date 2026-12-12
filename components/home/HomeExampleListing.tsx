@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { homeHero } from "@/sites/home-hero";
+import { homeContent } from "@/sites/home";
 
 import { AccessibilityChips } from "@/components/listings-card/AccessibilityChips";
 import { formatRent, formatRooms, RENT_PERIOD } from "@/lib/listing-format";
@@ -16,8 +18,8 @@ export function HomeExampleListing() {
       <div className="relative aspect-[3/2]">
         {/* An AI-generated photo of a step-free entrance, matching the example's first feature. */}
         <Image
-          src="/home-hero-entrance.webp"
-          alt="A brick apartment building with a ramp and handrail leading to wide automatic doors"
+          src={homeHero}
+          alt={homeContent.hero.alt}
           fill
           preload
           sizes="(min-width: 1024px) 28rem, 100vw"
@@ -35,7 +37,9 @@ export function HomeExampleListing() {
           <span className="text-sm font-normal text-muted-foreground">{RENT_PERIOD}</span>
         </p>
         <p className="text-[0.9375rem] text-foreground/80">{formatRooms(1, 1, 620)}</p>
-        <p className="text-sm text-muted-foreground">King St W, Kitchener · Available now</p>
+        <p className="text-sm text-muted-foreground">
+          {homeContent.hero.exampleLocation} · Available now
+        </p>
         <AccessibilityChips features={exampleFeatures} className="pt-2" />
       </div>
       <figcaption className="sr-only">

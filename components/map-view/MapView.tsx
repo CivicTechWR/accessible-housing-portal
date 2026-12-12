@@ -17,7 +17,7 @@ import { Cancel01Icon, MinusSignIcon, PlusSignIcon } from "@hugeicons/core-free-
 import type { Listing } from "@/components/listing-card-list/ListingsCardList";
 import { Button } from "@/components/ui/button";
 import { formatRent } from "@/lib/listing-format";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/sites/config";
 import { cn } from "@/lib/utils";
 import { ListingsCard } from "../listings-card/ListingsCard";
 import { MAP_STYLE_URLS, applyMapStyleOverrides, foldAttribution } from "./mapStyle";

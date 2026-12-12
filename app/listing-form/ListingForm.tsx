@@ -346,7 +346,8 @@ function listingFormSections(values: ListingFormInput): ListingFormSectionLink[]
     };
   });
   const photoCount = values.images?.length ?? 0;
-  const featureCount = values.customFeatures?.length ?? 0;
+  const features = values.customFeatures ?? [];
+  const hasAccessibilityFeatures = features.some((feature) => feature.isAccessibilityFeature);
   const [detailsSection, ...otherCoreSections] = coreSections;
 
   return [
@@ -354,8 +355,8 @@ function listingFormSections(values: ListingFormInput): ListingFormSectionLink[]
     {
       id: listingFormSectionId("features"),
       label: "Features and accessibility",
-      meta: featureCount === 0 ? "Recommended" : `${featureCount} selected`,
-      status: featureCount === 0 ? "recommended" : "complete",
+      meta: features.length === 0 ? "Recommended" : `${features.length} selected`,
+      status: hasAccessibilityFeatures ? "complete" : "recommended",
     },
     ...otherCoreSections,
     {

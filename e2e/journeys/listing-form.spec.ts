@@ -15,22 +15,22 @@ test("a partner leaves a listing half done and picks it up again from My Listing
     const titleField = partner.getByLabel("Title *", { exact: true });
     await waitForHydration(titleField);
     await titleField.fill(title);
-    await partner.getByLabel("Monthly Rent ($) *").fill("1375");
-    await expect(partner.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible();
+    await partner.getByLabel("Monthly rent ($) *").fill("1375");
+    await expect(partner.getByRole("status").filter({ hasText: /^Draft saved/ })).toBeVisible();
   });
 
   await test.step("My Listings shows it as a draft that opens where they left off", async () => {
     await partner.goto("/my-listings");
-    // The cards on My Listings have no list, heading or landmark role to find them by (#652).
     const card = partner
-      .locator('[data-slot="card"]')
-      .filter({ has: partner.getByText(title, { exact: true }) });
+      .getByRole("list", { name: "Your listings" })
+      .getByRole("listitem")
+      .filter({ has: partner.getByRole("heading", { name: title, exact: true }) });
     await expect(card.getByText("Draft", { exact: true })).toBeVisible();
     await card.getByRole("link", { name: "Resume draft" }).click();
 
-    await expect(partner.getByRole("heading", { name: "Draft Listing" })).toBeVisible();
+    await expect(partner.getByRole("heading", { name: "Edit draft" })).toBeVisible();
     await expect(partner.getByLabel("Title *", { exact: true })).toHaveValue(title);
-    await expect(partner.getByLabel("Monthly Rent ($) *")).toHaveValue("1375");
+    await expect(partner.getByLabel("Monthly rent ($) *")).toHaveValue("1375");
   });
 });
 
@@ -41,14 +41,14 @@ test("publishing with details missing points to each one, then succeeds once the
   const listing = { title: `Nearly finished apartment ${id}`, street: `${id} Missing Street` };
   const partner = await openPageAs("partner");
   const city = partner.getByLabel("City *");
-  const phone = partner.getByLabel("Contact Phone *");
+  const phone = partner.getByLabel("Contact phone *");
 
   await test.step("Publishing without a city or phone number says what's missing", async () => {
     await partner.goto("/listing-form");
     await fillListingForm(partner, listing);
     await city.fill("");
     await phone.fill("");
-    await partner.getByRole("button", { name: "Publish Listing" }).click();
+    await partner.getByRole("button", { name: "Publish listing" }).click();
 
     await expect(partner.getByText("City is required")).toBeVisible();
     await expect(partner.getByText("Contact phone is required")).toBeVisible();
@@ -72,12 +72,14 @@ test("a partner adds two photos, removes one, and publishes with the other", asy
   const keptCaption = `Kept photo ${id}`;
   const photo = await readFile("e2e/journeys/listing-photo.png");
   const partner = await openPageAs("partner");
-  const captions = partner.getByRole("textbox", { name: "Write an image caption" });
+  const captions = partner.getByRole("textbox", { name: /^Caption for photo / });
 
   await test.step("The partner uploads two photos and captions them", async () => {
     await partner.goto("/listing-form");
     await fillListingForm(partner, listing);
-    await partner.getByLabel("Images", { exact: true }).setInputFiles([
+    // The Photos section is named by its heading too, so look inside it for the file input.
+    const photos = partner.getByRole("region", { name: "Photos" });
+    await photos.getByLabel("Photos", { exact: true }).setInputFiles([
       { name: "front.png", mimeType: "image/png", buffer: photo },
       { name: "kitchen.png", mimeType: "image/png", buffer: photo },
     ]);
@@ -87,7 +89,7 @@ test("a partner adds two photos, removes one, and publishes with the other", asy
   });
 
   await test.step("The partner removes the first photo", async () => {
-    const remove = partner.getByRole("button", { name: "Remove", exact: true });
+    const remove = partner.getByRole("button", { name: /^Remove Photo / });
     await expect(remove).toHaveCount(2);
     await remove.first().click();
     await expect(captions).toHaveCount(1);

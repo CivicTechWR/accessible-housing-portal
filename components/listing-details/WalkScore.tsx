@@ -4,7 +4,7 @@ import { ArrowUpRight01Icon, WalkingIcon } from "@hugeicons/core-free-icons";
 
 import type { WalkScoreResult } from "@/lib/walk-score/walk-score.client";
 
-export const WALK_SCORE_ATTRIBUTION_URL = "https://www.redfin.com/how-walk-score-works";
+import { WALK_SCORE_ATTRIBUTION_URL } from "@/lib/walk-score/attribution";
 
 const linkClassName = "text-primary-text underline-offset-4 hover:underline";
 

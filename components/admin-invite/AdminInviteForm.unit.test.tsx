@@ -5,6 +5,13 @@ import { AdminInviteForm } from "@/components/admin-invite/AdminInviteForm";
 
 jest.mock("@/app/admin/invite/actions", () => ({ sendAdminInviteAction: jest.fn() }));
 
+// Radix measures the checkbox when it renders inside a form. jsdom has no ResizeObserver.
+global.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 it("mentions the welcome email only when the site sends one", () => {
   const { rerender } = render(<AdminInviteForm hasWelcomeEmail onResult={() => {}} />);
 

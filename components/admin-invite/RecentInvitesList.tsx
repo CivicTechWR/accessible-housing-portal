@@ -1,4 +1,4 @@
-import verbiage from "@/content/verbiage.json";
+import verbiage from "@/components/admin-invite/verbiage.json";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyInviteLinkButton } from "@/components/admin-invite/CopyInviteLinkButton";

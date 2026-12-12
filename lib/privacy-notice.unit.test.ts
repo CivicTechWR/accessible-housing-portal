@@ -15,7 +15,7 @@ describe("buildPrivacyNotice", () => {
   it("builds a complete default notice from site config and a date without empty values", () => {
     const notice = buildPrivacyNotice(openSourceDefaultSite, { lastUpdated: "2026-06-01" });
 
-    expect(notice.title).toBe("Privacy Notice");
+    expect(notice.title).toBe("Privacy notice");
     expect(notice.subtitle).toBe("Accessible Housing Portal Platform");
     expect(notice.introduction).toContain("Accessible Housing Portal");
     expect(notice.introduction).toContain("Community Housing Network");

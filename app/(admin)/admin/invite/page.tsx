@@ -6,6 +6,7 @@ import { AdminInvitePanel } from "@/components/admin-invite/AdminInvitePanel";
 import { AppPageShell, PageHeader, pageWidths } from "@/components/page-shell/AppPageShell";
 import { BackLink } from "@/components/ui/back-link";
 import { getRecentAccountInvitesService } from "@/lib/accounts/account.service";
+import { welcomeEmailContent } from "@/sites/welcome-email";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -29,7 +30,11 @@ export default async function AdminInvitePage() {
             description={verbiage.adminInvite.subheading}
           />
         </div>
-        <AdminInvitePanel initialInvites={initialInvites} shouldHydrateInvites={false} />
+        <AdminInvitePanel
+          hasWelcomeEmail={welcomeEmailContent !== null}
+          initialInvites={initialInvites}
+          shouldHydrateInvites={false}
+        />
       </div>
     </AppPageShell>
   );

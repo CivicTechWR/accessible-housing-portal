@@ -2,8 +2,8 @@ import { Mail01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { Button } from "@/components/ui/button";
-import { homeContent } from "@/content/home";
-import { siteConfig } from "@/lib/site-config";
+import { homeContent } from "@/sites/home";
+import { siteConfig } from "@/sites/config";
 
 export function HomeContactSection() {
   return (
@@ -13,9 +13,9 @@ export function HomeContactSection() {
     >
       <div className="max-w-2xl">
         <h2 id="join-title" className="text-[1.75rem] sm:text-4xl">
-          Getting access
+          {homeContent.access.heading}
         </h2>
-        <p className="mt-3 text-[1.0625rem] leading-relaxed">{homeContent.access}</p>
+        <p className="mt-3 text-[1.0625rem] leading-relaxed">{homeContent.access.body}</p>
       </div>
       <div className="flex shrink-0 flex-col items-start gap-2 md:items-end">
         <Button asChild size="lg">
