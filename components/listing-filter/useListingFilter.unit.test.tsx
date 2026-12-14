@@ -43,7 +43,7 @@ describe("useListingFilters", () => {
     const { result } = renderFilters();
 
     expect(result.current.searchInputProps.value).toBe("");
-    expect(result.current.searchInputProps.placeholder).toBe("Search city, address, or building");
+    expect(result.current.searchInputProps.placeholder).toBe("City, address, or building");
   });
 
   describe("search box", () => {

@@ -51,7 +51,7 @@ for (const view of ["List", "Map", "Split"] as const) {
 // box mid-word ("Waterloo" became "aterloo"). The search now runs only when it's submitted.
 test("the search box keeps every character and searches on Enter", async ({ page }) => {
   await page.goto("/listings");
-  const searchBox = page.getByRole("searchbox", { name: /Search city, address, or building/ });
+  const searchBox = page.getByRole("searchbox", { name: /City, address, or building/ });
   // Typing before hydration is lost when React takes over the input.
   await waitForHydration(searchBox);
 
