@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   // Client components read the site's values, so the site is fixed when the app is built.
   env: { SITE: siteName },
   distDir: process.env.HOMEHUB_REVIEW === "true" ? ".next-review" : ".next",
+  outputFileTracingIncludes: {
+    "/listings/[id]": ["./data/neighbourhood/**"],
+  },
   turbopack: {
     root: __dirname,
   },
