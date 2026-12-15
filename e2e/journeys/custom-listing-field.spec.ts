@@ -51,7 +51,8 @@ test("an admin adds a listing field that partners fill in and searchers filter b
     await yes.click();
     await expect(yes).toBeChecked();
     await publishListing(partner, listing);
-    await expect(partner.getByRole("listitem").filter({ hasText: fieldLabel })).toBeVisible();
+    const other = partner.getByRole("region", { name: "Other features" });
+    await expect(other.getByRole("listitem").filter({ hasText: fieldLabel })).toBeVisible();
   });
 
   await test.step("The searcher filters by it and only that listing is left", async () => {
@@ -63,8 +64,9 @@ test("an admin adds a listing field that partners fill in and searchers filter b
     await waitForHydration(allFilters);
     await allFilters.click();
     const filters = searcher.getByRole("complementary", { name: "Filters" });
-    await filters.getByRole("button", { name: CATEGORY }).click();
-    await filters.getByRole("checkbox", { name: fieldLabel }).check();
+    const other = filters.getByRole("region", { name: "Other features" });
+    await other.getByRole("button", { name: CATEGORY }).click();
+    await other.getByRole("checkbox", { name: fieldLabel }).check();
 
     await expect(searcher.getByText("1 listing found")).toBeVisible();
     await expect(searcher.getByRole("link", { name: /^View listing:/ })).toHaveAccessibleName(

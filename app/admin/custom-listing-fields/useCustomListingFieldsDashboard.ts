@@ -541,6 +541,8 @@ export function useCustomListingFieldsDashboard(initialFields: AdminCustomListin
         void handleUpdateField(fieldId, { appliesTo }, false),
       onVisibilityChange: (fieldId: string, publicOnly: boolean) =>
         void handleUpdateField(fieldId, { publicOnly }, false),
+      onAccessibilityChange: (fieldId: string, isAccessibilityFeature: boolean) =>
+        void handleUpdateField(fieldId, { isAccessibilityFeature }, false),
       onFilterableChange: (fieldId: string, filterableOnly: boolean) =>
         void handleUpdateField(fieldId, { filterableOnly }, false),
       onRequiredChange: (fieldId: string, required: boolean) =>

@@ -16,14 +16,15 @@ export type SortKey =
   | "description"
   | "helpText"
   | "visibility"
+  | "accessibility"
   | "filterable"
   | "required";
 export type SortDirection = "asc" | "desc";
 
 export const TABLE_COLUMNS =
-  "grid-cols-[36px_48px_minmax(180px,1.1fr)_minmax(190px,1.15fr)_minmax(150px,0.85fr)_minmax(140px,0.8fr)_minmax(260px,1.35fr)_minmax(260px,1.35fr)_minmax(132px,0.7fr)_96px_96px_94px]";
+  "grid-cols-[36px_48px_minmax(180px,1.1fr)_minmax(190px,1.15fr)_minmax(150px,0.85fr)_minmax(140px,0.8fr)_minmax(260px,1.35fr)_minmax(260px,1.35fr)_minmax(132px,0.7fr)_140px_96px_96px_94px]";
 
-export const TABLE_MIN_WIDTH = "min-w-[1700px]";
+export const TABLE_MIN_WIDTH = "min-w-[1840px]";
 
 export const FIELD_HELP_TEXT = {
   label: "Human-readable field name shown to partners and renters.",
@@ -34,6 +35,8 @@ export const FIELD_HELP_TEXT = {
   description: "Public text shown to tenants and applicants.",
   helpText: "Partner guidance shown while creating listings.",
   visibility: "Controls whether renters can see the field.",
+  accessibility:
+    "Show this field as an accessibility feature on listing cards and in filters and details.",
   filterable: "Makes the field available in search filters.",
   required: "Marks whether listings should answer this field.",
 } satisfies Record<SortKey, string>;
@@ -251,6 +254,9 @@ export function sortVisibleFields(
         break;
       case "visibility":
         compare = Number(a.publicOnly) - Number(b.publicOnly);
+        break;
+      case "accessibility":
+        compare = Number(a.isAccessibilityFeature) - Number(b.isAccessibilityFeature);
         break;
       case "filterable":
         compare = Number(a.filterableOnly) - Number(b.filterableOnly);

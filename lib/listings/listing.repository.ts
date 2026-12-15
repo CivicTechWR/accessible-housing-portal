@@ -360,6 +360,7 @@ export async function findPublicBooleanFeatureDefinitions() {
       description: customListingFields.description,
       category: customListingFields.category,
       sortOrder: customListingFields.sortOrder,
+      isAccessibilityFeature: customListingFields.isAccessibilityFeature,
       isFilterable: customListingFields.isFilterable,
     })
     .from(customListingFields)

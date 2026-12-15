@@ -59,6 +59,7 @@ export function CustomListingFieldsTable({
   onTextChange,
   onApplicabilityChange,
   onVisibilityChange,
+  onAccessibilityChange,
   onFilterableChange,
   onRequiredChange,
 }: {
@@ -95,6 +96,7 @@ export function CustomListingFieldsTable({
   onTextChange: (fieldId: string, payload: UpdateCustomListingFieldInput) => Promise<void>;
   onApplicabilityChange: (fieldId: string, appliesTo: AdminCustomListingField["appliesTo"]) => void;
   onVisibilityChange: (fieldId: string, publicOnly: boolean) => void;
+  onAccessibilityChange: (fieldId: string, isAccessibilityFeature: boolean) => void;
   onFilterableChange: (fieldId: string, filterableOnly: boolean) => void;
   onRequiredChange: (fieldId: string, required: boolean) => void;
 }) {
@@ -259,6 +261,14 @@ export function CustomListingFieldsTable({
               onSort={onSort}
             />
             <SortHeader
+              label="Accessibility"
+              sortKey="accessibility"
+              helperText={FIELD_HELP_TEXT.accessibility}
+              activeSortKey={sortKey}
+              direction={sortDirection}
+              onSort={onSort}
+            />
+            <SortHeader
               label="Filterable"
               sortKey="filterable"
               helperText={FIELD_HELP_TEXT.filterable}
@@ -319,6 +329,9 @@ export function CustomListingFieldsTable({
                           }
                           onVisibilityChange={(publicOnly) =>
                             onVisibilityChange(field.id, publicOnly)
+                          }
+                          onAccessibilityChange={(isAccessibilityFeature) =>
+                            onAccessibilityChange(field.id, isAccessibilityFeature)
                           }
                           onFilterableChange={(filterableOnly) =>
                             onFilterableChange(field.id, filterableOnly)

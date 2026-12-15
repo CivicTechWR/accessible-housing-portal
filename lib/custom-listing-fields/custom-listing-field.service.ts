@@ -67,6 +67,7 @@ export async function getCustomListingFieldsService(
     group.options.push({
       id: row.key,
       label: row.label,
+      isAccessibilityFeature: row.isAccessibilityFeature,
       type: row.fieldType,
       description: row.description ?? undefined,
       helpText: row.helpText ?? undefined,

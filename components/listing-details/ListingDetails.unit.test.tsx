@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "@jest/globals";
 
 import { HOUSING_DEFINITIONS } from "@/shared/housing-definitions";
@@ -114,6 +114,27 @@ describe("ListingDetails rental details", () => {
 });
 
 describe("ListingDetails rental features", () => {
+  it("separates accessible and ordinary parking in the same category", () => {
+    render(
+      <ListingDetails
+        {...baseProps}
+        features={[
+          {
+            categoryName: "Entry",
+            features: [
+              { name: "Accessible parking", description: "", isAccessibilityFeature: true },
+              { name: "On-site parking", description: "", isAccessibilityFeature: false },
+            ],
+          },
+        ]}
+      />,
+    );
+    const access = within(screen.getByRole("region", { name: "Accessibility features" }));
+    const other = within(screen.getByRole("region", { name: "Other features" }));
+    expect(access.getByRole("listitem")).toHaveTextContent("Accessible parking");
+    expect(other.getByRole("listitem")).toHaveTextContent("On-site parking");
+  });
+
   it("shows each feature's description as text and omits it when there is none", () => {
     render(
       <ListingDetails
@@ -122,10 +143,18 @@ describe("ListingDetails rental features", () => {
           {
             categoryName: "Entry",
             features: [
-              { name: "Step-free entrance", description: "The main entrance has no steps." },
-              { name: "Custom feature", description: "" },
+              {
+                isAccessibilityFeature: true,
+                name: "Step-free entrance",
+                description: "The main entrance has no steps.",
+              },
+              { isAccessibilityFeature: true, name: "Custom feature", description: "" },
               // The listings API falls back to the name when a feature has no description.
-              { name: "Braille signage", description: "Braille signage" },
+              {
+                isAccessibilityFeature: true,
+                name: "Braille signage",
+                description: "Braille signage",
+              },
             ],
           },
         ]}

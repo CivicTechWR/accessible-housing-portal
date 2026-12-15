@@ -154,6 +154,7 @@ export function FieldRow({
   onTextChange,
   onApplicabilityChange,
   onVisibilityChange,
+  onAccessibilityChange,
   onFilterableChange,
   onRequiredChange,
 }: {
@@ -170,6 +171,7 @@ export function FieldRow({
   onTextChange: (payload: UpdateCustomListingFieldInput) => Promise<void>;
   onApplicabilityChange: (appliesTo: AdminCustomListingField["appliesTo"]) => void;
   onVisibilityChange: (publicOnly: boolean) => void;
+  onAccessibilityChange: (isAccessibilityFeature: boolean) => void;
   onFilterableChange: (filterableOnly: boolean) => void;
   onRequiredChange: (required: boolean) => void;
 }) {
@@ -304,6 +306,14 @@ export function FieldRow({
             <option value="internal">Internal</option>
           </select>
         </label>
+      </div>
+      <div className="px-4 py-3">
+        <Checkbox
+          aria-label={`Accessibility feature for ${field.label}`}
+          checked={field.isAccessibilityFeature}
+          disabled={isPending}
+          onCheckedChange={(checked) => onAccessibilityChange(checked === true)}
+        />
       </div>
       <div className="px-4 py-3">
         <Checkbox

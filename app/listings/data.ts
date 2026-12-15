@@ -17,6 +17,7 @@ export async function getListingsDashboardData(): Promise<ListingsDashboardData>
     groupLabel: group.groupLabel,
     options: group.options.map((option) => ({
       id: option.id,
+      isAccessibilityFeature: option.isAccessibilityFeature,
       label: option.label,
       type: "boolean" as const,
     })),

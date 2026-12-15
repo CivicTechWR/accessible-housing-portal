@@ -11,6 +11,7 @@ import { LabelledCheckbox } from "../labelled-checkbox/LabelledCheckbox";
 export interface FilterOption {
   id: string;
   label: string;
+  isAccessibilityFeature: boolean;
   type: "boolean";
 }
 
@@ -18,6 +19,15 @@ export interface DynamicFilterGroup {
   groupId: string;
   groupLabel: string;
   options: FilterOption[];
+}
+
+export function filterFeatureGroups(groups: DynamicFilterGroup[], accessibility: boolean) {
+  return groups
+    .map((group) => ({
+      ...group,
+      options: group.options.filter((option) => option.isAccessibilityFeature === accessibility),
+    }))
+    .filter((group) => group.options.length > 0);
 }
 
 export interface FeatureAccordionProps {

@@ -44,7 +44,10 @@ test("filters narrow the listings and Clear brings them all back", async ({ page
   });
 
   await test.step("An accessibility feature narrows them again", async () => {
-    await filters.getByRole("button", { name: "Entry & Exterior" }).click();
+    await filters
+      .getByRole("region", { name: "Accessibility features" })
+      .getByRole("button", { name: "Entry & Exterior" })
+      .click();
     await filters.getByRole("checkbox", { name: "Main Entrance is Barrier-Free" }).check();
     await expectCount(2);
     if (isMobile) await filters.getByRole("button", { name: `Show ${listingCount(2)}` }).click();

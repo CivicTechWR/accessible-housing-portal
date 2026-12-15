@@ -37,6 +37,7 @@ const baseField: Omit<AdminCustomListingField, "id"> = {
   helpText: null,
   placeholder: null,
   publicOnly: true,
+  isAccessibilityFeature: false,
   filterableOnly: true,
   required: false,
   sortOrder: 1,
@@ -186,6 +187,7 @@ describe("custom listing field dashboard utilities", () => {
       category: "BUILDING AMENITIES",
       appliesTo: "",
       publicOnly: true,
+      isAccessibilityFeature: false,
       filterableOnly: true,
       required: false,
     });
@@ -210,6 +212,7 @@ describe("custom listing field dashboard utilities", () => {
       appliesTo: "building",
       helpText: null,
       publicOnly: true,
+      isAccessibilityFeature: false,
       filterableOnly: true,
       required: false,
       options: null,

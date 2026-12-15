@@ -161,7 +161,9 @@ export function ListingsCard({
           )}
         </div>
 
-        {safeFeatures.length > 0 && (
+        {safeFeatures.length === 0 ? (
+          <p className="mt-3 text-xs text-muted-foreground">No accessibility info</p>
+        ) : (
           <div
             className={`mt-3 pt-3 border-t relative z-20 ${isHorizontal ? "hidden sm:block" : ""}`}
           >

@@ -103,6 +103,7 @@ describe("listing feature visibility with PostgreSQL", { skip: !testDatabaseUrl 
         category: "OTHER",
         appliesTo: "unit" as const,
         isPublic: key !== privateKey,
+        isAccessibilityFeature: true,
         isFilterable: key !== nonFilterableKey,
         isRequired: false,
         sortOrder: 0,
@@ -158,19 +159,37 @@ describe("listing feature visibility with PostgreSQL", { skip: !testDatabaseUrl 
       .set({ customFields: { ...stored.customFields, [privateKey]: true } })
       .where(eq(listings.id, listingId));
     const publicKeys = new Set([nonFilterableKey, filterableKey]);
+    // Reclassifying a saved field changes its placement, without editing the listing.
+    await db
+      .update(customListingFields)
+      .set({ isAccessibilityFeature: false })
+      .where(eq(customListingFields.key, filterableKey));
     const editor = await getListingEditorByIdService(listingId);
     assert.ok(editor.ok);
     assert.deepEqual(ids(editor.value.data.customFeatures), publicKeys);
+    assert.equal(
+      editor.value.data.customFeatures.find((field) => field.id === filterableKey)
+        ?.isAccessibilityFeature,
+      false,
+    );
     const details = await getListingByIdService(listingId);
     assert.ok(details.ok);
-    assert.deepEqual(ids(details.value.data.accessibilityFeatures), publicKeys);
+    assert.deepEqual(ids(details.value.data.accessibilityFeatures), new Set([nonFilterableKey]));
     assert.deepEqual(
       new Set(details.value.data.features.flatMap((group) => group.features.map((f) => f.name))),
       new Set([...publicKeys].map(labelFor)),
     );
     const summaries = await getListingsService({ location: title });
     assert.ok(summaries.ok);
-    assert.deepEqual(ids(summaries.value.data[0]?.accessibilityFeatures), publicKeys);
+    assert.deepEqual(
+      ids(summaries.value.data[0]?.accessibilityFeatures),
+      new Set([nonFilterableKey]),
+    );
+
+    await db
+      .update(customListingFields)
+      .set({ isAccessibilityFeature: true })
+      .where(eq(customListingFields.key, filterableKey));
 
     // Draft autosave sends partial patches.
     const draft = await createDraftListingService();
