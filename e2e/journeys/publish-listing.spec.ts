@@ -42,10 +42,11 @@ test("a partner publishes a listing with a photo and a searcher finds it", async
   await test.step("The searcher finds the listing on the listings page", async () => {
     await searcher.goto("/listings");
     const search = searcher.getByRole("searchbox", {
-      name: "Search city, address, or building",
+      name: "City, address, or building",
     });
     await waitForHydration(search);
     await search.fill(listing.title);
+    await search.press("Enter");
     await expect(searcher.getByText("1 listing found")).toBeVisible();
     // A photo that fails to load still takes up space, so check that the browser decoded it.
     await expect(

@@ -23,15 +23,19 @@ export function ListingsPanelHeader({
   sortOptionProps,
   isLoading = false,
 }: ListingsPanelHeaderProps) {
-  const summary = isLoading
-    ? "Updating listings..."
-    : isPartial
-      ? `Showing ${shown} of ${total} listings`
-      : `${total} listing${total !== 1 ? "s" : ""} found`;
+  const count = isPartial
+    ? `Showing ${shown} of ${total} listings`
+    : `${total} listing${total !== 1 ? "s" : ""} found`;
 
   return (
     <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b bg-background p-4 sm:flex-nowrap">
-      <span className="text-sm text-muted-foreground sm:mr-auto">{summary}</span>
+      <span className="text-sm text-muted-foreground sm:mr-auto">
+        {/* A live region, so screen readers hear the new count when a search or filter
+            finishes. It's empty while loading, so only the result is announced, not each
+            "Updating" in between. It must stay mounted for the change to be announced. */}
+        <span role="status">{isLoading ? "" : count}</span>
+        {isLoading && "Updating listings..."}
+      </span>
       <div className="min-w-0 flex-1 sm:flex-none">
         <SortOptionsComponent {...sortOptionProps} />
       </div>
