@@ -59,11 +59,13 @@ const payload = replaceListingSchema.parse({
 });
 
 // Mirrors the listing form: create a draft, then save the full listing over it.
-async function createPublishedListing(title: string) {
+async function createPublishedListing(title: string, address = payload.address) {
   const draft = await createDraftListingService();
   assert.ok(draft.ok);
   const listingId = draft.value.data.id;
-  assert.ok((await replaceListingByIdService({ listingId, payload: { ...payload, title } })).ok);
+  assert.ok(
+    (await replaceListingByIdService({ listingId, payload: { ...payload, title, address } })).ok,
+  );
   return listingId;
 }
 
@@ -141,6 +143,35 @@ describe("listing feature visibility with PostgreSQL", { skip: !testDatabaseUrl 
     } finally {
       await db.$client.end();
     }
+  });
+
+  it("maps a published address and removes the pin when the address no longer matches", async () => {
+    const title = `${fieldPrefix}_map`;
+    const listingId = await createPublishedListing(title, {
+      ...payload.address,
+      street: "200 King Street West",
+      city: "Kitchener",
+      postalCode: "N2G 4G7",
+    });
+    async function summary() {
+      const result = await getListingsService({ location: title });
+      assert.ok(result.ok);
+      const listing = result.value.data.find((row) => row.id === listingId);
+      assert.ok(listing);
+      return listing;
+    }
+    const mapped = await summary();
+    assert.ok(mapped.lat && Math.abs(mapped.lat - 43.45176) < 0.001);
+    assert.ok(mapped.lng && Math.abs(mapped.lng + 80.49242) < 0.001);
+
+    const edit = await patchListingByIdService({
+      listingId,
+      payload: { address: { street: "99999 Unknown Street" } },
+    });
+    assert.ok(edit.ok);
+    const unmapped = await summary();
+    assert.equal(unmapped.lat, undefined);
+    assert.equal(unmapped.lng, undefined);
   });
 
   it("keeps public values editable and displayed regardless of filterability", async () => {

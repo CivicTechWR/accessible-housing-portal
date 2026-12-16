@@ -7,6 +7,7 @@ import type { Ref } from "react";
 interface ListingsCardProps {
   id: string;
   title?: string;
+  unmapped?: boolean;
   accessibilityFeatures?: string[];
   price: number;
   address: string;
@@ -83,6 +84,7 @@ export function ListingsCard({
   sqft,
   imageUrl,
   timeAgo,
+  unmapped,
   variant = "vertical",
   href,
   onClick,
@@ -140,6 +142,7 @@ export function ListingsCard({
             <span className="text-sm font-normal text-muted-foreground">/mo</span>
           </div>
           <h3>{displayAddress}</h3>
+          {unmapped && <p className="text-sm text-muted-foreground">Not shown on map</p>}
           {title && <h4>{title}</h4>}
         </div>
 
