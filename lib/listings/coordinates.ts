@@ -26,10 +26,7 @@ export async function listingCoordinates(
   const city = address?.city ?? property.city;
   const province = address?.province ?? property.province;
   const changed =
-    street !== property.street1 ||
-    city !== property.city ||
-    province !== property.province ||
-    (address?.postalCode ?? property.postalCode) !== property.postalCode;
+    street !== property.street1 || city !== property.city || province !== property.province;
   const latitude = changed ? null : property.latitude;
   const longitude = changed ? null : property.longitude;
 

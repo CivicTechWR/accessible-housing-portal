@@ -1,13 +1,18 @@
 import { randomUUID } from "node:crypto";
 
 import { expect, test } from "../fixtures.ts";
-import { fillListingForm, publishListing, waitForHydration } from "./helpers.ts";
+import {
+  createPublishedListing,
+  fillListingForm,
+  publishListing,
+  waitForHydration,
+} from "./helpers.ts";
 
 test("a partner publishes a listing with a photo and a searcher finds it", async ({
   openPageAs,
 }) => {
   const id = randomUUID().slice(0, 8);
-  const listing = { title: `Garden apartment ${id}`, street: `${id} Published Street` };
+  const listing = { title: `Garden apartment ${id}`, street: "200 King Street West" };
   const caption = `Front of the building ${id}`;
   const description = "Ground floor unit beside the community garden.";
 
@@ -30,6 +35,7 @@ test("a partner publishes a listing with a photo and a searcher finds it", async
   });
 
   await test.step("The partner publishes the listing", async () => {
+    await expect(partner.getByText("Saved", { exact: true })).toBeVisible();
     await publishListing(partner, listing);
   });
 
@@ -47,6 +53,14 @@ test("a partner publishes a listing with a photo and a searcher finds it", async
     ).not.toHaveJSProperty("naturalWidth", 0);
   });
 
+  await test.step("The published address has a map pin", async () => {
+    await searcher.getByRole("radio", { name: "Map", exact: true }).click();
+    await expect(
+      searcher.getByRole("button", { name: `$1,450 per month, ${listing.street}, Kitchener` }),
+    ).toBeVisible();
+    await searcher.getByRole("radio", { name: "List", exact: true }).click();
+  });
+
   await test.step("The searcher opens the listing and sees its details and photo", async () => {
     await searcher
       .getByRole("link", { name: `View listing: ${listing.street}, Kitchener` })
@@ -61,4 +75,25 @@ test("a partner publishes a listing with a photo and a searcher finds it", async
       320,
     );
   });
+});
+
+test("an unmatched address is searchable and explained in both views", async ({ openPageAs }) => {
+  const title = `Unmapped ${randomUUID().slice(0, 8)}`;
+  await createPublishedListing(await openPageAs("partner"), {
+    title,
+    street: "99999 Unknown Street",
+  });
+  const searcher = await openPageAs("searcher");
+  await searcher.goto("/listings");
+  const search = searcher.getByRole("searchbox", { name: "Search city, address, or building" });
+  await waitForHydration(search);
+  await search.fill(title);
+  await expect(searcher.getByText("1 listing found")).toBeVisible();
+  await expect(searcher.getByText("Not shown on map")).toBeVisible();
+  await searcher.getByRole("radio", { name: "Map", exact: true }).click();
+  await expect(
+    searcher.getByText(
+      "Showing 0 of 1 listing on the map. Switch to List view to see listings without a pin.",
+    ),
+  ).toBeVisible();
 });

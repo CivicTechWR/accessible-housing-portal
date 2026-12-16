@@ -95,6 +95,10 @@ export default function ListingsDashboard({
       queryString: initialQueryString,
       updatedAt: initialDataUpdatedAt,
     });
+  const unmapped = useMemo(
+    () => listings.filter((listing) => listing.lat == null || listing.lng == null).length,
+    [listings],
+  );
   const displayModes = isSplitViewAvailable
     ? [
         { value: DisplayMode.MAP_LIST, label: "Split" },
@@ -164,11 +168,14 @@ export default function ListingsDashboard({
             ) : (
               <LazyMapView listings={listings} />
             )}
-            {/* Map view has no list header to show the count, so say here when pins are missing.
-                Bottom left stays clear of the attribution and the selected-listing card. */}
-            {displayMode === DisplayMode.MAP && isPartial ? (
-              <p className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-md bg-background/90 px-2 py-1 text-xs text-muted-foreground shadow-sm">
-                Showing {listings.length} of {total} listings
+            {displayMode === DisplayMode.MAP && (isPartial || unmapped > 0) ? (
+              <p
+                role="status"
+                className="pointer-events-none absolute bottom-3 left-3 right-3 z-10 w-fit rounded-md bg-background/90 px-2 py-1 text-xs text-muted-foreground shadow-sm"
+              >
+                Showing {listings.length - unmapped} of {total}{" "}
+                {total === 1 ? "listing" : "listings"} on the map.
+                {unmapped > 0 && " Switch to List view to see listings without a pin."}
               </p>
             ) : null}
           </div>
