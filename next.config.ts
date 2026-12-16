@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   env: { SITE: siteName },
   distDir: process.env.HOMEHUB_REVIEW === "true" ? ".next-review" : ".next",
   outputFileTracingIncludes: {
+    "/api/listings/*": [`./sites/${siteName}/addresses.json.gz`],
     "/listings/[id]": ["./data/neighbourhood/**"],
   },
   turbopack: {

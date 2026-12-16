@@ -49,6 +49,7 @@ export const ListingCardGallery = memo(function ListingCardGallery({
             id={listing.id}
             title={listing.title}
             accessibilityFeatures={listing.accessibilityFeatures?.map((feature) => feature.name)}
+            unmapped={listing.lat == null || listing.lng == null}
             price={listing.price}
             address={listing.address}
             city={listing.city}

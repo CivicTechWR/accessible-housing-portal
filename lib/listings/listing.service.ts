@@ -3,6 +3,7 @@ import "server-only";
 import { asc, desc, type SQL } from "drizzle-orm";
 
 import { listings, type ListingCustomFields } from "@/db/schema";
+import { listingCoordinates } from "./coordinates";
 import { formatListingAddress } from "@/lib/address";
 import type { getOptionalSession } from "@/lib/auth/session";
 import {
@@ -566,11 +567,11 @@ async function updateListingById<TPayload extends ListingMutationInput>(
         input.payload.address?.neighbourhood,
         listing.property.neighbourhood,
       ),
-      latitude: preserveWhenUndefined(input.payload.address?.latitude, listing.property.latitude),
-      longitude: preserveWhenUndefined(
-        input.payload.address?.longitude,
-        listing.property.longitude,
-      ),
+      ...(await listingCoordinates(
+        listing.property,
+        input.payload.address,
+        nextStatus === "published",
+      )),
       contactName: input.payload.contact?.name ?? listing.property.contactName,
       contactRole: preserveWhenUndefined(input.payload.contact?.role, listing.property.contactRole),
       contactEmail: input.payload.contact?.email ?? listing.property.contactEmail,
