@@ -55,6 +55,12 @@ const DEFAULT_RATE_LIMIT_DEFER_SECONDS = 2;
 export const MAX_EMAIL_JOB_DEFERRALS = 30;
 export const RESEND_WEBHOOK_RETENTION_CRON = "17 3 * * *";
 export const RESEND_WEBHOOK_RECONCILIATION_CRON = "*/5 * * * *";
+/**
+ * Only the schedules above add jobs to the webhook queues, so checking them at pg-boss's default
+ * of every two seconds is wasted work. A scheduled job starts up to this much later. The email
+ * queues keep the default because people wait for those messages.
+ */
+const SCHEDULED_QUEUE_WORK_OPTIONS = { batchSize: 1, pollingIntervalSeconds: 30 } as const;
 
 /** Stored as the completed job's output: the audit trail for the send. */
 export type EmailJobResult =
@@ -104,7 +110,7 @@ export async function startEmailWorker() {
       async (jobs) => await processDeadLetteredEmailJob(boss, jobs[0] as Job<EmailJobData>),
     );
 
-    await boss.work(RESEND_WEBHOOK_RETENTION_QUEUE, { batchSize: 1 }, async () => ({
+    await boss.work(RESEND_WEBHOOK_RETENTION_QUEUE, SCHEDULED_QUEUE_WORK_OPTIONS, async () => ({
       deleted: await pruneExpiredResendWebhookEvents(),
     }));
     await boss.schedule(RESEND_WEBHOOK_RETENTION_QUEUE, RESEND_WEBHOOK_RETENTION_CRON, null, {
@@ -113,10 +119,14 @@ export async function startEmailWorker() {
 
     // Retries are scheduled from stored attempt state after every sweep, so one missed by a
     // crash is scheduled by the next run without another webhook.
-    await boss.work(RESEND_WEBHOOK_RECONCILIATION_QUEUE, { batchSize: 1 }, async () => ({
-      events: await reconcileStoredResendWebhookEvents(),
-      inviteRetries: await scheduleInviteEmailRetries(),
-    }));
+    await boss.work(
+      RESEND_WEBHOOK_RECONCILIATION_QUEUE,
+      SCHEDULED_QUEUE_WORK_OPTIONS,
+      async () => ({
+        events: await reconcileStoredResendWebhookEvents(),
+        inviteRetries: await scheduleInviteEmailRetries(),
+      }),
+    );
     await boss.schedule(
       RESEND_WEBHOOK_RECONCILIATION_QUEUE,
       RESEND_WEBHOOK_RECONCILIATION_CRON,
