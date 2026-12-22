@@ -15,14 +15,12 @@ Triggers:
 
 Jobs:
 
-| Job                   | Commands                                                                                     |
-| --------------------- | -------------------------------------------------------------------------------------------- |
-| Supply Chain Lockfile | `npm ci`, `npm run lockfile:check`, `git diff --exit-code -- package.json package-lock.json` |
-| Lint                  | `npm ci`, `npm run lint`                                                                     |
-| Format Check          | `npm ci`, `npm run format:check`                                                             |
-| Tests                 | `npm ci`, `npm run test`, `npm run test:integration`                                         |
-| Build                 | `npm ci`, `npm run build`                                                                    |
-| Playwright E2E        | `npm ci`, `npx playwright install --only-shell chromium`, `npm run test:e2e`                 |
+| Job                       | Commands                                                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Lockfile, Lint and Format | `npm ci`, `npm run lockfile:check`, `git diff --exit-code -- package.json package-lock.json`, `npm run lint`, `npm run format:check` |
+| Tests                     | `npm ci`, `npm run test`, `npm run test:integration`                                                                                 |
+| Build                     | `npm ci`, `npm run build`                                                                                                            |
+| Playwright E2E            | `npm ci`, `npx playwright install --only-shell chromium`, `npm run test:e2e`                                                         |
 
 CI uses Node 26 with npm cache enabled.
 
