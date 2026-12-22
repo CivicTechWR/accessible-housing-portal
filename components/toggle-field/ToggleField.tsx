@@ -1,6 +1,6 @@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { ComponentProps } from "react";
+import { ComponentProps, useId } from "react";
 import { cn } from "@/lib/utils";
 
 export type ToggleFieldProps = {
@@ -37,18 +37,33 @@ export function ToggleField({
   groupClassName,
   itemClassName,
 }: ToggleFieldProps) {
+  const labelId = useId();
+  const descriptionId = useId();
+  const publicTextId = useId();
+  const describedByIds = [
+    description ? descriptionId : null,
+    publicText ? publicTextId : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <Field className={className}>
       {title && (
         <div className={cn("mb-1 grid gap-1.5 leading-none", titleWrapperClassName)}>
-          <FieldLabel className={cn("font-medium leading-none", labelClassName)}>
+          <FieldLabel id={labelId} className={cn("font-medium leading-none", labelClassName)}>
             {title}
           </FieldLabel>
           {description && (
-            <p className="text-sm text-foreground whitespace-pre-line">{description}</p>
+            <p id={descriptionId} className="text-sm text-foreground whitespace-pre-line">
+              {description}
+            </p>
           )}
           {publicText && (
-            <blockquote className="text-xs leading-snug text-foreground/75 whitespace-pre-line before:content-['“'] after:content-['”']">
+            <blockquote
+              id={publicTextId}
+              className="text-xs leading-snug text-foreground/75 whitespace-pre-line before:content-['“'] after:content-['”']"
+            >
               {publicText}
             </blockquote>
           )}
@@ -58,6 +73,8 @@ export function ToggleField({
         type="single"
         variant={variant}
         value={value ?? ""}
+        aria-labelledby={title ? labelId : undefined}
+        aria-describedby={title && describedByIds ? describedByIds : undefined}
         onValueChange={(val) => {
           if (val) {
             onValueChange(val);
