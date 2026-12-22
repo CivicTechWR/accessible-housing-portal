@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import type { ReactNode } from "react";
 
 import ListingForm from "./ListingForm";
@@ -52,6 +52,20 @@ function Wrapper({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
+// Autosave waits 800ms and a failed save waits 5s before it is tried again. Fake timers skip those
+// waits. `waitFor` and `findBy*` advance them on their own.
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+async function advance(ms: number) {
+  await act(() => jest.advanceTimersByTimeAsync(ms));
+}
+
 describe("ListingForm hydration", () => {
   beforeEach(() => {
     global.fetch = jest.fn(async (input: unknown) =>
@@ -73,7 +87,7 @@ describe("ListingForm hydration", () => {
 
     // The hidden native select Radix renders for form participation re-emits its
     // pre-hydration value once the options register, so hold past that echo.
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await advance(100);
 
     expect(buildingType()?.textContent).toBe("Apartment");
     expect(buildingType()?.hasAttribute("data-placeholder")).toBe(false);
@@ -171,20 +185,20 @@ describe("ListingForm hydration", () => {
     const wrapper = ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     );
-    const findTitle = () =>
-      screen.findByRole("textbox", { name: (name) => name.startsWith("Title") });
+    const getTitle = () =>
+      screen.getByRole("textbox", { name: (name) => name.startsWith("Title") });
 
     const firstVisit = render(<ListingForm listingId={LISTING_ID} />, { wrapper });
-    await waitFor(async () => expect(await findTitle()).toHaveValue("123 Main St Apartments"));
+    await waitFor(() => expect(getTitle()).toHaveValue("123 Main St Apartments"));
     firstVisit.unmount();
     // Navigation always yields before the form mounts again; the cache is dropped in that gap.
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await advance(0);
 
     // Renamed from another device or tab while this one was elsewhere in the app.
     savedTitle = "Renamed elsewhere";
     render(<ListingForm listingId={LISTING_ID} />, { wrapper });
 
-    await waitFor(async () => expect(await findTitle()).toHaveValue("Renamed elsewhere"));
+    await waitFor(() => expect(getTitle()).toHaveValue("Renamed elsewhere"));
   });
 
   it("keeps a draft's in-progress edits when the autosave refetch returns", async () => {
@@ -266,7 +280,7 @@ describe("ListingForm hydration", () => {
     await waitFor(() => expect(title).toBeValid());
     await waitFor(() => expect(editorRequests).toBe(2), { timeout: 3000 });
     // Let the refetched listing reach the form before the next edit.
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await advance(50);
 
     fireEvent.change(city, { target: { value: "Waterloo" } });
     await waitFor(() => expect(city).toBeValid());
@@ -310,7 +324,7 @@ describe("ListingForm autosave status", () => {
       timeout: 3000,
     });
     // Well past the save and the refetch it triggers.
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await advance(500);
     expect(screen.getByRole("status")).toHaveTextContent("Saved");
 
     fireEvent.change(screen.getByRole("textbox", { name: (name) => name.startsWith("Title") }), {
@@ -341,7 +355,7 @@ describe("ListingForm autosave status", () => {
       { timeout: 3000 },
     );
     // Longer than the autosave delay, so an immediate retry would have started.
-    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await advance(1200);
     expect(screen.getByRole("status")).toHaveTextContent("Not saved. Server unavailable.");
     expect(patches).toHaveLength(1);
 
@@ -490,7 +504,7 @@ describe("ListingForm publishing", () => {
     expect(publish).toBeEnabled();
     fireEvent.click(publish);
     // The publish waits for the save that is in flight.
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await advance(200);
     expect(requests).toEqual(["PATCH started"]);
 
     releasePatch();
@@ -524,7 +538,7 @@ describe("ListingForm publishing", () => {
     await waitFor(() => expect(requests).toEqual(["PUT"]), { timeout: 3000 });
 
     // The listing page has not replaced the form yet. Longer than the autosave delay.
-    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await advance(1200);
     expect(requests).toEqual(["PUT"]);
   });
 });
