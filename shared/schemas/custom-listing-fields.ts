@@ -40,6 +40,7 @@ export const adminCustomListingFieldQuerySchema = z.object({
 export const customListingFieldDefinitionSchema = z.object({
   id: z.string(),
   label: z.string(),
+  isAccessibilityFeature: z.boolean(),
   type: customListingFieldTypeSchema,
   description: z.string().optional(),
   helpText: z.string().optional(),
@@ -62,6 +63,7 @@ export const adminCustomListingFieldSchema = z.object({
   key: nonEmptyString,
   label: nonEmptyString,
   description: z.string().trim().optional().nullable(),
+  isAccessibilityFeature: z.boolean(),
   type: customListingFieldTypeSchema,
   category: nonEmptyString,
   appliesTo: customListingFieldApplicabilitySchema,
@@ -88,6 +90,7 @@ const customListingFieldMutationSchema = z.object({
   key: customListingFieldKeySchema,
   label: nonEmptyString,
   description: z.string().trim().nullable().optional(),
+  isAccessibilityFeature: z.boolean(),
   type: customListingFieldTypeSchema,
   category: nonEmptyString,
   appliesTo: customListingFieldApplicabilitySchema,
@@ -100,7 +103,9 @@ const customListingFieldMutationSchema = z.object({
   options: z.array(customListingFieldSelectableOptionSchema).nullable().optional(),
 });
 
-export const createCustomListingFieldSchema = customListingFieldMutationSchema;
+export const createCustomListingFieldSchema = customListingFieldMutationSchema.extend({
+  isAccessibilityFeature: z.boolean().default(false),
+});
 export const updateCustomListingFieldSchema = customListingFieldMutationSchema
   .partial()
   .refine((value) => Object.keys(value).length > 0, {

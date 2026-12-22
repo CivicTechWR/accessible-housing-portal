@@ -18,6 +18,7 @@ export const createFieldDialogSchema = z.object({
   }),
   helpText: z.string(),
   publicOnly: z.boolean(),
+  isAccessibilityFeature: z.boolean(),
   filterableOnly: z.boolean(),
   required: z.boolean(),
 });
@@ -34,6 +35,7 @@ export function getDefaultCreateFieldDialogValues(state: FieldDialogState): Crea
     appliesTo: "",
     helpText: "",
     publicOnly: true,
+    isAccessibilityFeature: false,
     filterableOnly: true,
     required: false,
   };
@@ -56,6 +58,7 @@ export function toCreateFieldDialogPayload(
     appliesTo: values.appliesTo,
     helpText: nullableTrim(values.helpText),
     publicOnly: values.publicOnly,
+    isAccessibilityFeature: values.isAccessibilityFeature,
     filterableOnly: values.filterableOnly,
     required: values.required,
     options: null,

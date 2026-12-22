@@ -190,11 +190,13 @@ Built-in listing fields are persisted in normalized columns on `listings` or `pr
 - application URL and contact fields, including an optional free-text contact role
 - property name and address fields
 
-`lib/listings/store.ts` maps selected admin-configured accessibility features into `listings.custom_fields`. Current authoring writes selected public boolean feature definitions as boolean keys where `custom_fields[definition.key]` is `true`.
+`lib/listings/store.ts` saves each selected public boolean field as `custom_fields[definition.key] = true` on the listing.
+
+Admins can mark individual fields as accessibility features, even within a mixed category. Only those fields appear in `accessibilityFeatures` on search results and listing details. The grouped `features` array includes both kinds. Details, previews and filters use `isAccessibilityFeature` to separate them. New fields default to Other features. Changing the flag leaves saved selections intact.
 
 Public boolean fields are available for authoring and display regardless of `is_filterable`. Turning filterability off preserves saved values in the editor, listing details, and feature displays. Search filter options and the server-side `features` filter both require `is_filterable = true`. Non-public definitions are excluded from public listing responses.
 
-Update payloads send selected features through `accessibilityFeatureIds`, a list of field-definition keys, and the unit details through a single `unit` object. Form update/autosave payloads use explicit `null` when an author clears nullable listing data, including description, second address line, square footage, unit number, heating type, deposit information, and application URL. Full-form replacements require each of those form-owned fields as a value or `null`. The update API applies the same contract to availability date, neighbourhood, and coordinates while preserving omitted server-managed neighbourhood and coordinate data. New listings published without an availability date retain the available-today default.
+Update payloads send all selected public boolean keys through `accessibilityFeatureIds` and the unit details through a single `unit` object. Form update/autosave payloads use explicit `null` when an author clears nullable listing data, including description, second address line, square footage, unit number, heating type, deposit information, and application URL. Full-form replacements require each of those form-owned fields as a value or `null`. The update API applies the same contract to availability date, neighbourhood, and coordinates while preserving omitted server-managed neighbourhood and coordinate data. New listings published without an availability date retain the available-today default.
 
 Primary heating type is optional and appears beside included utilities in the form, detail preview, and listing details. It describes the unit's main heating system independently of whether heat is included in rent. Blank values remain unspecified; "Not sure" is an explicit answer. Duplication copies heating type with unit details and clears it for building-only copies.
 

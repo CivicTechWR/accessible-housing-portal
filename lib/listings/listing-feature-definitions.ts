@@ -3,5 +3,6 @@ export type ListingFeatureDefinition = {
   label: string;
   description: string | null;
   category: string;
+  isAccessibilityFeature: boolean;
   sortOrder: number;
 };
