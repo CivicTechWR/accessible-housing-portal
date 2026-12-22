@@ -487,7 +487,6 @@ export const listings = pgTable(
     index("listings_monthly_rent_cents_idx").on(table.monthlyRentCents),
     index("listings_bedrooms_bathrooms_idx").on(table.bedrooms, table.bathrooms),
     index("listings_available_on_idx").on(table.availableOn),
-    index("listings_custom_fields_gin_idx").using("gin", table.customFields),
     check("listings_square_feet_positive", sql`${table.squareFeet} > 0`),
   ],
 );
