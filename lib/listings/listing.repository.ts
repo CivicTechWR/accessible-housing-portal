@@ -1,7 +1,5 @@
 import "server-only";
 
-import type { HeatingType } from "@/shared/heating-type";
-
 import { and, asc, desc, eq, inArray, notInArray, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -11,9 +9,6 @@ import {
   listings,
   properties,
   type ListingCustomFields,
-  type ListingBuildingType,
-  type ListingStatus,
-  type UtilityIncluded,
 } from "@/db/schema";
 import { buildDuplicateListingPlan, DEFAULT_PROPERTY_COUNTRY } from "@/lib/listings/store";
 import type {
@@ -22,83 +17,7 @@ import type {
   ListingMutationInput,
 } from "@/shared/schemas/listings";
 
-export type ListingSummaryRow = {
-  id: string;
-  monthlyRentCents: number;
-  bedrooms: number;
-  bathrooms: number;
-  squareFeet: number | null;
-  customFields: ListingCustomFields;
-  unitNumber: string | null;
-  publishedAt: Date | null;
-  createdAt: Date;
-  street1: string;
-  city: string;
-  latitude: number | null;
-  longitude: number | null;
-};
-
-export type ListingRecord = {
-  id: string;
-  title: string;
-  description: string | null;
-  status: ListingStatus;
-  unitNumber: string | null;
-  buildingType: ListingBuildingType | null;
-  bedrooms: number;
-  bathrooms: number;
-  squareFeet: number | null;
-  monthlyRentCents: number;
-  availableOn: string | null;
-  leaseTermMonths: number | null;
-  heatingType: HeatingType | null;
-  utilitiesIncluded: UtilityIncluded[];
-  maxIncomeCents: number | null;
-  depositInfo: string | null;
-  applicationUrl: string | null;
-  applicationEmail: string | null;
-  applicationPhone: string | null;
-  applicationInstructions: string | null;
-  customFields: ListingCustomFields;
-  publishedAt: Date | null;
-  archivedAt: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
-  property: {
-    id: string;
-    ownerUserId: string;
-    name: string;
-    street1: string;
-    street2: string | null;
-    city: string;
-    province: string;
-    postalCode: string;
-    neighbourhood: string | null;
-    latitude: number | null;
-    longitude: number | null;
-    contactName: string | null;
-    contactRole: string | null;
-    contactEmail: string | null;
-    contactPhone: string | null;
-  };
-};
-
-export type OwnerListingRow = {
-  id: string;
-  title: string;
-  status: ListingStatus;
-  monthlyRentCents: number;
-  bedrooms: number;
-  bathrooms: number;
-  squareFeet: number | null;
-  customFields: ListingCustomFields;
-  unitNumber: string | null;
-  publishedAt: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
-  street1: string;
-  city: string;
-};
+export type ListingRecord = NonNullable<Awaited<ReturnType<typeof findListingRecordById>>>;
 
 export async function findListingSummaries(input: {
   where?: SQL<unknown>;
@@ -154,19 +73,10 @@ export async function findListingSummaries(input: {
           .orderBy(asc(listingImages.sortOrder))
       : [];
 
-  return {
-    total,
-    rows: rows.map((row) => ({
-      ...row,
-      customFields: row.customFields as ListingCustomFields,
-    })),
-    imageRows,
-  };
+  return { total, rows, imageRows };
 }
 
-export async function findListingRecordById(
-  listingId: ListingIdParam,
-): Promise<ListingRecord | null> {
+export async function findListingRecordById(listingId: ListingIdParam) {
   const [listing] = await db
     .select({
       id: listings.id,
@@ -217,12 +127,7 @@ export async function findListingRecordById(
     .where(eq(listings.id, listingId))
     .limit(1);
 
-  return listing
-    ? {
-        ...listing,
-        customFields: listing.customFields as ListingCustomFields,
-      }
-    : null;
+  return listing ?? null;
 }
 
 export async function findListingImagesByListingId(listingId: ListingIdParam) {
@@ -493,7 +398,7 @@ export async function duplicateListingGraph(input: {
   });
 }
 
-export async function findOwnerListings(ownerUserId: string): Promise<OwnerListingRow[]> {
+export async function findOwnerListings(ownerUserId: string) {
   return db
     .select({
       id: listings.id,
@@ -514,109 +419,27 @@ export async function findOwnerListings(ownerUserId: string): Promise<OwnerListi
     .from(listings)
     .innerJoin(properties, eq(listings.propertyId, properties.id))
     .where(eq(properties.ownerUserId, ownerUserId))
-    .orderBy(desc(listings.updatedAt), desc(listings.createdAt))
-    .then((rows) =>
-      rows.map((row) => ({
-        ...row,
-        customFields: row.customFields as ListingCustomFields,
-      })),
-    );
+    .orderBy(desc(listings.updatedAt), desc(listings.createdAt));
 }
 
 export async function updateListingGraph(input: {
   actorUserId: string;
   listingId: ListingIdParam;
   propertyId: string;
-  property: {
-    name: string;
-    street1: string;
-    street2: string | null;
-    city: string;
-    province: string;
-    postalCode: string;
-    neighbourhood: string | null;
-    latitude: number | null;
-    longitude: number | null;
-    contactName: string | null;
-    contactRole: string | null;
-    contactEmail: string | null;
-    contactPhone: string | null;
-  };
-  listing: {
-    title: string;
-    description: string | null;
-    status: ListingStatus;
-    unitNumber: string | null;
-    buildingType: ListingBuildingType | null;
-    bedrooms: number;
-    bathrooms: number;
-    squareFeet: number | null;
-    monthlyRentCents: number;
-    availableOn: string | null;
-    leaseTermMonths: number | null;
-    heatingType: HeatingType | null;
-    utilitiesIncluded: UtilityIncluded[];
-    maxIncomeCents: number | null;
-    depositInfo: string | null;
-    applicationUrl: string | null;
-    applicationEmail: string | null;
-    applicationPhone: string | null;
-    applicationInstructions: string | null;
-    customFields: ListingCustomFields;
-    publishedAt: Date | null;
-    archivedAt: Date | null;
-  };
+  property: Omit<ListingRecord["property"], "id" | "ownerUserId">;
+  listing: Omit<ListingRecord, "id" | "createdAt" | "updatedAt" | "property">;
   images?: NonNullable<ListingMutationInput["images"]>;
   imageAltTextBase: string;
 }) {
   await db.transaction(async (tx) => {
     await tx
       .update(properties)
-      .set({
-        name: input.property.name,
-        street1: input.property.street1,
-        street2: input.property.street2,
-        city: input.property.city,
-        province: input.property.province,
-        postalCode: input.property.postalCode,
-        neighbourhood: input.property.neighbourhood,
-        latitude: input.property.latitude,
-        longitude: input.property.longitude,
-        contactName: input.property.contactName,
-        contactRole: input.property.contactRole,
-        contactEmail: input.property.contactEmail,
-        contactPhone: input.property.contactPhone,
-        updatedByUserId: input.actorUserId,
-      })
+      .set({ ...input.property, updatedByUserId: input.actorUserId })
       .where(eq(properties.id, input.propertyId));
 
     await tx
       .update(listings)
-      .set({
-        title: input.listing.title,
-        description: input.listing.description,
-        status: input.listing.status,
-        unitNumber: input.listing.unitNumber,
-        buildingType: input.listing.buildingType,
-        bedrooms: input.listing.bedrooms,
-        bathrooms: input.listing.bathrooms,
-        squareFeet: input.listing.squareFeet,
-        monthlyRentCents: input.listing.monthlyRentCents,
-        availableOn: input.listing.availableOn,
-        leaseTermMonths: input.listing.leaseTermMonths,
-        heatingType: input.listing.heatingType,
-        utilitiesIncluded: input.listing.utilitiesIncluded,
-        maxIncomeCents: input.listing.maxIncomeCents,
-        depositInfo: input.listing.depositInfo,
-        applicationUrl: input.listing.applicationUrl,
-        applicationEmail: input.listing.applicationEmail,
-        applicationPhone: input.listing.applicationPhone,
-        applicationInstructions: input.listing.applicationInstructions,
-        customFields: input.listing.customFields,
-        updatedByUserId: input.actorUserId,
-        publishedAt: input.listing.publishedAt,
-        archivedAt: input.listing.archivedAt,
-      })
+      .set({ ...input.listing, updatedByUserId: input.actorUserId })
       .where(eq(listings.id, input.listingId));
 
     if (input.images !== undefined) {
