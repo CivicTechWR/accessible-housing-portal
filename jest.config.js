@@ -14,6 +14,7 @@ module.exports = {
   transformIgnorePatterns: ["/node_modules/(?!nuqs/)"],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",
+    "^maplibre-gl/dist/maplibre-gl\\.css$": "<rootDir>/test/mocks/style.ts",
     "^server-only$": "<rootDir>/test/mocks/server-only.ts",
   },
 };
