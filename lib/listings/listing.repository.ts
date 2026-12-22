@@ -108,35 +108,36 @@ export async function findListingSummaries(input: {
 }) {
   const offset = (input.page - 1) * input.limit;
 
-  const totalRows = await db
-    .select({ total: sql<number>`count(*)::int` })
-    .from(listings)
-    .innerJoin(properties, eq(listings.propertyId, properties.id))
-    .where(input.where);
+  const [totalRows, rows] = await Promise.all([
+    db
+      .select({ total: sql<number>`count(*)::int` })
+      .from(listings)
+      .innerJoin(properties, eq(listings.propertyId, properties.id))
+      .where(input.where),
+    db
+      .select({
+        id: listings.id,
+        monthlyRentCents: listings.monthlyRentCents,
+        bedrooms: listings.bedrooms,
+        bathrooms: listings.bathrooms,
+        squareFeet: listings.squareFeet,
+        customFields: listings.customFields,
+        unitNumber: listings.unitNumber,
+        publishedAt: listings.publishedAt,
+        createdAt: listings.createdAt,
+        street1: properties.street1,
+        city: properties.city,
+        latitude: properties.latitude,
+        longitude: properties.longitude,
+      })
+      .from(listings)
+      .innerJoin(properties, eq(listings.propertyId, properties.id))
+      .where(input.where)
+      .orderBy(...input.orderBy)
+      .limit(input.limit)
+      .offset(offset),
+  ]);
   const total = Number(totalRows[0]?.total ?? 0);
-
-  const rows = await db
-    .select({
-      id: listings.id,
-      monthlyRentCents: listings.monthlyRentCents,
-      bedrooms: listings.bedrooms,
-      bathrooms: listings.bathrooms,
-      squareFeet: listings.squareFeet,
-      customFields: listings.customFields,
-      unitNumber: listings.unitNumber,
-      publishedAt: listings.publishedAt,
-      createdAt: listings.createdAt,
-      street1: properties.street1,
-      city: properties.city,
-      latitude: properties.latitude,
-      longitude: properties.longitude,
-    })
-    .from(listings)
-    .innerJoin(properties, eq(listings.propertyId, properties.id))
-    .where(input.where)
-    .orderBy(...input.orderBy)
-    .limit(input.limit)
-    .offset(offset);
 
   const listingIds = rows.map((row) => row.id);
   const imageRows =

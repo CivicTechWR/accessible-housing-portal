@@ -711,8 +711,10 @@ function toListingActor(optionalSession: OptionalSessionResult): ListingActor {
 }
 
 async function buildListingDetailsResponse(listing: ListingRecord): Promise<ListingDetails> {
-  const imageRows = await findListingImagesByListingId(listing.id);
-  const featureDefinitions = await findPublicBooleanFeatureDefinitions();
+  const [imageRows, featureDefinitions] = await Promise.all([
+    findListingImagesByListingId(listing.id),
+    findPublicBooleanFeatureDefinitions(),
+  ]);
 
   return {
     id: listing.id,
@@ -763,9 +765,11 @@ async function buildListingDetailsResponse(listing: ListingRecord): Promise<List
 }
 
 async function buildListingEditorData(listing: ListingRecord): Promise<ListingEditorData> {
-  const imageRows = await findListingImagesByListingId(listing.id);
+  const [imageRows, publicBooleanDefinitions] = await Promise.all([
+    findListingImagesByListingId(listing.id),
+    findPublicBooleanFeatureDefinitions(),
+  ]);
   const enabledDefinitionKeys = getEnabledBooleanCustomFieldKeys(listing.customFields);
-  const publicBooleanDefinitions = await findPublicBooleanFeatureDefinitions();
   const definitionsByKey = new Map(
     publicBooleanDefinitions.map((definition) => [definition.key, definition]),
   );
