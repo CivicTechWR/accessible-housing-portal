@@ -162,6 +162,13 @@
       "when": 1796419536821,
       "tag": "20261204212536_add_user_agreement_acceptances",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797965082981,
+      "tag": "20261222184442_drop_listings_custom_fields_gin_index",
+      "breakpoints": true
     }
   ]
 }

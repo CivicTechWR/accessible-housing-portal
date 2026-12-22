@@ -1,0 +1,1 @@
+DROP INDEX "listings_custom_fields_gin_idx";

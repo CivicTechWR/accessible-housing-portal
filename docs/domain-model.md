@@ -160,7 +160,7 @@ Important fields:
 - `custom_fields` stores dynamic feature state in JSONB.
 - `published_at` and `archived_at` capture status transitions.
 
-The `custom_fields` column has a GIN index because listing filters can query dynamic boolean field keys.
+The `custom_fields` column has no index. Listing filters compare one key at a time with `custom_fields ->> key`, which a GIN index on the column cannot serve. A filter written as `custom_fields @> '{"key": true}'` could use one.
 
 ### `listing_images`
 
