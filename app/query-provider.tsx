@@ -2,10 +2,12 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
-import { z } from "zod";
+import { config } from "zod/v4/core";
 
-// Zod probes for JIT support by calling Function(), which the CSP in proxy.ts blocks.
-z.config({ jitless: true });
+// Zod probes for JIT support by calling Function(), which the CSP in proxy.ts blocks. The setting is
+// shared by every Zod import. It comes from the core entry point because importing `z` here would
+// add Zod's schema classes to the JavaScript of every page.
+config({ jitless: true });
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
