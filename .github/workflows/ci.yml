@@ -15,8 +15,10 @@ permissions:
   contents: read
 
 jobs:
-  supply-chain:
-    name: Supply Chain Lockfile
+  checks:
+    # Each of these takes under a second, so they share one install. A step still runs after an
+    # earlier check fails, so one run reports every problem.
+    name: Lockfile, Lint and Format
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,33 +26,15 @@ jobs:
         with:
           node-version: 26
           cache: npm
-      - run: npm ci
+      - id: install
+        run: npm ci
       - run: npm run lockfile:check
-      - run: git diff --exit-code -- package.json package-lock.json
-
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 26
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-
-  format:
-    name: Format Check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 26
-          cache: npm
-      - run: npm ci
-      - run: npm run format:check
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: git diff --exit-code -- package.json package-lock.json
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run format:check
 
   test:
     name: Tests
