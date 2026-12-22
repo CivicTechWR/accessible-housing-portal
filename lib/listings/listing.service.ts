@@ -80,6 +80,11 @@ import type {
 
 type OptionalSessionResult = Awaited<ReturnType<typeof getOptionalSession>>;
 
+type ListingWriteActor = {
+  userId: string;
+  role: Exclude<ListingActor["role"], null>;
+};
+
 export async function getListingsService(
   query: ListingQuery,
 ): Promise<DomainResult<ListingListResponse>> {
@@ -287,29 +292,13 @@ export async function getListingByIdService(
 export async function getListingEditorByIdService(
   listingId: ListingIdParam,
 ): Promise<DomainResult<ListingEditorResponse>> {
-  const actorResult = await requireListingWriteActor();
+  const editable = await requireEditableListing(listingId);
 
-  if (!actorResult.ok) {
-    return actorResult;
+  if (!editable.ok) {
+    return editable;
   }
 
-  const listing = await findListingRecordById(listingId);
-
-  if (!listing) {
-    return fail("not_found", "Listing not found");
-  }
-
-  if (
-    !canEditListing(
-      {
-        ownerUserId: listing.property.ownerUserId,
-        status: listing.status,
-      },
-      actorResult.value.actor,
-    )
-  ) {
-    return fail("not_found", "Listing not found");
-  }
+  const { listing } = editable.value;
 
   const data = await buildListingEditorData(listing);
 
@@ -331,7 +320,7 @@ export async function createDraftListingService(): Promise<
   }
 
   const listing = await createDraftListing({
-    actorUserId: actorResult.value.actor.userId,
+    actorUserId: actorResult.value.userId,
   });
 
   return succeed({
@@ -346,29 +335,13 @@ export async function duplicateListingByIdService(
   listingId: ListingIdParam,
   input: DuplicateListingInput,
 ): Promise<DomainResult<DuplicateListingResponse>> {
-  const actorResult = await requireListingWriteActor();
+  const editable = await requireEditableListing(listingId);
 
-  if (!actorResult.ok) {
-    return actorResult;
+  if (!editable.ok) {
+    return editable;
   }
 
-  const listing = await findListingRecordById(listingId);
-
-  if (!listing) {
-    return fail("not_found", "Listing not found");
-  }
-
-  if (
-    !canEditListing(
-      {
-        ownerUserId: listing.property.ownerUserId,
-        status: listing.status,
-      },
-      actorResult.value.actor,
-    )
-  ) {
-    return fail("not_found", "Listing not found");
-  }
+  const { actor, listing } = editable.value;
 
   if (listing.status === "archived") {
     return fail("forbidden", "Archived listings cannot be duplicated");
@@ -377,7 +350,7 @@ export async function duplicateListingByIdService(
   const { scope, copyPhotos } = input;
   const duplicatedListing = await duplicateListingGraph({
     listingId,
-    actorUserId: actorResult.value.actor.userId,
+    actorUserId: actor.userId,
     title: buildDuplicateListingTitle(listing.title),
     scope,
     copyPhotos,
@@ -439,7 +412,7 @@ export async function getMyListingsService(): Promise<
     return actorResult;
   }
 
-  const rows = await findOwnerListings(actorResult.value.actor.userId);
+  const rows = await findOwnerListings(actorResult.value.userId);
   const listingIds = rows.map((row) => row.id);
   const imageRows = await findListingImagesByListingIds(listingIds);
   const imageByListingId = new Map<string, string>();
@@ -513,29 +486,13 @@ type ListingUpdateOperation =
 async function updateListingById<TPayload extends ListingMutationInput>(
   input: ListingUpdateOperation & { payload: TPayload },
 ): Promise<DomainResult<{ message: string; data: { id: ListingIdParam } & TPayload }>> {
-  const actorResult = await requireListingWriteActor();
+  const editable = await requireEditableListing(input.listingId);
 
-  if (!actorResult.ok) {
-    return actorResult;
+  if (!editable.ok) {
+    return editable;
   }
 
-  const listing = await findListingRecordById(input.listingId);
-
-  if (!listing) {
-    return fail("not_found", "Listing not found");
-  }
-
-  if (
-    !canEditListing(
-      {
-        ownerUserId: listing.property.ownerUserId,
-        status: listing.status,
-      },
-      actorResult.value.actor,
-    )
-  ) {
-    return fail("not_found", "Listing not found");
-  }
+  const { actor, listing } = editable.value;
 
   const publicBooleanDefinitions = await findPublicBooleanFeatureDefinitions();
   const nextCustomFields = mergeListingCustomFields(
@@ -553,7 +510,7 @@ async function updateListingById<TPayload extends ListingMutationInput>(
   const monthlyRentCents = dollarsToCents(unit?.rent) ?? listing.monthlyRentCents;
 
   await updateListingGraph({
-    actorUserId: actorResult.value.actor.userId,
+    actorUserId: actor.userId,
     listingId: input.listingId,
     propertyId: listing.property.id,
     property: {
@@ -627,6 +584,32 @@ async function updateListingById<TPayload extends ListingMutationInput>(
 export async function archiveListingByIdService(
   listingId: ListingIdParam,
 ): Promise<DomainResult<ArchiveListingResponse>> {
+  const editable = await requireEditableListing(listingId);
+
+  if (!editable.ok) {
+    return editable;
+  }
+
+  const { actor, listing } = editable.value;
+
+  await archiveListing({
+    listingId,
+    publishedAt: listing.publishedAt,
+    actorUserId: actor.userId,
+  });
+
+  return succeed({
+    message: "Listing archived",
+    data: {
+      id: listingId,
+    },
+  });
+}
+
+/** Loads a listing the signed-in account may edit. One it may not edit reads as not found. */
+async function requireEditableListing(
+  listingId: ListingIdParam,
+): Promise<DomainResult<{ actor: ListingWriteActor; listing: ListingRecord }>> {
   const actorResult = await requireListingWriteActor();
 
   if (!actorResult.ok) {
@@ -645,34 +628,16 @@ export async function archiveListingByIdService(
         ownerUserId: listing.property.ownerUserId,
         status: listing.status,
       },
-      actorResult.value.actor,
+      actorResult.value,
     )
   ) {
     return fail("not_found", "Listing not found");
   }
 
-  await archiveListing({
-    listingId,
-    publishedAt: listing.publishedAt,
-    actorUserId: actorResult.value.actor.userId,
-  });
-
-  return succeed({
-    message: "Listing archived",
-    data: {
-      id: listingId,
-    },
-  });
+  return succeed({ actor: actorResult.value, listing });
 }
 
-async function requireListingWriteActor(): Promise<
-  DomainResult<{
-    actor: {
-      userId: string;
-      role: Exclude<ListingActor["role"], null>;
-    };
-  }>
-> {
+async function requireListingWriteActor(): Promise<DomainResult<ListingWriteActor>> {
   const optionalSession = await getAuthSession();
 
   if (!optionalSession.session || !optionalSession.authzUser) {
@@ -688,12 +653,7 @@ async function requireListingWriteActor(): Promise<
     return fail("forbidden", "Forbidden");
   }
 
-  return succeed({
-    actor: {
-      userId: actor.userId,
-      role: actor.role,
-    },
-  });
+  return succeed(actor);
 }
 
 function toListingActor(optionalSession: OptionalSessionResult): ListingActor {
