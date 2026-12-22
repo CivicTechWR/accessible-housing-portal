@@ -3,6 +3,7 @@
 import { memo, useState, useCallback, useEffect, useMemo, useRef, type Ref } from "react";
 import { Map, Marker, Popup, type ErrorEvent, type MapRef } from "@vis.gl/react-maplibre";
 import { useTheme } from "next-themes";
+import "maplibre-gl/dist/maplibre-gl.css";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import type { Listing } from "@/components/listing-card-list/ListingsCardList";
