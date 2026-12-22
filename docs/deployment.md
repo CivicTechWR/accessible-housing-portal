@@ -33,7 +33,7 @@ CI uses Node 26 with npm cache enabled.
 1. Starts from `node:26.12.1-slim`.
 2. Runs `npm ci`.
 3. Copies the repository.
-4. Runs `npm run build`.
+4. Runs `npm run build`, removes the build cache, and gives the `node` user ownership of `.next`, all in one layer.
 5. Sets `NODE_ENV=production` and `PORT=3100`.
 6. Starts the Next.js server using the injected `PORT` and environment variables.
 

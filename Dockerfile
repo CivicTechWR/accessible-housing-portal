@@ -11,10 +11,13 @@ COPY . .
 # file passes a variable to the build only when the file declares it.
 ARG SITE
 ENV SITE=${SITE}
-RUN npm run build
-
-# Next.js writes image and incremental caches into its build directory.
-RUN mkdir -p .next/cache && chown -R node:node .next
+# One RUN, because each instruction adds a layer that keeps every file it wrote. A separate chown
+# would store .next twice, and the build cache would stay in the image after a later rm. The
+# running server writes its image and incremental caches into the empty .next/cache.
+RUN npm run build \
+  && rm -rf .next/cache \
+  && mkdir -p .next/cache \
+  && chown -R node:node .next
 
 ENV NODE_ENV=production
 ENV PORT=3100
