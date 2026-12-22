@@ -1,10 +1,11 @@
 import "server-only";
 
 import { NextResponse } from "next/server";
+import { cache } from "react";
 
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
-import { getUserForSession, isUserAllowedToSignIn } from "@/lib/auth/user-store";
+import { isUserAllowedToSignIn } from "@/lib/auth/user-store";
 
 async function readSession() {
   const requestHeaders = await headers();
@@ -16,7 +17,7 @@ type SessionErrorBody = {
 };
 
 type AuthSession = NonNullable<Awaited<ReturnType<typeof readSession>>>;
-type AuthorizedUser = NonNullable<Awaited<ReturnType<typeof getUserForSession>>>;
+type AuthorizedUser = Pick<AuthSession["user"], "id" | "role" | "status">;
 
 type SessionGuardResult =
   | {
@@ -35,7 +36,16 @@ type OptionalSessionResult = {
   authzUser: AuthorizedUser | null;
 };
 
-export async function getOptionalSession() {
+/**
+ * The header, layout, page and services of one page each need the session, so `cache` shares a
+ * single lookup between them. It lasts for one server render. Route handlers and server actions
+ * always look the session up again.
+ *
+ * Role and status come from the user row that Better Auth reads with the session. That row is
+ * current only while `session.cookieCache` stays disabled in lib/auth.ts. If it is enabled, read
+ * the role and status from the database here.
+ */
+export const getOptionalSession = cache(async () => {
   const session = await readSession();
 
   if (!session?.user?.id) {
@@ -45,9 +55,9 @@ export async function getOptionalSession() {
     } satisfies OptionalSessionResult;
   }
 
-  const authzUser = await getUserForSession(session.user.id);
+  const { id, role, status } = session.user;
 
-  if (!authzUser || !isUserAllowedToSignIn(authzUser.status)) {
+  if (!isUserAllowedToSignIn(status)) {
     return {
       session: null,
       authzUser: null,
@@ -56,9 +66,9 @@ export async function getOptionalSession() {
 
   return {
     session,
-    authzUser,
+    authzUser: { id, role, status },
   } satisfies OptionalSessionResult;
-}
+});
 
 export async function requireSession() {
   const optionalSession = await getOptionalSession();
