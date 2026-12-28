@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, it } from "@jest/globals";
+import { afterEach, describe, expect, it } from "@jest/globals";
 import { ListingsPanelHeader } from "./ListingsPanelHeader";
 
 const props = {
@@ -17,5 +17,17 @@ describe("ListingsPanelHeader", () => {
 
     rerender(<ListingsPanelHeader {...props} shown={500} total={812} isPartial />);
     screen.getByText("Showing 500 of 812 listings");
+  });
+
+  it("announces the count in a live region, and only once loading has finished", () => {
+    const { rerender } = render(
+      <ListingsPanelHeader {...props} shown={6} total={6} isPartial={false} isLoading />,
+    );
+    screen.getByText("Updating listings...");
+    expect(screen.getByRole("status").textContent).toBe("");
+
+    rerender(<ListingsPanelHeader {...props} shown={1} total={1} isPartial={false} />);
+    expect(screen.getByRole("status").textContent).toBe("1 listing found");
+    expect(screen.queryByText("Updating listings...")).toBeNull();
   });
 });
