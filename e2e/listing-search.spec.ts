@@ -20,6 +20,7 @@ test("filters narrow the listings and Clear brings them all back", async ({ page
   const filters = isMobile
     ? page.getByRole("dialog", { name: "Filters" })
     : page.getByRole("complementary", { name: "Filters" });
+  const maxPrice = filters.getByRole("spinbutton", { name: "Max Price", exact: true });
   const expectCount = (count: number) =>
     isMobile
       ? expect(filters.getByRole("button", { name: `Show ${listingCount(count)}` })).toBeVisible()
@@ -32,15 +33,16 @@ test("filters narrow the listings and Clear brings them all back", async ({ page
     // comes first.
     await filters.getByRole("radio", { name: "2", exact: true }).first().click();
     await expectCount(2);
-    // The price inputs are named only by their placeholders (#589).
-    await filters.getByRole("spinbutton", { name: "Max" }).fill("1800");
+    await filters.getByText("Max Price", { exact: true }).click();
+    await expect(maxPrice).toBeFocused();
+    await maxPrice.fill("1800");
     await expectCount(1);
   });
 
   await test.step("Clear removes every filter", async () => {
     await filters.getByRole("button", { name: "Clear" }).click();
     await expectCount(5);
-    await expect(filters.getByRole("spinbutton", { name: "Max" })).toHaveValue("");
+    await expect(maxPrice).toHaveValue("");
   });
 
   await test.step("An accessibility feature narrows them again", async () => {
