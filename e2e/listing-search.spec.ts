@@ -29,9 +29,10 @@ test("filters narrow the listings and Clear brings them all back", async ({ page
   await open.click();
 
   await test.step("Two bedrooms, then a maximum rent of $1,800", async () => {
-    // Bedrooms and Bathrooms both offer 1 to 4+, and neither group is named (#650). Bedrooms
-    // comes first.
-    await filters.getByRole("radio", { name: "2", exact: true }).first().click();
+    await filters
+      .getByRole("group", { name: "Bedrooms", exact: true })
+      .getByRole("radio", { name: "2", exact: true })
+      .click();
     await expectCount(2);
     await filters.getByText("Max Price", { exact: true }).click();
     await expect(maxPrice).toBeFocused();
@@ -56,7 +57,9 @@ test("filters narrow the listings and Clear brings them all back", async ({ page
 
 test("a map pin opens the listing's card, which links to its page", async ({ page }) => {
   await page.goto("/listings");
-  const mapView = page.getByRole("radio", { name: "Map", exact: true });
+  const mapView = page
+    .getByRole("group", { name: "View", exact: true })
+    .getByRole("radio", { name: "Map", exact: true });
   // A click before hydration does nothing, so retry until the view actually switches.
   await expect(async () => {
     await mapView.click();

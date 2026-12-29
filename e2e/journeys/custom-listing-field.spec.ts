@@ -43,11 +43,9 @@ test("an admin adds a listing field that partners fill in and searchers filter b
   await test.step("The partner publishes a listing that has it", async () => {
     await partner.goto("/listing-form");
     await fillListingForm(partner, listing);
-    // The Yes and No options aren't labelled with their field, so find the group around both.
     const yes = partner
-      .getByRole("group")
-      .filter({ has: partner.getByText(fieldLabel, { exact: true }) })
-      .getByRole("radio", { name: "Yes" });
+      .getByRole("group", { name: fieldLabel, exact: true })
+      .getByRole("radio", { name: "Yes", exact: true });
     await yes.click();
     await expect(yes).toBeChecked();
     await publishListing(partner, listing);

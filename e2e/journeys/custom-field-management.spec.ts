@@ -108,10 +108,11 @@ test("an admin renames, reorders and deletes fields, and partners and searchers 
 
   await test.step("The partner's listing form shows the new names and order", async () => {
     await partner.goto("/listing-form");
-    // A field's Yes/No group has no name of its own (#650), but its text starts with the label.
-    const fields = partner.getByRole("group").filter({ hasText: id });
+    const fields = partner.getByRole("group", { name: new RegExp(id) });
     await waitForHydration(partner.getByLabel("Title *", { exact: true }));
-    await expect(fields).toHaveText([new RegExp(`^${third}`), new RegExp(`^${renamed}`)]);
+    await expect(fields).toHaveCount(2);
+    await expect(fields.nth(0)).toHaveAccessibleName(third);
+    await expect(fields.nth(1)).toHaveAccessibleName(renamed);
   });
 
   await test.step("The searcher can filter by the renamed field but not the deleted one", async () => {
