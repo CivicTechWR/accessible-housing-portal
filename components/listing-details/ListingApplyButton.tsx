@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +14,8 @@ import {
 import { siteConfig } from "@/sites/config";
 
 export function ListingApplyButton({ applicationUrl }: { applicationUrl: string }) {
+  // This component mounts with the listing, so useDialogOpenerFocus would capture focus too early.
+  const applyButtonRef = useRef<HTMLButtonElement>(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   const handleConfirm = () => {
@@ -22,12 +24,17 @@ export function ListingApplyButton({ applicationUrl }: { applicationUrl: string 
 
   return (
     <>
-      <Button type="button" size="sm" onClick={() => setIsConfirmOpen(true)}>
+      <Button ref={applyButtonRef} type="button" size="sm" onClick={() => setIsConfirmOpen(true)}>
         Apply
       </Button>
 
       <DialogOverlay open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
-        <DialogPanel>
+        <DialogPanel
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            applyButtonRef.current?.focus({ preventScroll: true });
+          }}
+        >
           <DialogHeader>
             <DialogTitle>Leaving {siteConfig.name}</DialogTitle>
             <DialogDescription>
