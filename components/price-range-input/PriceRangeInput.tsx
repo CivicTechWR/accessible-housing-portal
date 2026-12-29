@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { Field, FieldLabel, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 export interface PriceRangeInputProps {
   min?: number;
@@ -31,6 +31,8 @@ export function PriceRangeInput({
   fieldClassName,
   labelClassName,
 }: PriceRangeInputProps) {
+  const minId = useId();
+  const maxId = useId();
   const [minInputValue, setMinInputValue] = useState(min?.toString() ?? "");
   const [maxInputValue, setMaxInputValue] = useState(max?.toString() ?? "");
 
@@ -45,8 +47,11 @@ export function PriceRangeInput({
   return (
     <FieldSet className={cn("flex-row", className)}>
       <Field className={fieldClassName}>
-        <FieldLabel className={labelClassName}>Min Price</FieldLabel>
+        <FieldLabel htmlFor={minId} className={labelClassName}>
+          Min Price
+        </FieldLabel>
         <Input
+          id={minId}
           min={0}
           type="number"
           inputMode="numeric"
@@ -65,9 +70,11 @@ export function PriceRangeInput({
       </Field>
 
       <Field className={fieldClassName}>
-        <FieldLabel className={labelClassName}>Max Price</FieldLabel>
-
+        <FieldLabel htmlFor={maxId} className={labelClassName}>
+          Max Price
+        </FieldLabel>
         <Input
+          id={maxId}
           min={0}
           type="number"
           inputMode="numeric"
