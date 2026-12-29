@@ -20,7 +20,7 @@ export const privacyNoticeDeployment: PrivacyDeploymentConfig = {
 
   // People accept this version when they activate their account. Change it whenever the notice
   // changes.
-  lastUpdated: "2026-12-04",
+  lastUpdated: "2026-12-10",
 
   // Falls back to `siteConfig.contactEmail` when omitted. Confirm if a dedicated privacy officer,
   // privacy email address, phone number, or mailing address should be listed.
