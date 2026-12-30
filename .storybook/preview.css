@@ -1,0 +1,17 @@
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@import "../styles/tokens.css";
+@import "../styles/controls.css";
+
+@source "../components";
+@source "./preview.tsx";
+
+@custom-variant dark (&:is(.dark *));
+
+@custom-variant data-checked (&:is([data-state="checked"], [data-checked="true"]));
+@custom-variant data-disabled (&:is([data-disabled]:not([data-disabled="false"])));
+@custom-variant data-open (&:is([data-state="open"]));
+@custom-variant data-closed (&:is([data-state="closed"]));
+@custom-variant data-active (&:is([data-state="active"]));
+@custom-variant data-horizontal (&:is([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:is([data-orientation="vertical"]));

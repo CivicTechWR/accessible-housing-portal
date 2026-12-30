@@ -1,0 +1,57 @@
+/* Keep the portal's sizes and focus treatments separate from the generated controls. */
+[data-slot="input"],
+textarea,
+select,
+[data-slot="select-trigger"] {
+  @apply min-h-11 min-w-0 rounded-lg border-input bg-card px-3 py-2 text-base text-foreground shadow-surface;
+  @apply placeholder:text-muted-foreground disabled:bg-muted disabled:opacity-100 disabled:text-muted-foreground;
+  @apply aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive;
+}
+
+[data-slot="checkbox"],
+[data-slot="radio-group-item"] {
+  @apply size-5;
+}
+
+[data-slot="switch"] {
+  @apply border-input bg-muted data-checked:border-primary data-checked:bg-primary;
+}
+
+[data-slot="switch-thumb"] {
+  @apply translate-x-px bg-primary-foreground shadow-surface ring-input data-checked:translate-x-[1.3125rem];
+}
+
+[data-slot="dropdown-menu-content"],
+[data-slot="select-content"],
+[data-slot="popover-content"] {
+  @apply border shadow-floating;
+}
+
+[data-slot="dropdown-menu-item"],
+[data-slot="select-item"] {
+  @apply min-h-11 px-3 text-label;
+}
+
+[data-slot="alert-dialog-overlay"],
+[data-slot="sheet-overlay"] {
+  @apply bg-overlay;
+}
+
+[data-slot="alert-dialog-content"],
+[data-slot="sheet-content"] {
+  @apply max-h-dvh overflow-y-auto shadow-panel;
+}
+
+:is(button, a, input, textarea, select, summary, [role="tab"]):focus-visible {
+  @apply outline-2 outline-offset-2 outline-ring;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
