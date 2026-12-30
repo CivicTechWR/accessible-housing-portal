@@ -1,7 +1,21 @@
-import { UniversalAccessIcon } from "@hugeicons/core-free-icons";
+import {
+  UniversalAccessIcon,
+  Search01Icon,
+  Location01Icon,
+  FilterHorizontalIcon,
+  Home03Icon,
+  BedDoubleIcon,
+  Bathtub01Icon,
+  Image01Icon,
+  User03Icon,
+  PencilEdit02Icon,
+  Delete02Icon,
+  MapsLocation01Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { AccessibilitySection } from "../design-system/Accessibility";
 import { BrandMark } from "./BrandMark";
 
 const meta = { title: "Foundations" } satisfies Meta;
@@ -49,21 +63,14 @@ export const Identity: Story = {
             </p>
           </div>
         </section>
-        <section className="overflow-hidden rounded-xl border bg-card sm:col-span-2">
-          <div className="tactile-strip h-2" />
-          <div className="flex items-start gap-4 p-5">
-            <span className="rounded-lg bg-signal p-2 text-signal-foreground">
-              <HugeiconsIcon icon={UniversalAccessIcon} strokeWidth={2} aria-hidden />
-            </span>
-            <div>
-              <h2>Accessibility features</h2>
-              <p className="mt-2 max-w-prose text-muted-foreground">
-                The dotted strip echoes tactile paving. Use it to introduce an accessibility
-                section. Name each feature in words, including those related to vision and hearing.
-              </p>
-            </div>
-          </div>
-        </section>
+        <div className="sm:col-span-2">
+          <AccessibilitySection>
+            <p className="max-w-prose text-muted-foreground">
+              The dotted strip echoes tactile paving. Use it to introduce an accessibility section.
+              Name each feature in words, including those related to vision and hearing.
+            </p>
+          </AccessibilitySection>
+        </div>
       </div>
     </>
   ),
@@ -186,6 +193,71 @@ export const Spacing: Story = {
             ))}
           </ul>
         </section>
+      </div>
+    </>
+  ),
+};
+
+const icons = [
+  ["Home", Home03Icon],
+  ["Search", Search01Icon],
+  ["Location", Location01Icon],
+  ["Filters", FilterHorizontalIcon],
+  ["Accessibility", UniversalAccessIcon],
+  ["Bedrooms", BedDoubleIcon],
+  ["Bathrooms", Bathtub01Icon],
+  ["Photos", Image01Icon],
+  ["Account", User03Icon],
+  ["Edit", PencilEdit02Icon],
+  ["Delete", Delete02Icon],
+  ["Map", MapsLocation01Icon],
+] as const;
+
+export const Iconography: Story = {
+  render: () => (
+    <>
+      <h1>Iconography</h1>
+      <p className="mt-2 max-w-prose text-lead text-muted-foreground">
+        Pair an icon with a label. When space is tight, give the button an accessible name and hide
+        its icon from screen readers.
+      </p>
+      <ul className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3 lg:grid-cols-4">
+        {icons.map(([label, icon]) => (
+          <li key={label} className="grid justify-items-center gap-3 bg-card px-2 py-6 text-sm">
+            <HugeiconsIcon icon={icon} strokeWidth={2} aria-hidden />
+            {label}
+          </li>
+        ))}
+      </ul>
+    </>
+  ),
+};
+
+export const Shadows: Story = {
+  render: () => (
+    <>
+      <h1>Shadows and overlays</h1>
+      <p className="mt-2 max-w-prose text-lead text-muted-foreground">
+        Keep content on the page close to its background. Reserve deeper shadows for a menu, dialog
+        or sheet above it.
+      </p>
+      <div className="mt-6 grid gap-6 md:grid-cols-3">
+        {[
+          ["Card", "shadow-surface"],
+          ["Menu", "shadow-floating"],
+          ["Dialog", "shadow-panel"],
+        ].map(([label, shadow]) => (
+          <div className={`grid gap-2 rounded-xl border bg-card p-6 ${shadow}`} key={label}>
+            <h2 className="text-lg">{label}</h2>
+            <code className="text-sm text-muted-foreground">{shadow}</code>
+          </div>
+        ))}
+      </div>
+      <div className="mt-10 grid place-items-center rounded-xl bg-overlay p-8">
+        <div className="space-y-2 rounded-xl border bg-card p-5 shadow-panel">
+          <h2 className="text-lg">Dialog backdrop</h2>
+          <code className="text-sm text-muted-foreground">bg-overlay</code>
+        </div>
       </div>
     </>
   ),
