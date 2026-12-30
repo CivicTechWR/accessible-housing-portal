@@ -1,0 +1,7 @@
+@import "tailwindcss" source(none);
+@import "../styles/tokens.css";
+
+@source "../components";
+@source "./preview.tsx";
+
+@custom-variant dark (&:is(.dark *));

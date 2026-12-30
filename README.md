@@ -17,6 +17,7 @@ Current product areas include:
 Start with [docs/README.md](docs/README.md). The developer reference is split by topic so new contributors can find the right level of detail quickly:
 
 - [Getting Started](docs/getting-started.md) for local setup, environment variables, database setup, and scripts
+- [Design system](docs/design-system.md) for the shared visual language and the Storybook gallery. Run `npm run storybook` after `npm ci` to browse it without a database.
 - [Architecture](docs/architecture.md) for the App Router structure, service/repository boundaries, and feature workflow
 - [Domain Model](docs/domain-model.md) for database tables, enums, relationships, and migration rules
 - [Listings](docs/listings.md) for listing search, listing details, authoring, draft autosave, image uploads, and custom fields
